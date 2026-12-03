@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modeboard</title>
+<style>
+/* Hallmark · bespoke tool surface (no page macrostructure) · tone: tactile, utilitarian · anchor hue: gold 85
+ * pre-emit critique: P4 H4 E4 S5 R4 V4
+ * Single-file by brief: tokens live in :root below instead of tokens.css.
+ */
+:root{
+  --font-display:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  --font-body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas","SF Mono","Menlo",monospace;
+
+  --color-floor:oklch(15% 0.012 55);
+  --color-floor-2:oklch(20% 0.016 55);
+  --color-board:oklch(25% 0.006 260);
+  --color-board-slat:oklch(19% 0.006 260);
+  --color-board-edge:oklch(36% 0.008 260);
+  --color-paper:oklch(95% 0.022 88);
+  --color-paper-2:oklch(90% 0.03 86);
+  --color-rule:oklch(74% 0.03 80);
+  --color-ink:oklch(24% 0.02 60);
+  --color-ink-2:oklch(43% 0.02 60);
+  --color-root:oklch(80% 0.15 85);
+  --color-root-ink:oklch(22% 0.03 85);
+  --color-char:oklch(63% 0.21 28);
+  --color-char-deep:oklch(48% 0.19 28);
+  --color-char-ink:oklch(98% 0.01 28);
+  --color-tone:oklch(91% 0.02 88);
+  --color-tone-ink:oklch(24% 0.02 60);
+  --color-out:oklch(72% 0.02 260);
+  --color-focus:oklch(86% 0.17 95);
+  --color-led-off:oklch(32% 0.06 25);
+  --color-led-on:oklch(68% 0.26 27);
+  --color-led-go:oklch(84% 0.22 145);
+  --color-metal-1:oklch(94% 0.005 250);
+  --color-metal-2:oklch(70% 0.008 250);
+  --color-metal-3:oklch(42% 0.01 250);
+  --color-knob-1:oklch(36% 0.006 260);
+  --color-knob-2:oklch(17% 0.006 260);
+  --color-knob-3:oklch(26% 0.006 260);
+  --color-cable:oklch(11% 0.005 260);
+  --color-tape:oklch(18% 0.005 260 / .92);
+  --color-sheen:oklch(100% 0 0 / .26);
+  --color-shade:oklch(0% 0 0 / .38);
+  --color-drop:oklch(0% 0 0 / .6);
+  --color-legend:oklch(93% 0.02 88);
+  --color-legend-dim:oklch(93% 0.02 88 / .42);
+  --color-graphite:oklch(31% 0.008 260);
+  --color-graphite-2:oklch(23% 0.008 260);
+  --color-steel:oklch(62% 0.01 250);
+  --color-steel-2:oklch(46% 0.012 250);
+  --color-wood:oklch(31% 0.045 45);
+  --color-wood-2:oklch(25% 0.04 45);
+  --color-fret:oklch(80% 0.01 90);
+  --color-nut:oklch(92% 0.02 90);
+  --color-inlay:oklch(88% 0.02 95 / .3);
+  --color-string:oklch(80% 0.03 85);
+
+  /* pedal paint */
+  --color-bg-1:oklch(80% 0.14 80);  --color-bg-2:oklch(52% 0.14 45);  --color-bg-3:oklch(22% 0.04 40);  --color-bg-ink:oklch(20% 0.03 60);
+  --color-ng-1:oklch(58% 0.13 150); --color-ng-2:oklch(78% 0.14 135); --color-ng-ink:oklch(98% 0.02 140);
+  --color-fk-1:oklch(44% 0.17 310); --color-fk-2:oklch(39% 0.16 310); --color-fk-ink:oklch(92% 0.12 95);
+  --color-sl-1:oklch(46% 0.16 28);  --color-sl-ink:oklch(94% 0.03 85);
+  --color-jb-1:oklch(62% 0.13 200); --color-jb-2:oklch(70% 0.16 60);  --color-jb-3:oklch(56% 0.19 350); --color-jb-4:oklch(78% 0.15 100); --color-jb-ink:oklch(22% 0.03 60);
+  --color-jz-1:oklch(27% 0.08 265); --color-jz-ink:oklch(82% 0.11 85);
+  --color-gy-1:oklch(90% 0.04 88);  --color-gy-ink:oklch(36% 0.13 15);
+  --color-rk-1:oklch(17% 0.004 260);--color-rk-ink:oklch(96% 0.004 260); --color-rk-2:oklch(86% 0.16 95);
+
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px;
+  --radius-pedal:14px; --radius-sm:6px;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-1:90ms; --dur-2:200ms;
+  --gap:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{
+  margin:0; min-height:100vh; color:var(--color-legend);
+  font:15px/1.5 var(--font-body);
+  background:
+    radial-gradient(ellipse 120% 60% at 50% 0%, var(--color-floor-2), transparent 70%),
+    var(--color-floor);
+}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:3px solid var(--color-focus); outline-offset:3px}
+.rig{max-width:1320px; margin:0 auto; padding:var(--space-5) var(--space-4) var(--space-7); display:grid; gap:var(--space-5)}
+
+/* ---------- board ---------- */
+.board{
+  border-radius:20px; padding:var(--space-5);
+  background:
+    repeating-linear-gradient(180deg, var(--color-board) 0 54px, var(--color-board-slat) 54px 62px);
+  box-shadow: inset 0 0 0 2px var(--color-board-edge), inset 0 0 0 7px var(--color-board-slat), 0 26px 40px -18px var(--color-drop);
+  display:grid; gap:var(--space-6);
+}
+.controls{display:grid; grid-template-columns:minmax(0,1fr) 320px 260px 190px; gap:var(--gap); align-items:stretch}
+.feels{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:var(--gap)}
+
+.pedal{
+  position:relative; border:0; border-radius:var(--radius-pedal); padding:0;
+  background:var(--color-graphite); color:var(--color-legend);
+  box-shadow: inset 0 1px 0 var(--color-sheen), inset 0 -5px 0 var(--color-shade), 0 14px 20px -8px var(--color-drop), 0 2px 0 var(--color-shade);
+}
+.pedal::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(172deg, var(--color-sheen), transparent 34%); opacity:.45}
+.screw{position:absolute; width:9px; height:9px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--color-metal-1), var(--color-metal-3)); box-shadow:0 1px 1px var(--color-shade)}
+.screw.tl{left:8px; top:8px} .screw.tr{right:8px; top:8px} .screw.bl{left:8px; bottom:11px} .screw.br{right:8px; bottom:11px}
+.legend{font-family:var(--font-display); font-stretch:80%; text-transform:uppercase; letter-spacing:.14em; font-size:11px; font-weight:600}
+
+/* nameplate */
+.plate{border-radius:var(--radius-pedal); padding:var(--space-5); display:flex; flex-direction:column; justify-content:space-between; gap:var(--space-4);
+  background:linear-gradient(180deg, var(--color-graphite-2), var(--color-board-slat)); box-shadow: inset 0 0 0 1px var(--color-board-edge)}
+.plate h1{margin:0; font-family:var(--font-display); font-stretch:75%; font-weight:700; font-style:normal; text-transform:uppercase; letter-spacing:.06em;
+  font-size:clamp(34px,4.4vw,58px); line-height:.95; color:var(--color-root); overflow-wrap:anywhere; min-width:0}
+.plate-status{margin:0; font-family:var(--font-mono); font-size:13px; color:var(--color-legend); min-height:1.5em}
+.plate-status b{color:var(--color-root); font-weight:600}
+.plate-steps{margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); color:var(--color-legend-dim)}
+.plate-steps li{display:flex; gap:var(--space-2); align-items:baseline}
+.plate-steps kbd{font-family:var(--font-mono); font-size:11px; padding:1px 5px; border-radius:4px; box-shadow:inset 0 0 0 1px var(--color-legend-dim); color:var(--color-legend)}
+
+/* control pedals */
+.ctl{padding:var(--space-4) var(--space-4) var(--space-5); display:flex; flex-direction:column; align-items:center; gap:var(--space-2)}
+.ctl-title{color:var(--color-legend)}
+.rotary{position:relative; width:var(--rot-w); height:var(--rot-h); max-width:100%}
+.knob{position:absolute; left:50%; top:var(--cy); width:var(--knob); height:var(--knob); margin:calc(var(--knob) / -2) 0 0 calc(var(--knob) / -2); border-radius:50%;
+  background:radial-gradient(circle at 35% 28%, var(--color-knob-1), var(--color-knob-2) 72%);
+  box-shadow:0 0 0 5px var(--color-knob-3), 0 0 0 6px var(--color-knob-2), 0 9px 10px var(--color-drop), inset 0 1px 0 var(--color-sheen);
+  transform:rotate(var(--angle,0deg)); transition:transform var(--dur-2) var(--ease-out)}
+.knob::after{content:""; position:absolute; left:50%; top:5px; width:4px; height:36%; margin-left:-2px; border-radius:2px; background:var(--color-legend)}
+.rot-label{position:absolute; left:calc(50% + var(--r) * sin(var(--a))); top:calc(var(--cy) - var(--r) * cos(var(--a)));
+  transform:translate(-50%,-50%); min-width:34px; height:30px; padding:0 4px; border:0; border-radius:var(--radius-sm); background:none;
+  font-family:var(--font-display); font-stretch:80%; font-weight:600; font-size:13px; letter-spacing:.06em; color:var(--color-legend-dim); white-space:nowrap}
+.rot-label:hover{color:var(--color-legend)}
+.rot-label:active{transform:translate(-50%,-50%) scale(.94)}
+.rot-label[aria-pressed="true"]{color:var(--color-root-ink); background:var(--color-root)}
+.rot-label[aria-disabled="true"]{color:var(--color-legend-dim); cursor:not-allowed}
+.rot-label[aria-disabled="true"]:hover{color:var(--color-legend-dim)}
+.rot-mode{--rot-w:286px; --rot-h:172px; --cy:118px; --r:102px; --knob:78px}
+.rot-key{--rot-w:216px; --rot-h:216px; --cy:108px; --r:88px; --knob:84px}
+.readout{width:100%; text-align:center; border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); background:var(--color-knob-2); box-shadow:inset 0 1px 3px var(--color-drop)}
+.readout-main{font-family:var(--font-display); font-stretch:80%; font-weight:700; font-size:22px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-root); line-height:1.15}
+.readout-sub{font-family:var(--font-mono); font-size:12px; color:var(--color-legend); min-height:1.5em}
+.readout-sub .six{color:var(--color-char); font-weight:700}
+.key-row{display:flex; align-items:center; gap:var(--space-2); width:100%}
+.key-row .readout{flex:1; min-width:0}
+.step{width:36px; height:44px; flex:none; border:0; border-radius:var(--radius-sm); background:var(--color-knob-3); color:var(--color-legend); font-size:18px; line-height:1;
+  box-shadow:inset 0 1px 0 var(--color-sheen), 0 2px 0 var(--color-knob-2)}
+.step:hover{background:var(--color-knob-1)}
+.step:active{transform:translateY(2px); box-shadow:inset 0 1px 0 var(--color-sheen)}
+
+/* footswitch + led */
+.switch{width:58px; height:58px; border-radius:50%; display:grid; place-items:center; flex:none;
+  background:radial-gradient(circle at 50% 30%, var(--color-metal-1), var(--color-metal-2) 55%, var(--color-metal-3));
+  box-shadow:0 4px 0 var(--color-metal-3), 0 8px 9px var(--color-drop); transition:transform var(--dur-1) var(--ease-out)}
+.switch i{display:block; width:36px; height:36px; border-radius:50%;
+  background:radial-gradient(circle at 40% 28%, var(--color-metal-1), var(--color-metal-2) 72%); box-shadow:inset 0 -2px 3px var(--color-shade)}
+.pedal:active .switch, .pedal.is-active .switch{transform:translateY(3px); box-shadow:0 1px 0 var(--color-metal-3), 0 3px 4px var(--color-drop)}
+.led{position:relative; width:13px; height:13px; border-radius:50%; flex:none; background:var(--color-led-off); box-shadow:inset 0 1px 2px var(--color-shade), 0 0 0 2px var(--color-shade)}
+.led::after{content:""; position:absolute; inset:-9px; border-radius:50%; opacity:0; transition:opacity var(--dur-2) var(--ease-out);
+  background:radial-gradient(circle, var(--led, var(--color-led-on)) 0 28%, transparent 70%)}
+[aria-pressed="true"] > .led, .led.on{background:var(--led, var(--color-led-on))}
+[aria-pressed="true"] > .led::after, .led.on::after{opacity:.85}
+
+/* generate */
+.gen{--led:var(--color-led-go); display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-5) var(--space-3) var(--space-6);
+  background:linear-gradient(180deg, var(--color-steel), var(--color-steel-2)); color:var(--color-knob-2)}
+.gen-name{font-family:var(--font-display); font-stretch:75%; font-weight:700; font-size:26px; letter-spacing:.1em; text-transform:uppercase; line-height:1}
+.gen-sub{font-family:var(--font-mono); font-size:11px; opacity:.8}
+.gen .switch{width:84px; height:84px}
+.gen .switch i{width:54px; height:54px}
+.gen:hover .gen-name{letter-spacing:.13em}
+
+/* feel stomps */
+.stomp{display:flex; flex-direction:column; align-items:center; gap:var(--space-2); padding:var(--space-5) var(--space-2) var(--space-6); min-height:236px; color:var(--enc-ink); overflow:visible}
+.stomp + .stomp::before{content:""; position:absolute; top:-13px; left:calc(-1 * var(--gap) - 13px); width:calc(var(--gap) + 26px); height:24px;
+  border:5px solid var(--color-cable); border-bottom:0; border-radius:50% 50% 0 0 / 100% 100% 0 0; pointer-events:none}
+.stomp-name{position:relative; z-index:1; margin-top:var(--space-3); font-family:var(--font-display); font-stretch:75%; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+  font-size:clamp(15px,1.5vw,21px); line-height:1.05; white-space:nowrap}
+.stomp-sub{position:relative; z-index:1; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.02em; opacity:.85; white-space:nowrap}
+.stomp-num{position:absolute; right:10px; bottom:26px; font-family:var(--font-mono); font-size:10px; opacity:.6}
+.stomp .switch{margin-top:auto; position:relative; z-index:1}
+.stomp .art{position:absolute; pointer-events:none}
+.stomp:hover .stomp-name{letter-spacing:.08em}
+.stomp[aria-pressed="true"]{box-shadow: inset 0 1px 0 var(--color-sheen), inset 0 -5px 0 var(--color-shade), 0 0 0 3px var(--color-root), 0 14px 20px -8px var(--color-drop)}
+
+.feel-bluegrass{--enc-ink:var(--color-bg-ink); background:radial-gradient(ellipse 95% 80% at 50% 40%, var(--color-bg-1) 0 34%, var(--color-bg-2) 74%, var(--color-bg-3) 100%)}
+.feel-newgrass{--enc-ink:var(--color-ng-ink); background:linear-gradient(118deg, var(--color-ng-1) 0 60%, var(--color-ng-2) 60% 70%, var(--color-ng-1) 70% 76%, var(--color-ng-2) 76% 80%, var(--color-ng-1) 80%)}
+.feel-funk{--enc-ink:var(--color-fk-ink); background:repeating-linear-gradient(135deg, var(--color-fk-1) 0 14px, var(--color-fk-2) 14px 28px)}
+.feel-soul{--enc-ink:var(--color-sl-ink); background:var(--color-sl-1)}
+.feel-soul .stomp-name{padding:6px 0; border-block:2px solid var(--color-sl-ink)}
+.feel-jamband{--enc-ink:var(--color-jb-ink); background:conic-gradient(from 20deg at 50% 46%, var(--color-jb-1), var(--color-jb-2), var(--color-jb-3), var(--color-jb-4), var(--color-jb-1), var(--color-jb-2), var(--color-jb-3), var(--color-jb-4), var(--color-jb-1))}
+.feel-jamband .stomp-name, .feel-jamband .stomp-sub{background:var(--color-paper); padding:3px 8px; border-radius:3px}
+.feel-jamband .stomp-num{background:var(--color-paper); padding:0 4px; border-radius:3px; opacity:1}
+.feel-jazz{--enc-ink:var(--color-jz-ink); background:var(--color-jz-1)}
+.feel-jazz .art{inset:9px 9px 13px; border:1px solid var(--color-jz-ink); border-radius:8px; opacity:.6}
+.feel-gypsy{--enc-ink:var(--color-gy-ink); background:var(--color-gy-1)}
+.feel-gypsy .art{inset:9px 9px 13px; border:3px double var(--color-gy-ink); border-radius:8px}
+.feel-rock{--enc-ink:var(--color-rk-ink); background:var(--color-rk-1)}
+.feel-rock .art{left:0; right:0; top:44px; height:12px; background:repeating-linear-gradient(135deg, var(--color-rk-2) 0 9px, var(--color-rk-1) 9px 18px)}
+.feel-rock .stomp-name{margin-top:var(--space-6)}
+
+/* ---------- neck ---------- */
+.neck{display:grid; gap:var(--space-3)}
+.neck-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-3)}
+.neck-legend{display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); font-size:13px; color:var(--color-legend)}
+.neck-legend span{display:inline-flex; align-items:center; gap:6px}
+.swatch{width:14px; height:14px; border-radius:50%; display:inline-block}
+.swatch.root{background:var(--color-root)} .swatch.char{background:var(--color-char)} .swatch.tone{background:var(--color-tone)}
+.seg{display:inline-flex; border-radius:var(--radius-sm); overflow:hidden; box-shadow:inset 0 0 0 1px var(--color-board-edge)}
+.seg button{border:0; background:none; padding:6px 12px; min-height:34px; font-family:var(--font-display); font-stretch:80%; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--color-legend-dim)}
+.seg button:hover{color:var(--color-legend)}
+.seg button:active{background:var(--color-board-slat)}
+.seg button[aria-pressed="true"]{background:var(--color-legend); color:var(--color-ink)}
+.neck-scroll{overflow-x:auto; border-radius:10px}
+.neck-scroll svg{display:block; width:100%; min-width:900px; height:auto}
+.nk-wood{fill:var(--color-wood)} .nk-wood2{fill:var(--color-wood-2)}
+.nk-fret{stroke:var(--color-fret); stroke-width:3} .nk-nut{fill:var(--color-nut)}
+.nk-inlay{fill:var(--color-inlay)} .nk-string{stroke:var(--color-string)}
+.nk-num{fill:var(--color-legend-dim); font:11px var(--font-mono); text-anchor:middle}
+.nk-dot{transition:opacity var(--dur-2) var(--ease-out)}
+.nk-dot circle{fill:var(--color-tone); stroke:var(--color-shade); stroke-width:1}
+.nk-dot text{fill:var(--color-tone-ink); font:700 10.5px var(--font-display); text-anchor:middle; dominant-baseline:central}
+.nk-dot.root circle{fill:var(--color-root)} .nk-dot.root text{fill:var(--color-root-ink)}
+.nk-dot.char circle{fill:var(--color-char)} .nk-dot.char text{fill:var(--color-char-ink)}
+.nk-dot.out circle{fill:var(--color-out); stroke:var(--color-legend); stroke-dasharray:3 2}
+.nk-dot.dim{opacity:.16}
+.neck-cap{margin:0; font-family:var(--font-mono); font-size:13px; color:var(--color-legend); min-height:1.5em}
+.neck-cap b{color:var(--color-root); font-weight:600}
+
+/* ---------- sheets ---------- */
+.sheets{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--space-5); align-items:start}
+.sheet{position:relative; background:var(--color-paper); color:var(--color-ink); border-radius:3px; padding:var(--space-6) var(--space-5) var(--space-5);
+  box-shadow:0 18px 26px -14px var(--color-drop)}
+.sheet::before,.sheet::after{content:""; position:absolute; top:-9px; width:78px; height:24px; background:var(--color-tape)}
+.sheet::before{left:22px; transform:rotate(-4deg)} .sheet::after{right:22px; transform:rotate(3deg)}
+.sheet-body{transition:opacity var(--dur-2) var(--ease-out)}
+.sheet-body.swap{opacity:0}
+.sheet h2{margin:0 0 2px; font-family:var(--font-display); font-stretch:78%; font-weight:700; font-style:normal; font-size:clamp(24px,2.6vw,34px); line-height:1.05; letter-spacing:.01em; overflow-wrap:anywhere; min-width:0}
+.sheet h3{margin:var(--space-5) 0 var(--space-2); font-family:var(--font-display); font-stretch:80%; font-weight:700; font-style:normal; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--color-ink-2);
+  padding-bottom:4px; border-bottom:1px solid var(--color-rule)}
+.sheet p{margin:0 0 var(--space-2)}
+.meta{font-family:var(--font-mono); font-size:13px; color:var(--color-ink-2)}
+.prog-note{margin-top:var(--space-2); max-width:62ch}
+.empty{color:var(--color-ink-2); max-width:46ch}
+
+.bars{margin-top:var(--space-4); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:var(--space-3)}
+.bar{min-height:88px; padding:6px 2px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); align-items:start; border-right:2px solid var(--color-ink)}
+.bar:nth-child(4n+1){border-left:2px solid var(--color-ink)}
+.bar:last-child{border-right:6px double var(--color-ink)}
+.chord{display:flex; flex-direction:column; gap:3px; align-items:flex-start; min-width:0; border:0; background:none; padding:6px 8px 8px; border-radius:var(--radius-sm); color:var(--color-ink); text-align:left}
+.chord:hover{background:var(--color-paper-2)}
+.chord:active{transform:translateY(1px)}
+.chord[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+.chord-name{font-family:var(--font-display); font-stretch:82%; font-weight:700; font-size:clamp(21px,2.3vw,31px); line-height:1; overflow-wrap:anywhere; min-width:0}
+.bar.split .chord-name{font-size:clamp(17px,1.7vw,23px)}
+.chord-rn{font-family:var(--font-mono); font-size:12px; color:var(--color-ink-2)}
+.chord[aria-pressed="true"] .chord-rn{color:var(--color-root-ink)}
+.chord-out{font-family:var(--font-mono); font-size:10.5px; color:var(--color-char-deep); border-top:1px dashed var(--color-char-deep); padding-top:1px}
+.chord[aria-pressed="true"] .chord-out{color:var(--color-root-ink); border-color:var(--color-root-ink)}
+.hint{font-size:13px; color:var(--color-ink-2); margin-top:var(--space-3)}
+
+.rhythm{display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); max-width:520px; margin:var(--space-2) 0 var(--space-2); border-left:1px solid var(--color-rule)}
+.rhythm div{display:grid; justify-items:center; gap:2px; padding:4px 0 6px; border-right:1px solid var(--color-rule); font-family:var(--font-mono)}
+.rhythm div.beat{background:var(--color-paper-2)}
+.rhythm small{font-size:10px; color:var(--color-ink-2)}
+.rhythm b{font-size:17px; line-height:1; font-weight:400; color:var(--color-ink-2)}
+.rhythm b.acc{font-weight:700; color:var(--color-char-deep)}
+.rhythm b.rest{opacity:.4}
+.key-line{font-size:12.5px; color:var(--color-ink-2); font-family:var(--font-mono)}
+dl.part{margin:var(--space-3) 0 0; display:grid; grid-template-columns:max-content minmax(0,1fr); gap:var(--space-2) var(--space-4)}
+dl.part dt{font-family:var(--font-display); font-stretch:80%; font-weight:700; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--color-ink-2); padding-top:3px}
+dl.part dd{margin:0; max-width:60ch}
+
+.lick{padding:var(--space-3) 0 var(--space-4); border-bottom:1px solid var(--color-rule)}
+.lick:last-child{border-bottom:0; padding-bottom:0}
+.lick-name{font-family:var(--font-display); font-stretch:82%; font-weight:700; font-size:19px; line-height:1.15}
+.lick-feel{font-family:var(--font-mono); font-size:12px; color:var(--color-ink-2)}
+.tab{display:flex; flex-wrap:wrap; gap:var(--space-2) 0; margin:var(--space-2) 0}
+.tab pre{margin:0; font:13px/1.25 var(--font-mono); color:var(--color-ink)}
+.lick-note{font-size:13.5px; color:var(--color-ink-2); max-width:56ch}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .plate{grid-column:1 / -1}
+  .gen{grid-column:1 / -1; flex-direction:row; justify-content:center; gap:var(--space-5); padding:var(--space-4) var(--space-4) var(--space-5)}
+  .feels{grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:var(--space-6)}
+  .stomp:nth-child(4n+1)::before{display:none}
+  .sheets{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  :root{--gap:10px}
+  .rig{padding:var(--space-3) var(--space-2) var(--space-6); gap:var(--space-4)}
+  .board{padding:var(--space-3); border-radius:14px; gap:var(--space-5)}
+  .controls{grid-template-columns:minmax(0,1fr)}
+  .plate{padding:var(--space-4)}
+  .stomp{min-height:150px; padding:var(--space-4) 2px var(--space-5)}
+  .stomp-name{font-size:12px; letter-spacing:.02em; margin-top:var(--space-2)}
+  .stomp:hover .stomp-name{letter-spacing:.02em}
+  .stomp-sub,.stomp-num{display:none}
+  .stomp .switch{width:42px; height:42px} .stomp .switch i{width:26px; height:26px}
+  .stomp + .stomp::before{top:-9px; height:16px; border-width:4px}
+  .feel-rock .art{top:34px; height:8px}
+  .feel-rock .stomp-name{margin-top:var(--space-5)}
+  .feel-jamband .stomp-name{padding:2px 4px}
+  .screw{width:6px; height:6px} .screw.tl,.screw.tr{top:5px} .screw.bl,.screw.br{bottom:8px} .screw.tl,.screw.bl{left:5px} .screw.tr,.screw.br{right:5px}
+  .sheet{padding:var(--space-5) var(--space-3) var(--space-4)}
+  .bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar:nth-child(4n+1){border-left:0}
+  .bar:nth-child(2n+1){border-left:2px solid var(--color-ink)}
+  dl.part{grid-template-columns:minmax(0,1fr); gap:2px}
+  dl.part dd{margin-bottom:var(--space-2)}
+  .tab pre{font-size:12px}
+}
+@media (max-width:360px){
+  .rot-mode{--rot-w:262px; --r:94px}
+  .stomp-name{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<main class="rig">
+
+  <section class="board" aria-label="Pedalboard">
+    <div class="controls">
+      <div class="plate">
+        <h1>Modeboard</h1>
+        <p class="plate-status" id="status" aria-live="polite"></p>
+        <ol class="plate-steps legend">
+          <li>1 Mode</li><li>2 Feel <kbd>1–8</kbd></li><li>3 Stomp <kbd>space</kbd></li><li>Key <kbd>←</kbd> <kbd>→</kbd></li>
+        </ol>
+      </div>
+
+      <div class="pedal ctl" id="modePedal">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <span class="legend ctl-title">Mode</span>
+        <div class="rotary rot-mode" id="modeRot"><div class="knob" aria-hidden="true"></div></div>
+        <div class="readout"><div class="readout-main" id="modeName"></div><div class="readout-sub" id="modeSub" aria-live="polite"></div></div>
+      </div>
+
+      <div class="pedal ctl" id="keyPedal">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <span class="legend ctl-title">Key</span>
+        <div class="rotary rot-key" id="keyRot"><div class="knob" aria-hidden="true"></div></div>
+        <div class="key-row">
+          <button class="step" id="keyDown" aria-label="Key down a half step">‹</button>
+          <div class="readout"><div class="readout-main" id="keyName"></div><div class="readout-sub" id="keySub"></div></div>
+          <button class="step" id="keyUp" aria-label="Key up a half step">›</button>
+        </div>
+      </div>
+
+      <button class="pedal gen" id="gen" aria-label="Generate new changes">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <span class="led" id="genLed"></span>
+        <span><span class="gen-name">Generate</span><br><span class="gen-sub">new changes</span></span>
+        <span class="switch"><i></i></span>
+      </button>
+    </div>
+
+    <div class="feels" id="feels" role="group" aria-label="Feel"></div>
+  </section>
+
+  <section class="neck" aria-label="Fretboard">
+    <div class="neck-head">
+      <div class="neck-legend">
+        <span><i class="swatch root"></i>root</span>
+        <span><i class="swatch char"></i><span id="charLegend"></span></span>
+        <span><i class="swatch tone"></i>other mode tones</span>
+      </div>
+      <div class="seg" role="group" aria-label="Dot labels">
+        <button id="lblNotes" aria-pressed="true">Notes</button><button id="lblDegs" aria-pressed="false">Degrees</button>
+      </div>
+    </div>
+    <div class="neck-scroll" id="neck"></div>
+    <p class="neck-cap" id="neckCap" aria-live="polite"></p>
+  </section>
+
+  <section class="sheets">
+    <article class="sheet" aria-label="Chord changes"><div class="sheet-body" id="changes"></div></article>
+    <article class="sheet" aria-label="Melodic ideas"><div class="sheet-body" id="lines"></div></article>
+  </section>
+
+</main>
+
+<script>
+/*DATA-START*/
+const LETTERS = ['C','D','E','F','G','A','B'];
+const LETTER_PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const MAJOR = [0,2,4,5,7,9,11];
+const KEYS = ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+const FLAT_NAMES = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const CHROMA_DEG = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
+const TUNING = {6:40,5:45,4:50,3:55,2:59,1:64};
+
+const MODES = [
+  {id:'ionian',     name:'Ionian',     short:'ION', wired:false},
+  {id:'dorian',     name:'Dorian',     short:'DOR', wired:true, degrees:['1','2','b3','4','5','6','b7'], char:'6',
+    charName:'natural 6th (the Dorian note)', parentOffset:10},
+  {id:'phrygian',   name:'Phrygian',   short:'PHR', wired:false},
+  {id:'lydian',     name:'Lydian',     short:'LYD', wired:false},
+  {id:'mixolydian', name:'Mixolydian', short:'MIX', wired:false},
+  {id:'aeolian',    name:'Aeolian',    short:'AEO', wired:false},
+  {id:'locrian',    name:'Locrian',    short:'LOC', wired:false}
+];
+
+const QUAL = {
+  '':        {iv:[0,4,7],         label:'',         rn:''},
+  'm':       {iv:[0,3,7],         label:'m',        rn:'',      minor:true},
+  '5':       {iv:[0,7],           label:'5',        rn:'5'},
+  '6':       {iv:[0,4,7,9],       label:'6',        rn:'6'},
+  '69':      {iv:[0,4,7,9,2],     label:'6/9',      rn:'6/9'},
+  'add9':    {iv:[0,4,7,2],       label:'add9',     rn:'add9'},
+  '7':       {iv:[0,4,7,10],      label:'7',        rn:'7'},
+  '9':       {iv:[0,4,7,10,2],    label:'9',        rn:'9'},
+  '13':      {iv:[0,4,7,10,2,9],  label:'13',       rn:'13'},
+  '7sus4':   {iv:[0,5,7,10],      label:'7sus4',    rn:'7sus4'},
+  'maj7':    {iv:[0,4,7,11],      label:'maj7',     rn:'maj7'},
+  'maj7#11': {iv:[0,4,7,11,6],    label:'maj7♯11',  rn:'maj7♯11'},
+  'm6':      {iv:[0,3,7,9],       label:'m6',       rn:'6',     minor:true},
+  'm69':     {iv:[0,3,7,9,2],     label:'m6/9',     rn:'6/9',   minor:true},
+  'm7':      {iv:[0,3,7,10],      label:'m7',       rn:'7',     minor:true},
+  'm9':      {iv:[0,3,7,10,2],    label:'m9',       rn:'9',     minor:true},
+  'm11':     {iv:[0,3,7,10,2,5],  label:'m11',      rn:'11',    minor:true}
+};
+
+/* Progressions: bars split by "|", chords in a bar by space. Chord = degree:quality, optional /bass-degree.
+   Licks: written as string.fret in A (root on string 6, fret 5); the app moves them to the chosen key.
+   h hammer-on, / slide, b whole-step bend, ~ let ring, (a,b) two notes together. */
+const STYLES = [
+  {id:'bluegrass', name:'Bluegrass', sub:'boom-chuck', capo:true,
+    tempo:'Cut time · 96–120 to the half note',
+    count:8, pat:'B . D . B . D U',
+    hand:'Bass note on 1 and 3 (root, then the fifth), strum on 2 and 4. Keep the strums short and the pick hand loose.',
+    voicing:'Open-position triads, no sevenths. Let the open strings drone.',
+    sixth:'You hear the mode when the IV chord comes up major. In the melody, the 6th is the one note that separates this from plain minor.',
+    progs:[
+      {name:'Mountain modal', bars:'1:m | 1:m | b7: | b7: | 1:m | 1:m | b7: | 1:m', note:'Two chords and a drone. The whole tune lives on i and ♭VII.'},
+      {name:'Dorian lift', bars:'1:m | 4: | 1:m | b7: | 1:m | 4: | b7: | 1:m', note:'The major IV in bar 2 is the Dorian moment.'},
+      {name:'Fiddle tune B part', bars:'b3: | b3: | b7: | b7: | 1:m | 1:m | b7: | 1:m', note:'Starts up on the ♭III like the second half of a fiddle tune, then falls home.'},
+      {name:'High lonesome', bars:'1:m | 1:m | 5:m | 5:m | 1:m | b7: | 5:m | 1:m', note:'Minor v instead of a V7. No leading tone anywhere.'},
+      {name:'Back step', bars:'1:m | b7: | 1:m | 1:m | b3: | b7: | 1:m b7: | 1:m', note:'Split bar 7: two beats each.'}
+    ],
+    licks:[
+      {name:'Modal run down', feel:'straight eighths', tab:'1.5 2.8 2.7 2.5 3.7 3.5 3.4 4.7 | 4.5 4.4 4.5 4.7 5.7 4.5 4.7~'},
+      {name:'Hammer-on climb', feel:'straight eighths', tab:'6.5 6.7h 6.8 5.5h 5.7 4.4h 4.5 4.7 | 3.4h 3.5 3.7 2.5 2.7/ 2.8 1.5~'},
+      {name:'Tag with a blue note', feel:'straight eighths', tab:'6.5 6.8 5.5 5.6h 5.7 4.4 4.5 4.7~', note:'The ♭5 is a passing tone, hammered straight into the 5th.'},
+      {name:'Crosspick roll, IV to i', feel:'straight eighths, down-down-up', tab:'3.7 2.7 1.5 3.7 2.7 1.5 3.7 2.7 | 3.5 2.5 1.5 3.5 2.5 1.5 3.4 2.5 | 4.7~'}
+    ]},
+
+  {id:'newgrass', name:'Newgrass', sub:'pushed', capo:true,
+    tempo:'4/4 · 104–132 bpm, pushed',
+    count:8, pat:'B . D U> . U D U>',
+    hand:'Same right hand as bluegrass, but land the chord changes an eighth note early and leave beat 3 open.',
+    voicing:'Minor 7 and add9 shapes that keep the open strings. Try holding the tonic in the bass under the IV and ♭VII.',
+    sixth:'With the tonic droning underneath, the IV chord puts the 6th on top. Let that note ring across the bar line.',
+    dress:{'1:m7':['m7','m'], '4:':['','add9']},
+    progs:[
+      {name:'Dawg vamp', bars:'1:m7 | 4:7 | 1:m7 | 4:7 | b3:maj7 | b7: | 1:m7 | 1:m7', note:'Minor 7 to dominant IV, then a quick trip through ♭III and ♭VII.'},
+      {name:'Open air', bars:'1:m7 | 1:m7 | b7:add9 | 4: | 1:m7 | 1:m7 | b7:add9 | 4:', note:'Never resolves in bar 8. Loop it.'},
+      {name:'Walk-up', bars:'1:m7 | 2:m7 | b3:maj7 | 4: | 1:m7 | 2:m7 | b7: | 1:m', note:'Every chord is the next step of the mode.'},
+      {name:'Pedal tone', bars:'1:m7 | 4:/1 | 1:m7 | 4:/1 | b7:/1 | 4:/1 | 1:m7 | 1:m7', note:'The bass never leaves the tonic. Only the top of the chord moves.'},
+      {name:'Push', bars:'b7: | 4: | 1:m | 1:m | b7: | 4: | 5:m7 | 1:m', note:'Starts away from home and arrives in bar 3.'}
+    ],
+    licks:[
+      {name:'Stacked fourths', feel:'straight eighths', tab:'5.5 4.5 5.7 4.7 5.9 3.4 4.5 3.5 | 4.7 3.7 3.4 2.5 4.7~'},
+      {name:'Circling the 6th', feel:'straight eighths', tab:'1.5 2.8 2.6 2.7 2.5 3.7 3.5 3.4 | 4.7 4.4 4.5 4.7 5.7 4.7~', note:'The ♭6 sits one fret under the natural 6th for a single eighth note, then resolves up.'},
+      {name:'Sixths up the neck', feel:'let both strings ring', tab:'(3.5,1.5) (3.7,1.7) (3.9,1.8) (3.11,1.10) | (3.12,1.12) (3.11,1.10) (3.9,1.8)~'}
+    ]},
+
+  {id:'funk', name:'Funk', sub:'16th scratch',
+    tempo:'4/4 · 92–108 bpm, sixteenth-note feel',
+    count:16, pat:'D> X X U X X D> X X U> X X D> X U X',
+    hand:'The strumming hand never stops moving in sixteenths. The fretting hand decides what sounds: squeeze for the chord, relax for the scratch.',
+    voicing:'Three-note shapes on the top strings. Minor 7 or minor 9 for the i, a 9 or 13 for the IV.',
+    sixth:'The ♭7 of the i chord drops one fret and becomes the 3rd of the IV chord. That note it lands on is the 6th of the key.',
+    dress:{'1:m7':['m7','m9'], '4:9':['9','13','7']},
+    progs:[
+      {name:'The two-chord', bars:'1:m7 | 4:9 | 1:m7 | 4:9', note:'The Dorian vamp. Everything else here is a variation on it.'},
+      {name:'Inner voice', bars:'1:m7 1:m6 | 1:m7 1:m6 | 1:m7 1:m6 | 4:9', note:'One chord for three bars. Only the top note moves, ♭7 down to 6.'},
+      {name:'Parallel sevenths', bars:'1:m7 2:m7 | 1:m7 2:m7 | 1:m7 2:m7 | b3:maj7 2:m7', note:'Same shape, two frets up and back.'},
+      {name:'Sus and release', bars:'1:m9 | 1:m9 | 4:7sus4 | 4:9', note:'Hold the suspension for the whole of bar 3.'},
+      {name:'Turnaround', bars:'1:m7 | 4:9 | 1:m7 | 5:m7 4:9', note:'Bar 4 walks back down to the top.'}
+    ],
+    licks:[
+      {name:'Guide-tone stab', feel:'sixteenths, short', tab:'(3.5,2.8) (3.5,2.8) (3.5,2.7) (3.5,2.7) | (3.5,2.8) (3.5,2.7) 4.7 4.5h 4.7~', note:'The top note falls from the ♭7 to the 6th while the ♭3 stays put.'},
+      {name:'Single-note skank', feel:'sixteenths, palm-muted', tab:'5.7 4.5 4.7 4.5 5.7 4.4 4.5 4.7 | 5.7 4.5 4.7 5.9 5.7 4.7~'},
+      {name:'Sliding fourths', feel:'sixteenths, clipped', tab:'(2.8,1.8) (2.7,1.7) (2.5,1.5) (2.7,1.7) | (2.8,1.8)/ (2.10,1.10) (2.8,1.8) (2.5,1.5)~'}
+    ]},
+
+  {id:'soul', name:'Soul', sub:'laid back',
+    tempo:'4/4 · 68–92 bpm, laid back',
+    count:8, pat:'. . D> . . U D> .',
+    hand:'Short chord stabs on 2 and 4, a little behind the beat. Fill the gaps with double-stops, not more strums.',
+    voicing:'Minor 9 and major 7 shapes on the middle strings. Leave the low E to the bass player.',
+    sixth:'Root and natural 6th played together is the minor-6 sound. End a fill on that pair and let it hang.',
+    dress:{'1:m7':['m7','m9'], '4:9':['9','13']},
+    progs:[
+      {name:'Sunday walk', bars:'1:m7 | 2:m7 | b3:maj7 | 2:m7', note:'Up the mode by step and back down.'},
+      {name:'Velvet', bars:'1:m9 | 4:9 | b3:maj7 | 4:9', note:'The IV chord comes around twice a cycle.'},
+      {name:'Lean back', bars:'1:m7 | 5:m7 | 4:9 | 4:9', note:'Two bars on the IV to stretch out.'},
+      {name:'Call and answer', bars:'1:m7 4:9 | 1:m7 4:9 | b3:maj7 2:m7 | 1:m7', note:'Two beats per chord until the last bar.'},
+      {name:'Gospel side', bars:'1:m7 | b7:maj7 | 2:m7 | 4:7sus4 4:9', note:'The suspension in bar 4 resolves on beat 3.'}
+    ],
+    licks:[
+      {name:'Hammer and answer', feel:'slow, behind the beat', tab:'4.5h 4.7 (3.5,2.5) 4.5h 4.7 (3.5,2.5) | 4.4 4.5h 4.7 (3.5,2.5)~'},
+      {name:'Sweet sixths', feel:'let both strings ring', tab:'(4.10,2.10) (4.9,2.8) (4.7,2.7) (4.5,2.5) | (4.4,2.3)/ (4.5,2.5) (4.7,2.7)~', note:'Ends on the root and natural 6th together.'},
+      {name:'Slow bend to the 6th', feel:'slow, vocal', tab:'3.5 3.7 2.5b 2.5 3.7 3.5 | 3.4h 3.5 4.7~', note:'Bend the 5th up a whole step so it lands on the natural 6th.'}
+    ]},
+
+  {id:'jamband', name:'Jamband', sub:'long vamp',
+    tempo:'4/4 · 100–126 bpm, open-ended',
+    count:8, pat:'D . D U . U D U',
+    hand:'One steady strum for as long as it takes. Start quiet and thin, add strings and volume as the jam climbs.',
+    voicing:'Full open or barre chords early. Thin out to triads up the neck when the soloist peaks.',
+    sixth:'Minor pentatonic with the 6th swapped in for the ♭7 at the top of a phrase. Sit on that note when the IV chord lands.',
+    dress:{'1:m':['m','m7'], '4:':['','7'], '4:9':['9','7']},
+    progs:[
+      {name:'The long vamp', bars:'1:m7 | 1:m7 | 4:9 | 4:9', note:'Two bars each. Stay here as long as you like.'},
+      {name:'Three-chord lift', bars:'1:m | b7: | 4: | 4:', note:'Steps down to the ♭VII, then opens up on the IV.'},
+      {name:'Climber', bars:'1:m | b3: | 4: | 1:m', note:'Rises through ♭III to IV and drops home.'},
+      {name:'Open road', bars:'1:m7 | 1:m7 | b7: 4: | 1:m7', note:'One quick change in bar 3, then back to the drone.'},
+      {name:'Peak builder', bars:'1:m | 1:m | b3: | 4: | 1:m | 1:m | b7: | 4:', note:'Eight bars that end on the IV, so the loop keeps lifting.'}
+    ],
+    licks:[
+      {name:'Pentatonic plus one', feel:'straight eighths', tab:'2.5 2.8 1.5 2.8 2.7 2.5 3.7 3.5 | 3.7 2.5 2.7 1.5~'},
+      {name:'Falling threes', feel:'straight eighths', tab:'1.5 2.8 2.7 2.8 2.7 2.5 2.7 2.5 | 3.7 2.5 3.7 3.5 3.7 3.5 3.4 4.7~'},
+      {name:'Peak phrase', feel:'sustain the last note', tab:'2.13 2.15 1.12 1.14 1.12 2.15 1.12 1.14 | 1.15 1.14 1.12 1.14~', note:'Ends by holding the natural 6th over the top.'}
+    ]},
+
+  {id:'jazz', name:'Jazz', sub:'modal comp',
+    tempo:'4/4 swing · 120–168 bpm',
+    count:8, pat:'D> . . U> . . . .',
+    hand:'Comp, do not strum. Two short hits a bar (beat 1 and the and of 2), then get out of the way.',
+    voicing:'Stacked fourths on strings 4, 3 and 2, or rootless shells. Slide the same shape up a step for the ii chord.',
+    sixth:'The tonic chord is a minor 6/9 or minor 11, not a plain triad. The 6th is a chord tone here, not a passing note.',
+    dress:{'1:m9':['m9','m69'], '4:13':['13','9'], '1:m7':['m7','m9']},
+    progs:[
+      {name:'Modal plateau', bars:'1:m11 | 1:m11 | 1:m11 | 1:m11 | b2:m11 | b2:m11 | 1:m11 | 1:m11', note:'Bars 5 and 6 slip the whole mode up a half step, then drop back. Everything in those two bars is outside on purpose.'},
+      {name:'Unresolved two-five', bars:'1:m9 | 4:13 | 1:m9 | 4:13', note:'It looks like ii–V in the parent major key, but it never resolves. Treat the minor chord as home.'},
+      {name:'Planing', bars:'1:m11 | 2:m7 | b3:maj7#11 | 2:m7', note:'Each chord is the mode stacked from a different step.'},
+      {name:'Six-nine colours', bars:'1:m69 | 1:m69 | 4:9 | 4:9 | 1:m69 | 5:m7 | 4:13 | 1:m69', note:'The minor 6/9 and the IV9 are nearly the same notes over a different bass.'},
+      {name:'Diatonic climb', bars:'1:m7 2:m7 | b3:maj7 4:7 | 5:m7 4:7 | 1:m7', note:'Two beats per chord, up five steps of the mode and back.'}
+    ],
+    licks:[
+      {name:'♭III major 7 over the i', feel:'swing eighths', tab:'3.5 2.5 2.8 1.7 1.5 2.7 2.5 3.7 | 3.4 3.5 4.7~'},
+      {name:'Line in fourths', feel:'swing eighths', tab:'5.5 4.5 3.5 5.7 4.7 3.7 4.4 3.4 | 2.5 3.4 4.4 4.7~'},
+      {name:'Enclosure', feel:'swing eighths', tab:'2.5 2.8 2.7 2.5 3.8 3.7 3.4 3.5 | 4.7 4.4 4.5 4.6 4.7~', note:'Two chromatic passing tones: a ♭5 on the way down, and a leading tone into the last root.'}
+    ]},
+
+  {id:'gypsy', name:'Gypsy Jazz', sub:'la pompe',
+    tempo:'4/4 swing · 160–220 bpm',
+    count:8, pat:'D . D> U D . D> U',
+    hand:'La pompe: full chord on 1 and 3, short choked chord on 2 and 4, with a quick upstroke just before each downbeat.',
+    voicing:'Three- and four-note shapes on the low strings. The tonic is a minor 6. Major chords are 6 or 6/9. No minor 7 on the tonic.',
+    sixth:'The minor-6 tonic chord is the mode: root, ♭3, 5 and natural 6. Arpeggiate it and you are already playing Dorian.',
+    dress:{'4:7':['7','9'], 'b7:6':['6','69'], 'b3:6':['6','69']},
+    progs:[
+      {name:'Dorian pompe', bars:'1:m6 | 1:m6 | 4:9 | 4:9 | 1:m6 | 1:m6 | 4:9 | 1:m6', note:'The minor 6 and the IV9 share four notes. Only the bass moves.'},
+      {name:'With the turn', bars:'1:m6 | 1:m6 | 4:7 | 4:7 | 1:m6 | 4:7 | 5:7 | 1:m6', note:'The V7 in bar 7 borrows a leading tone from harmonic minor. One bar outside, then home.'},
+      {name:'Caravan road', bars:'1:m6 | 1:m6 | b7:6 | b7:6 | b3:6 | 4:7 | 1:m6 | 5:7', note:'The last bar is a V7 turnaround, outside the mode, to send you back to the top.'},
+      {name:'Minor blues, Dorian dress', bars:'1:m6 | 1:m6 | 1:m6 | 1:m6 | 4:7 | 4:7 | 1:m6 | 1:m6 | 5:7 | 4:7 | 1:m6 | 5:7', note:'A 12-bar minor blues with the IV left major. That one change is what makes it Dorian.'},
+      {name:'Stroll', bars:'1:m6 4:7 | 1:m6 4:7 | b3:6 4:7 | 1:m6', note:'Two beats per chord. Everything stays inside the mode.'}
+    ],
+    licks:[
+      {name:'Minor-six arpeggio', feel:'swing eighths', tab:'6.5 6.8 5.7 4.4 4.7 3.5 2.5 2.7 | 1.5~'},
+      {name:'Half-step approaches', feel:'swing eighths', tab:'6.4 6.5 6.7 6.8 5.6 5.7 4.3 4.4 | 4.6 4.7~', note:'Each chord tone of the minor 6 is approached from one fret below. Three of those approach notes are outside the mode.'},
+      {name:'Six-nine run down', feel:'swing eighths', tab:'1.7 1.5 2.7 2.5 3.5 3.4 4.7 4.4 | 5.7 4.4 4.7~'}
+    ]},
+
+  {id:'rock', name:'Rock', sub:'straight 8ths',
+    tempo:'4/4 · 100–132 bpm, straight eighths',
+    count:8, pat:'D D D> D D D D> U',
+    hand:'Palm-muted downstroke eighths, opening up on 2 and 4. Hit the changes hard and on the beat.',
+    voicing:'Power chords and open triads. Let the major IV ring wide open against the minor tonic.',
+    sixth:'Minor tonic to major IV is the sound. In a solo, bend the 5th up a whole step into the 6th.',
+    dress:{'1:m':['m','m7']},
+    progs:[
+      {name:'Float', bars:'1:m | 4: | 1:m | 4:', note:'Minor tonic, major IV, nothing else.'},
+      {name:'Riff rock', bars:'1:5 | b3:5 4:5 | 1:5 | b7:5 4:5', note:'Power chords. Bars 2 and 4 are two beats each.'},
+      {name:'Four-chord anthem', bars:'1:m | b3: | b7: | 4:', note:'Ends on the IV, so it wants to go round again.'},
+      {name:'Descent', bars:'1:m | 5:m | 4: | 4:', note:'Minor v, then two bars of the major IV.'},
+      {name:'Storm', bars:'1:m | 1:m | 4: | 4: | 1:m | 1:m | b7: 4: | 1:m', note:'Slow harmonic rhythm with one quick change in bar 7.'}
+    ],
+    licks:[
+      {name:'Low-string riff', feel:'straight eighths, palm-muted', tab:'6.5 6.5 6.8 6.5 5.5 6.5 5.9 5.7 | 6.5 6.5 6.8 6.5 5.7 4.4 4.5 4.7~'},
+      {name:'Bend and answer', feel:'straight eighths', tab:'3.7b 2.5 1.5 2.8 2.7 2.5 3.7b 3.5 | 4.7 4.4h 4.5 4.7~'},
+      {name:'Double-stop stabs', feel:'straight eighths', tab:'(3.5,2.5) (3.5,2.5) (3.7,2.7) (3.5,2.5) | (3.7,2.7) (3.5,2.5) (3.4,2.3) (3.5,2.5)~'}
+    ]}
+];
+
+const pretty = s => s.replace(/#/g,'♯').replace(/b/g,'♭');
+function keyParts(key){ const letter=key[0], acc=key.slice(1); return {letter, pc:(LETTER_PC[letter]+(acc==='#'?1:acc==='b'?-1:0)+12)%12}; }
+function degNote(key, deg){
+  const m=/^([b#]?)(\d)$/.exec(deg), num=+m[2], alt=m[1]==='b'?-1:m[1]==='#'?1:0, k=keyParts(key);
+  const letter=LETTERS[(LETTERS.indexOf(k.letter)+num-1)%7];
+  const semis=(MAJOR[num-1]+alt+12)%12, pc=(k.pc+semis)%12;
+  let diff=(pc-LETTER_PC[letter]+12)%12; if(diff>6) diff-=12;
+  /* strict = the theory spelling (E♯ in G♯ Dorian). name = the same, unless it is an awkward spelling
+     of a note outside the mode, in which case null and the caller falls back to a plain name. */
+  const strict=Math.abs(diff)<=1 ? letter+(diff===0?'':diff===1?'♯':'♭') : null;
+  const name=(!strict||['F♭','C♭','E♯','B♯'].includes(strict)) ? null : strict;
+  return {name, strict, pc, semis};
+}
+function modeInfo(key, mode){
+  const k=keyParts(key), byPc={};
+  mode.degrees.forEach(d=>{ const n=degNote(key,d); byPc[n.pc]={name:n.strict||FLAT_NAMES[n.pc], deg:pretty(d), semis:n.semis, role:d==='1'?'root':d===mode.char?'char':'tone'}; });
+  return {rootPc:k.pc, byPc, semis:mode.degrees.map(d=>degNote(key,d).semis), parent:byPc[(k.pc+mode.parentOffset)%12].name};
+}
+function pcName(key, mi, pc){
+  if(mi.byPc[pc]) return mi.byPc[pc].name;
+  const n=degNote(key, CHROMA_DEG[(pc-mi.rootPc+12)%12]); return n.name||FLAT_NAMES[pc];
+}
+function parseTok(tok){ const [main,bass]=tok.split('/'); const i=main.indexOf(':'); return {deg:main.slice(0,i), q:main.slice(i+1), bass:bass||null}; }
+function parseProg(str){ return str.split('|').map(b=>b.trim().split(/\s+/)); }
+function roman(deg,q){
+  const m=/^([b#]?)(\d)$/.exec(deg), Q=QUAL[q]; let r=['I','II','III','IV','V','VI','VII'][m[2]-1];
+  if(Q.minor) r=r.toLowerCase();
+  return (m[1]==='b'?'♭':m[1]==='#'?'♯':'')+r+Q.rn;
+}
+function chordInfo(key, mode, tok){
+  const t=parseTok(tok), mi=modeInfo(key,mode), root=degNote(key,t.deg), Q=QUAL[t.q];
+  const rootName=mi.byPc[root.pc] && mode.degrees.includes(t.deg) ? mi.byPc[root.pc].name : (root.name||FLAT_NAMES[root.pc]);
+  const pcs=Q.iv.map(i=>(root.pc+i)%12);
+  let name=rootName+Q.label, rn=roman(t.deg,t.q);
+  if(t.bass){ const b=degNote(key,t.bass); if(!pcs.includes(b.pc)) pcs.push(b.pc); name+='/'+pcName(key,mi,b.pc); rn+='/'+pretty(t.bass); }
+  const tones=pcs.map(pc=>({pc, name:pcName(key,mi,pc), inMode:!!mi.byPc[pc]}));
+  return {tok, name, rn, tones, outside:tones.some(x=>!x.inMode)};
+}
+function dressProg(style, bars, rnd){
+  const pick={};
+  return bars.map(bar=>bar.map(tok=>{
+    const alts=style.dress&&style.dress[tok]; if(!alts) return tok;
+    if(!(tok in pick)) pick[tok]=alts[Math.floor(rnd()*alts.length)];
+    return parseTok(tok).deg+':'+pick[tok];
+  }));
+}
+function parseLick(tab){
+  return tab.trim().split(/\s+/).map(tok=>{
+    if(tok==='|') return {bar:true};
+    const m=/^\(?([^)]+)\)?([hb\/~]?)$/.exec(tok);
+    return {notes:m[1].split(',').map(n=>{ const x=/^(\d)\.(\d+)([hb\/~]?)$/.exec(n); return {s:+x[1], f:+x[2], t:x[3]}; }), t:m[2]};
+  });
+}
+function lickShift(events, keyPc){
+  const frets=events.filter(e=>!e.bar).flatMap(e=>e.notes.map(n=>n.f)), lo=Math.min(...frets), hi=Math.max(...frets);
+  const base=(keyPc-9+12)%12;
+  if(lo+base>=0 && hi+base<=15) return base;
+  if(lo+base-12>=0) return base-12;
+  return base;
+}
+function renderTab(events, shift){
+  const segs=[[]]; events.forEach(e=>{ if(e.bar) segs.push([]); else segs[segs.length-1].push(e); });
+  const names=['e','B','G','D','A','E'];
+  return segs.map((seg,si)=>{
+    const lines=names.map(n=>(si===0?n:' ')+'|-');
+    seg.forEach(e=>{
+      const cell={}; e.notes.forEach(n=>{ cell[n.s]=String(n.f+shift)+(n.t||e.t||''); });
+      const w=Math.max(...Object.values(cell).map(x=>x.length));
+      const link=/[h\/]$/.test(Object.values(cell)[0]);
+      for(let s=1;s<=6;s++) lines[s-1]+=(cell[s]||'').padEnd(w,'-')+(link?'':'-');
+    });
+    return lines.map(l=>l+(si===segs.length-1?'|':'')).join('\n');
+  });
+}
+function lickOutside(events, modeSemis){
+  const out=new Set();
+  lickPitches(events).forEach(rel=>{ if(!modeSemis.includes(rel)) out.add(CHROMA_DEG[rel]); });
+  return [...out];
+}
+/* Every pitch a lick sounds, as semitones above the root (authored in A). A bend also sounds the note a whole step up. */
+function lickPitches(events){
+  const out=[];
+  events.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>{
+    const rel=((TUNING[n.s]+n.f-45)%12+12)%12; out.push(rel);
+    if((n.t||e.t)==='b') out.push((rel+2)%12);
+  }));
+  return out;
+}
+function capoTip(keyPc){
+  const shapes=[{pc:9,name:'A-minor'},{pc:4,name:'E-minor'},{pc:2,name:'D-minor'}];
+  let best=null; shapes.forEach(s=>{ const c=(keyPc-s.pc+12)%12; if(!best||c<best.c) best={c,name:s.name}; });
+  return best.c===0 ? 'No capo. Play open '+best.name+' shapes.' : 'Capo '+best.c+' and play '+best.name+' shapes.';
+}
+/*DATA-END*/
+
+/* ---------- app ---------- */
+const $ = id => document.getElementById(id);
+const state = {mode:MODES[1], key:'A', feel:null, bars:null, prog:null, licks:[], chord:null, labels:'notes', queues:{}, keyTurn:9, lastMsg:0};
+const COUNTS = {8:['1','&','2','&','3','&','4','&'], 16:['1','e','&','a','2','e','&','a','3','e','&','a','4','e','&','a']};
+const SYM = {B:'B', D:'↓', U:'↑', X:'×', '.':'·'};
+
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function style(){ return STYLES.find(s=>s.id===state.feel); }
+
+function buildPedals(){
+  $('modeRot').insertAdjacentHTML('beforeend', MODES.map((m,i)=>
+    `<button class="rot-label" style="--a:${-120+i*40}deg" data-mode="${m.id}" aria-pressed="${m===state.mode}" ${m.wired?'':'aria-disabled="true"'} title="${m.name}${m.wired?'':' (not wired yet)'}">${m.short}</button>`).join(''));
+  $('keyRot').insertAdjacentHTML('beforeend', KEYS.map((k,i)=>
+    `<button class="rot-label" style="--a:${i*30}deg" data-key="${k}" aria-label="Key of ${pretty(k)}">${pretty(k)}</button>`).join(''));
+  $('feels').innerHTML = STYLES.map((s,i)=>
+    `<button class="pedal stomp feel-${s.id}" data-feel="${s.id}" aria-pressed="false">
+      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+      <span class="art"></span><span class="led"></span>
+      <span class="stomp-name">${s.name}</span><span class="stomp-sub">${s.sub}</span>
+      <span class="switch"><i></i></span><span class="stomp-num">${i+1}</span>
+    </button>`).join('');
+}
+
+function renderControls(){
+  const mi=modeInfo(state.key,state.mode), keyP=pretty(state.key);
+  $('modeRot').querySelector('.knob').style.setProperty('--angle', (-120+MODES.indexOf(state.mode)*40)+'deg');
+  $('modeName').textContent=state.mode.name;
+  if(Date.now()>state.lastMsg) $('modeSub').innerHTML=state.mode.degrees.map(d=>d===state.mode.char?`<span class="six">${pretty(d)}</span>`:pretty(d)).join(' ');
+  $('keyRot').querySelector('.knob').style.setProperty('--angle', (state.keyTurn*30)+'deg');
+  $('keyRot').querySelectorAll('.rot-label').forEach(b=>b.setAttribute('aria-pressed', b.dataset.key===state.key));
+  $('keyName').textContent=keyP+' '+state.mode.name;
+  $('keySub').textContent='notes of '+mi.parent+' major';
+  $('feels').querySelectorAll('.stomp').forEach(b=>b.setAttribute('aria-pressed', b.dataset.feel===state.feel));
+  $('status').innerHTML = state.feel ? `<b>${keyP} ${state.mode.name}</b> → <b>${style().name}</b> → ${state.prog.name}` : `<b>${keyP} ${state.mode.name}</b> → pick a feel`;
+  $('charLegend').textContent=state.mode.charName;
+}
+
+function renderNeck(){
+  const mi=modeInfo(state.key,state.mode), W=1000, H=200, nut=56, right=990, FR=15;
+  const K=(right-nut)/(1-Math.pow(2,-FR/12)), fx=n=>nut+K*(1-Math.pow(2,-n/12)), sy=s=>26+(s-1)*27;
+  const chord=state.chord, chordPcs=chord?chord.tones.map(t=>t.pc):null;
+  let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${pretty(state.key)} ${state.mode.name} on the fretboard, frets 0 to 15">`;
+  o+=`<rect class="nk-wood" x="${nut}" y="12" width="${right-nut}" height="163" rx="3"/>`;
+  for(let f=1;f<=FR;f+=2) o+=`<rect class="nk-wood2" x="${fx(f-1)}" y="12" width="${fx(f)-fx(f-1)}" height="163" opacity=".35"/>`;
+  [3,5,7,9,15].forEach(f=>{ o+=`<circle class="nk-inlay" cx="${(fx(f-1)+fx(f))/2}" cy="93.5" r="5"/>`; });
+  o+=`<circle class="nk-inlay" cx="${(fx(11)+fx(12))/2}" cy="39.5" r="5"/><circle class="nk-inlay" cx="${(fx(11)+fx(12))/2}" cy="147.5" r="5"/>`;
+  for(let f=1;f<=FR;f++) o+=`<line class="nk-fret" x1="${fx(f)}" x2="${fx(f)}" y1="12" y2="175"/>`;
+  o+=`<rect class="nk-nut" x="${nut-5}" y="10" width="7" height="167" rx="2"/>`;
+  for(let s=1;s<=6;s++) o+=`<line class="nk-string" x1="${nut}" x2="${right}" y1="${sy(s)}" y2="${sy(s)}" stroke-width="${1+(s-1)*0.42}"/>`;
+  [3,5,7,9,12,15].forEach(f=>{ o+=`<text class="nk-num" x="${(fx(f-1)+fx(f))/2}" y="193">${f}</text>`; });
+  for(let s=1;s<=6;s++) for(let f=0;f<=FR;f++){
+    const pc=(TUNING[s]+f)%12, t=mi.byPc[pc], inChord=chordPcs&&chordPcs.includes(pc);
+    if(!t && !inChord) continue;
+    const x=f===0?nut-28:(fx(f-1)+fx(f))/2;
+    const cls=t?t.role:'out', dim=chordPcs&&!inChord?' dim':'';
+    const label=t?(state.labels==='notes'?t.name:t.deg):(state.labels==='notes'?pcName(state.key,mi,pc):pretty(CHROMA_DEG[(pc-mi.rootPc+12)%12]));
+    o+=`<g class="nk-dot ${cls}${dim}"><circle cx="${x}" cy="${sy(s)}" r="11.5"/><text x="${x}" y="${sy(s)+0.5}">${label}</text></g>`;
+  }
+  $('neck').innerHTML=o+'</svg>';
+  $('neckCap').innerHTML = chord
+    ? `Showing <b>${chord.name}</b>: ${chord.tones.map(t=>t.name+(t.inMode?'':' (outside)')).join(' · ')}. Click the chord again to show the whole mode.`
+    : `${pretty(state.key)} ${state.mode.name}: ${state.mode.degrees.map(d=>mi.byPc[degNote(state.key,d).pc].name).join(' · ')}`;
+}
+
+function renderChanges(){
+  const el=$('changes'), keyP=pretty(state.key);
+  if(!state.feel){ el.innerHTML=`<h2>Changes</h2><p class="empty">Stomp a feel pedal and the chart lands here: chord changes in ${keyP} ${state.mode.name}, plus what the rhythm hand does.</p>`; return; }
+  const s=style(); let anyOut=false, ci=0;
+  const bars=state.bars.map(bar=>{
+    const chords=bar.map(tok=>{ const c=chordInfo(state.key,state.mode,tok); if(c.outside) anyOut=true; const id=ci++;
+      return `<button class="chord" data-ci="${id}" data-tok="${tok}" aria-pressed="${state.chord&&state.chord.id===id}"><span class="chord-name">${c.name}</span><span class="chord-rn">${c.rn}</span>${c.outside?'<span class="chord-out">outside</span>':''}</button>`; }).join('');
+    return `<div class="bar${bar.length>1?' split':''}">${chords}</div>`; }).join('');
+  const pat=s.pat.split(' ');
+  const grid=pat.map((p,i)=>{ const acc=p.endsWith('>'), sym=p[0]; return `<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${acc?'acc':''}${sym==='.'?' rest':''}">${SYM[sym]}</b></div>`; }).join('');
+  el.innerHTML=`<h2>${state.prog.name}</h2>
+    <p class="meta">${keyP} ${state.mode.name} · ${s.name} · ${state.bars.length} bars, loop</p>
+    <p class="prog-note">${state.prog.note}</p>
+    <div class="bars">${bars}</div>
+    <p class="hint">Click a chord to light its notes on the neck.${anyOut?' Chords marked “outside” use a note that is not in the mode.':''}</p>
+    <h3>Backing part</h3>
+    <p class="meta">${s.tempo}</p>
+    <div class="rhythm" style="--n:${s.count}">${grid}</div>
+    <p class="key-line">↓ down · ↑ up · × muted scratch · B bass note · · rest · red = accent</p>
+    <dl class="part">
+      <dt>Rhythm hand</dt><dd>${s.hand}</dd>
+      <dt>Voicings</dt><dd>${s.voicing}</dd>
+      <dt>The 6th</dt><dd>${s.sixth}</dd>
+      ${s.capo?`<dt>Capo</dt><dd>${capoTip(keyParts(state.key).pc)}</dd>`:''}
+    </dl>`;
+}
+
+function renderLines(){
+  const el=$('lines'), keyPc=keyParts(state.key).pc;
+  if(!state.feel){ el.innerHTML=`<h2>Melodic ideas</h2><p class="empty">Two or three short licks in tab for the feel you pick. Each one leans on the natural 6th.</p>`; return; }
+  el.innerHTML=`<h2>Melodic ideas</h2>
+    <p class="meta">h hammer-on · / slide · b whole-step bend · ~ let ring</p>`+
+    state.licks.map(l=>{ const ev=parseLick(l.tab), segs=renderTab(ev, lickShift(ev,keyPc));
+      return `<div class="lick"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>
+        <div class="tab">${segs.map(x=>`<pre>${x}</pre>`).join('')}</div>${l.note?`<p class="lick-note">${l.note}</p>`:''}</div>`; }).join('');
+}
+
+function render(){ renderControls(); renderNeck(); renderChanges(); renderLines(); }
+
+function swapSheets(fn){
+  const els=[$('changes'),$('lines')];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ fn(); return; }
+  els.forEach(e=>e.classList.add('swap'));
+  setTimeout(()=>{ fn(); els.forEach(e=>e.classList.remove('swap')); }, 120);
+}
+
+function generate(){
+  if(!state.feel){ note('Pick a feel first'); return; }
+  const s=style();
+  if(!state.queues[s.id] || !state.queues[s.id].length){
+    let q=shuffle(s.progs.map((_,i)=>i));
+    if(state.prog && s.progs[q[0]]===state.prog && q.length>1) q.push(q.shift());
+    state.queues[s.id]=q;
+  }
+  state.prog=s.progs[state.queues[s.id].shift()];
+  state.bars=dressProg(s, parseProg(state.prog.bars), Math.random);
+  state.licks=shuffle(s.licks).slice(0,3);
+  state.chord=null;
+  const led=$('genLed'); led.classList.add('on'); setTimeout(()=>led.classList.remove('on'), 260);
+  renderControls(); renderNeck(); swapSheets(()=>{ renderChanges(); renderLines(); });
+}
+function note(msg){ state.lastMsg=Date.now()+1800; $('modeSub').textContent=msg; setTimeout(()=>{ if(Date.now()>=state.lastMsg) renderControls(); }, 1850); }
+function setFeel(id){ state.feel=id; generate(); }
+function setKey(k){
+  const from=KEYS.indexOf(state.key), to=KEYS.indexOf(k); let d=(to-from+12)%12; if(d>6) d-=12;
+  state.keyTurn+=d; state.key=k; state.chord=null; render();
+}
+function stepKey(d){ setKey(KEYS[(KEYS.indexOf(state.key)+d+12)%12]); }
+
+document.addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.feel) setFeel(b.dataset.feel);
+  else if(b.id==='gen') generate();
+  else if(b.dataset.key) setKey(b.dataset.key);
+  else if(b.dataset.mode){ const m=MODES.find(x=>x.id===b.dataset.mode); if(!m.wired) note(m.name+' is not wired yet'); }
+  else if(b.id==='keyUp') stepKey(1);
+  else if(b.id==='keyDown') stepKey(-1);
+  else if(b.id==='lblNotes'||b.id==='lblDegs'){ state.labels=b.id==='lblNotes'?'notes':'degs';
+    $('lblNotes').setAttribute('aria-pressed',state.labels==='notes'); $('lblDegs').setAttribute('aria-pressed',state.labels==='degs'); renderNeck(); }
+  else if(b.dataset.tok){ const id=+b.dataset.ci;
+    state.chord = state.chord&&state.chord.id===id ? null : Object.assign(chordInfo(state.key,state.mode,b.dataset.tok),{id});
+    $('changes').querySelectorAll('.chord').forEach(c=>c.setAttribute('aria-pressed', !!state.chord && +c.dataset.ci===state.chord.id));
+    renderNeck(); }
+});
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const onButton=document.activeElement && document.activeElement.tagName==='BUTTON';
+  if(e.key>='1' && e.key<='8'){ setFeel(STYLES[+e.key-1].id); }
+  else if((e.key===' ' && !onButton) || e.key==='g' || e.key==='G'){ e.preventDefault(); const g=$('gen'); g.classList.add('is-active'); setTimeout(()=>g.classList.remove('is-active'),120); generate(); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); stepKey(1); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }
+});
+
+buildPedals(); render();
+</script>
+</body>
+</html>
