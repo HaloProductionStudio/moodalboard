@@ -5,7 +5,7 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = /\/\*DATA-START\*\/([\s\S]*?)\/\*DATA-END\*\//.exec(html);
 if (!m) { console.error('DATA block not found'); process.exit(1); }
-const api = new Function(m[1] + '; return {KEYS, MODES, QUAL, STYLES, TUNING, modeInfo, chordInfo, parseProg, parseTok, parseLick, lickShift, renderTab, lickOutside, lickPitches, capoTip, keyParts, degNote, dressProg};')();
+const api = new Function(m[1] + '; return {KEYS, MODES, QUAL, STYLES, TUNING, modeInfo, chordInfo, parseProg, parseTok, parseLick, lickShift, renderTab, lickOutside, lickPitches, capoTip, keyParts, degNote, dressProg, OPEN_PC, chordVoicing, progVoicings, FAMILIES};')();
 const { KEYS, MODES, QUAL, STYLES } = api;
 const dorian = MODES.find(x => x.id === 'dorian');
 let fails = 0;
@@ -93,6 +93,40 @@ console.log(KEYS.map(k => k + ': ' + api.capoTip(api.keyParts(k).pc)).join('\n')
 console.log('\n--- Sample tab: Hammer-on climb in A, then in F ---');
 const ev = api.parseLick(STYLES[0].licks[1].tab);
 ['A', 'F'].forEach(k => console.log(api.renderTab(ev, api.lickShift(ev, api.keyParts(k).pc)).join('\n\n') + '\n'));
+
+// 8. Chord shapes: every chord (and every dress variant) in every key gets a shape, and the shape
+//    only sounds notes of that chord, includes the note that names it, and fits under one hand.
+console.log('\n--- Chord shapes ---');
+let shapeCount = 0;
+const shapeText = v => v.frets.map(f => f == null ? 'x' : f).join(v.frets.some(f => f > 9) ? ' ' : '');
+STYLES.forEach(s => KEYS.forEach(k => s.progs.forEach(p => {
+  const toks = new Set();
+  api.parseProg(p.bars).flat().forEach(tok => { toks.add(tok); const t = api.parseTok(tok); ((s.dress || {})[tok] || []).forEach(q => toks.add(t.deg + ':' + q)); });
+  api.progVoicings(s, k, [[...toks]]).forEach(({ tok, v }) => {
+    shapeCount++;
+    const where = `${s.id} ${k} ${tok}`;
+    if (!v) { fail(where + ': no shape'); return; }
+    const c = api.chordInfo(k, dorian, tok), want = new Set(c.tones.map(t => t.pc)), t = api.parseTok(tok);
+    const pcs = v.frets.map((f, i) => f == null ? null : (api.OPEN_PC[i] + f + v.capo) % 12);
+    const played = pcs.filter(x => x != null);
+    const wrong = played.filter(pc => !want.has(pc));
+    if (wrong.length) fail(`${where}: ${shapeText(v)} sounds notes not in ${c.name}`);
+    if (new Set(played).size < (t.q === '5' ? 2 : 3)) fail(`${where}: ${shapeText(v)} has too few different notes`);
+    const rootPc = api.degNote(k, t.deg).pc, iv = QUAL[t.q].iv, namePc = (rootPc + iv[iv.length - 1]) % 12;
+    if (!played.includes(namePc)) fail(`${where}: ${shapeText(v)} is missing the note that makes it ${c.name}`);
+    if (iv.includes(3) && !played.includes((rootPc + 3) % 12)) fail(`${where}: ${shapeText(v)} has no minor 3rd`);
+    if (iv.includes(4) && !played.includes((rootPc + 4) % 12)) fail(`${where}: ${shapeText(v)} has no major 3rd`);
+    if (t.bass && v.fam === 'open' && played[0] !== (api.degNote(k, t.bass).pc)) fail(`${where}: ${shapeText(v)} bass note is wrong`);
+    const fretted = v.frets.filter(f => f > 0);
+    if (fretted.length && Math.max(...fretted) - Math.min(...fretted) > 4) fail(`${where}: ${shapeText(v)} stretch too wide`);
+    if (v.frets.some(f => f != null && (f < 0 || f > 14))) fail(`${where}: ${shapeText(v)} off the neck`);
+  });
+})));
+console.log(shapeCount + ' shapes checked');
+[['funk', 'A', 0], ['jazz', 'A', 3], ['gypsy', 'D', 1], ['bluegrass', 'B', 1], ['newgrass', 'F#', 3], ['rock', 'A', 1], ['soul', 'Eb', 4]].forEach(([id, k, pi]) => {
+  const s = STYLES.find(x => x.id === id), p = s.progs[pi];
+  console.log(`${id.padEnd(10)} ${k.padEnd(3)} ${p.name.padEnd(22)} ` + api.progVoicings(s, k, api.parseProg(p.bars)).map(({ tok, v }) => api.chordInfo(k, dorian, tok).name + ' ' + (v ? shapeText(v) + (v.capo ? ' (capo ' + v.capo + ', ' + v.shapeName + ')' : '') : 'NONE')).join(' | '));
+});
 
 console.log(fails ? `\n${fails} FAILURE(S)` : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);

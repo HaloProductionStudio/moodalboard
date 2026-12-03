@@ -13,6 +13,15 @@
   --font-display:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
   --font-body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
   --font-mono:"Cascadia Mono","Consolas","SF Mono","Menlo",monospace;
+  /* pedal name faces: installed display fonts first, a plain system face of similar weight as the fallback */
+  --font-feel-bluegrass:"Playbill","Rockwell Condensed","Rockwell",Georgia,serif;
+  --font-feel-newgrass:"Berlin Sans FB Demi","Berlin Sans FB","Trebuchet MS",sans-serif;
+  --font-feel-funk:"Cooper Black","Arial Rounded MT Bold","Arial Black",sans-serif;
+  --font-feel-soul:"Forte","Brush Script MT","Segoe Script",cursive;
+  --font-feel-jamband:"Bauhaus 93","Arial Rounded MT Bold","Century Gothic",sans-serif;
+  --font-feel-jazz:"Broadway","Bodoni MT Black",Georgia,serif;
+  --font-feel-gypsy:"Harrington","Gabriola","Palatino Linotype",serif;
+  --font-feel-rock:"Stencil",Impact,"Arial Black",sans-serif;
 
   --color-floor:oklch(15% 0.012 55);
   --color-floor-2:oklch(20% 0.016 55);
@@ -181,14 +190,23 @@ button{font:inherit; color:inherit; cursor:pointer}
 .stomp + .stomp::before{content:""; position:absolute; top:-13px; left:calc(-1 * var(--gap) - 13px); width:calc(var(--gap) + 26px); height:24px;
   border:5px solid var(--color-cable); border-bottom:0; border-radius:50% 50% 0 0 / 100% 100% 0 0; pointer-events:none}
 .stomp-name{position:relative; z-index:1; margin-top:var(--space-3); font-family:var(--font-display); font-stretch:75%; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-  font-size:clamp(15px,1.5vw,21px); line-height:1.05; white-space:nowrap}
+  font-size:calc(clamp(15px,1.5vw,21px) * var(--name-scale,1)); line-height:1.05; white-space:nowrap}
 .stomp-sub{position:relative; z-index:1; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.02em; opacity:.85; white-space:nowrap}
 .stomp-num{position:absolute; right:10px; bottom:26px; font-family:var(--font-mono); font-size:10px; opacity:.6}
 .stomp .switch{margin-top:auto; position:relative; z-index:1}
 .stomp .art{position:absolute; pointer-events:none}
-.stomp:hover .stomp-name{letter-spacing:.08em}
+.stomp:hover{filter:brightness(1.07)}
+.stomp[class*="feel-"] .stomp-name{font-family:var(--name-font); font-weight:400; font-stretch:normal; letter-spacing:var(--name-track,.02em); text-transform:var(--name-case,uppercase)}
 .stomp[aria-pressed="true"]{box-shadow: inset 0 1px 0 var(--color-sheen), inset 0 -5px 0 var(--color-shade), 0 0 0 3px var(--color-root), 0 14px 20px -8px var(--color-drop)}
 
+.feel-bluegrass{--name-font:var(--font-feel-bluegrass); --name-scale:1.75; --name-track:.04em}
+.feel-newgrass{--name-font:var(--font-feel-newgrass); --name-scale:1.02}
+.feel-funk{--name-font:var(--font-feel-funk); --name-scale:1.2}
+.feel-soul{--name-font:var(--font-feel-soul); --name-scale:1.6; --name-case:none; --name-track:0}
+.feel-jamband{--name-font:var(--font-feel-jamband); --name-scale:1.02}
+.feel-jazz{--name-font:var(--font-feel-jazz); --name-scale:1.3; --name-track:.04em}
+.feel-gypsy{--name-font:var(--font-feel-gypsy); --name-scale:1.12; --name-case:none; --name-track:0}
+.feel-rock{--name-font:var(--font-feel-rock); --name-scale:1.35; --name-track:.04em}
 .feel-bluegrass{--enc-ink:var(--color-bg-ink); background:radial-gradient(ellipse 95% 80% at 50% 40%, var(--color-bg-1) 0 34%, var(--color-bg-2) 74%, var(--color-bg-3) 100%)}
 .feel-newgrass{--enc-ink:var(--color-ng-ink); background:linear-gradient(118deg, var(--color-ng-1) 0 60%, var(--color-ng-2) 60% 70%, var(--color-ng-1) 70% 76%, var(--color-ng-2) 76% 80%, var(--color-ng-1) 80%)}
 .feel-funk{--enc-ink:var(--color-fk-ink); background:repeating-linear-gradient(135deg, var(--color-fk-1) 0 14px, var(--color-fk-2) 14px 28px)}
@@ -265,6 +283,22 @@ button{font:inherit; color:inherit; cursor:pointer}
 .chord[aria-pressed="true"] .chord-out{color:var(--color-root-ink); border-color:var(--color-root-ink)}
 .hint{font-size:13px; color:var(--color-ink-2); margin-top:var(--space-3)}
 
+.shapes{display:flex; flex-wrap:wrap; gap:var(--space-3) var(--space-2); margin:var(--space-2) 0}
+.shape{margin:0; width:108px; display:grid; justify-items:center; gap:1px}
+.shape-name{font-family:var(--font-display); font-stretch:82%; font-weight:700; font-size:17px; line-height:1.1; text-align:center; overflow-wrap:anywhere; min-width:0}
+.shape-cap{font-family:var(--font-mono); font-size:10.5px; color:var(--color-ink-2); min-height:1.4em; text-align:center}
+.cd-line{stroke:var(--color-ink); stroke-width:1}
+.cd-nut{fill:var(--color-ink)}
+.cd-pos{font:10px var(--font-mono); fill:var(--color-ink-2)}
+.cd-x{font:11px var(--font-mono); fill:var(--color-ink-2); text-anchor:middle}
+.cd-dot{fill:var(--color-ink)}
+.cd-dot.root{fill:var(--color-root); stroke:var(--color-ink); stroke-width:1.2}
+.cd-dot.char{fill:var(--color-char)}
+.cd-dot.out{fill:var(--color-paper); stroke:var(--color-ink); stroke-width:1.5; stroke-dasharray:2.5 1.8}
+.cd-open{fill:none; stroke:var(--color-ink); stroke-width:1.4}
+.cd-open.root{fill:var(--color-root)}
+.cd-open.char{fill:var(--color-char); stroke:var(--color-char-deep)}
+.cd-open.out{stroke-dasharray:2.5 1.8}
 .rhythm{display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); max-width:520px; margin:var(--space-2) 0 var(--space-2); border-left:1px solid var(--color-rule)}
 .rhythm div{display:grid; justify-items:center; gap:2px; padding:4px 0 6px; border-right:1px solid var(--color-rule); font-family:var(--font-mono)}
 .rhythm div.beat{background:var(--color-paper-2)}
@@ -301,8 +335,7 @@ dl.part dd{margin:0; max-width:60ch}
   .controls{grid-template-columns:minmax(0,1fr)}
   .plate{padding:var(--space-4)}
   .stomp{min-height:150px; padding:var(--space-4) 2px var(--space-5)}
-  .stomp-name{font-size:12px; letter-spacing:.02em; margin-top:var(--space-2)}
-  .stomp:hover .stomp-name{letter-spacing:.02em}
+  .stomp-name{font-size:calc(11.5px * var(--name-scale,1)); margin-top:var(--space-2)}
   .stomp-sub,.stomp-num{display:none}
   .stomp .switch{width:42px; height:42px} .stomp .switch i{width:26px; height:26px}
   .stomp + .stomp::before{top:-9px; height:16px; border-width:4px}
@@ -320,7 +353,8 @@ dl.part dd{margin:0; max-width:60ch}
 }
 @media (max-width:360px){
   .rot-mode{--rot-w:262px; --r:94px}
-  .stomp-name{font-size:11px}
+  .stomp-name{font-size:calc(10.5px * var(--name-scale,1))}
+  .feel-bluegrass{--name-scale:1.5}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms !important}
@@ -685,10 +719,102 @@ function lickPitches(events){
   }));
   return out;
 }
-function capoTip(keyPc){
+function capoInfo(keyPc){
   const shapes=[{pc:9,name:'A-minor'},{pc:4,name:'E-minor'},{pc:2,name:'D-minor'}];
   let best=null; shapes.forEach(s=>{ const c=(keyPc-s.pc+12)%12; if(!best||c<best.c) best={c,name:s.name}; });
+  return best;
+}
+function capoTip(keyPc){
+  const best=capoInfo(keyPc);
   return best.c===0 ? 'No capo. Play open '+best.name+' shapes.' : 'Capo '+best.c+' and play '+best.name+' shapes.';
+}
+
+/* ---------- chord shapes ----------
+   Frets are listed low E to high e. x = muted.
+   OPEN_SRC: open-position chords by name. SHAPES: movable shapes as offsets from the root's fret on the
+   reference string (6, 5; the root itself may be left out on the top-string funk shapes). */
+const OPEN_PC = [4,9,2,7,11,4];
+const SHARP_NAMES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const OPEN_SRC = {
+  'A:':'x02220','A:m':'x02210','A:7':'x02020','A:m7':'x02010','A:maj7':'x02120','A:add9':'x02420','A:5':'x022xx','A:m6':'x02212','A:7sus4':'x02030','A:6':'x02222',
+  'B:7':'x21202','B:m7':'x20202',
+  'C:':'x32010','C:7':'x32310','C:maj7':'x32000','C:add9':'x32030','C:6':'x32210',
+  'D:':'xx0232','D:m':'xx0231','D:7':'xx0212','D:m7':'xx0211','D:maj7':'xx0222','D:add9':'x54230','D:5':'xx023x','D:7sus4':'xx0213','D:6':'xx0202','D:m6':'xx0201',
+  'E:':'022100','E:m':'022000','E:7':'020100','E:m7':'022030','E:maj7':'021100','E:5':'022xxx','E:m6':'022020','E:7sus4':'020200',
+  'F:maj7':'xx3210',
+  'G:':'320003','G:7':'320001','G:maj7':'320002','G:add9':'320203','G:6':'320000',
+  'D:/A':'x00232','G:/A':'x00003','A:/E':'002220','D:/E':'000232','G:/D':'xx0003','C:/D':'xx0010'
+};
+const OPEN = {};
+Object.keys(OPEN_SRC).forEach(k=>{
+  const m=/^([A-G][#b]?):([^\/]*)(?:\/([A-G][#b]?))?$/.exec(k);
+  OPEN[keyParts(m[1]).pc+':'+m[2]+(m[3]?'/'+keyParts(m[3]).pc:'')]=OPEN_SRC[k].split('').map(c=>c==='x'?null:+c);
+});
+const SHAPE_SRC = {
+  barre:{
+    '':['6|0 2 2 1 0 0','5|x 0 2 2 2 0'], 'm':['6|0 2 2 0 0 0','5|x 0 2 2 1 0'], '5':['6|0 2 2 x x x','5|x 0 2 2 x x'],
+    '7':['6|0 2 0 1 0 0','5|x 0 2 0 2 0'], 'm7':['6|0 2 0 0 0 0','5|x 0 2 0 1 0'], 'maj7':['6|0 x 1 1 0 x','5|x 0 2 1 2 0'],
+    'add9':['5|x 0 2 4 2 0','6|0 2 4 1 0 0'], '7sus4':['6|0 2 0 2 0 0','5|x 0 2 0 3 0'], '6':['5|x 0 2 2 2 2','6|0 x -1 1 0 x'],
+    'm6':['6|0 x -1 0 0 x','5|x 0 2 2 1 2']
+  },
+  jazz:{
+    'm7':['6|0 x 0 0 0 x','5|x 0 2 0 1 x'], '7':['6|0 x 0 1 0 x','5|x 0 -1 0 -2 x'], '9':['5|x 0 -1 0 0 x','6|0 -1 0 -1 x x'],
+    '13':['6|0 x 0 1 2 x','5|x 0 -1 0 0 2'], 'maj7':['6|0 x 1 1 0 x','5|x 0 2 1 2 x'], 'maj7#11':['5|x 0 1 1 2 x','6|0 x 1 1 -1 x'],
+    'm9':['6|0 x 0 0 0 2','5|x 0 -2 0 0 x'], 'm11':['5|x 0 0 0 1 0','6|0 x 0 0 -2 x'], 'm69':['6|0 x -1 0 0 2','5|x 0 -2 -1 0 x'],
+    'm6':['6|0 x -1 0 0 x','5|x 0 -2 -1 -2 x'], '6':['6|0 x -1 1 0 x','5|x 0 -1 -1 -2 x'], '69':['6|0 -1 -1 -1 0 0','5|x 0 -1 -1 0 0'],
+    '7sus4':['6|0 x 0 2 0 x','5|x 0 2 0 3 x']
+  },
+  top:{
+    'm7':['6|x x 0 0 0 0','5|x x 2 2 1 3'], 'm9':['6|x x 0 0 0 2','5|x x -2 0 0 0'], 'm6':['6|x x -1 0 0 0','5|x x 2 2 1 2'],
+    '7':['5|x x -1 0 -2 0','6|x x 0 1 0 x'], '9':['5|x x -1 0 0 0','6|x x 0 1 0 2'], '13':['5|x x -1 0 0 2','6|x x 0 1 2 x'],
+    '7sus4':['5|x x 0 0 -2 0','6|x x 0 2 0 x'], 'maj7':['5|x x 2 2 2 4','6|x x 1 1 0 x']
+  }
+};
+const SHAPES = {};
+Object.keys(SHAPE_SRC).forEach(f=>{ SHAPES[f]={}; Object.keys(SHAPE_SRC[f]).forEach(q=>{
+  SHAPES[f][q]=SHAPE_SRC[f][q].map(s=>{ const [ref,o]=s.split('|'); return [+ref, o.split(' ').map(x=>x==='x'?null:+x)]; }); }); });
+const FAMILIES = {
+  bluegrass:['open','barre'], newgrass:['open','barre','jazz'], funk:['top','jazz','barre'], soul:['top','jazz','barre'],
+  jamband:['open','barre','jazz'], jazz:['jazz','barre'], gypsy:['jazz','barre'], rock:['open','barre','jazz']
+};
+/* One playable shape for a chord in this feel. With a capo feel the frets are counted from the capo.
+   anchor = fret position to stay close to (so the chords of one progression sit near each other). */
+function chordVoicing(style, key, tok, anchor){
+  const t=parseTok(tok), capo=style.capo?capoInfo(keyParts(key).pc).c:0;
+  const rootPc=(degNote(key,t.deg).pc-capo+12)%12, bassPc=t.bass?(degNote(key,t.bass).pc-capo+12)%12:null;
+  const shapeName=capo?SHARP_NAMES[rootPc]+QUAL[t.q].label+(bassPc!=null?'/'+SHARP_NAMES[bassPc]:''):'';
+  for(const fam of FAMILIES[style.id]){
+    if(fam==='open'){
+      const hit=OPEN[rootPc+':'+t.q+(bassPc!=null?'/'+bassPc:'')];
+      if(hit) return {frets:hit, capo, shapeName, low:0, fam};
+      continue;
+    }
+    const list=SHAPES[fam][t.q]; if(!list) continue;
+    let best=null;
+    list.forEach(([ref,offs],idx)=>{
+      const r0=(rootPc-OPEN_PC[6-ref]+12)%12;
+      [r0,r0+12].forEach(r=>{
+        const frets=offs.map(o=>o==null?null:o+r), pl=frets.filter(f=>f!=null), lo=Math.min(...pl), hi=Math.max(...pl);
+        if(lo<0 || hi>14 || (capo && hi>9)) return;
+        const score = fam==='barre' ? (anchor==null?lo:Math.abs(lo-anchor))+idx*0.5
+          : (anchor==null?Math.abs(lo-5)+idx:Math.abs(lo-anchor))+(lo===0?20:0);
+        if(!best||score<best.score) best={frets,score,low:lo};
+      });
+    });
+    if(best) return {frets:best.frets, capo, shapeName, low:best.low, fam};
+  }
+  return null;
+}
+/* Shapes for each different chord in a progression, in order of first appearance. */
+function progVoicings(style, key, bars){
+  const seen=new Set(), out=[]; let anchor=null;
+  bars.forEach(bar=>bar.forEach(tok=>{
+    if(seen.has(tok)) return; seen.add(tok);
+    const v=chordVoicing(style,key,tok,anchor);
+    if(v && anchor==null && v.fam!=='open') anchor=v.low;
+    out.push({tok, v});
+  }));
+  return out;
 }
 /*DATA-END*/
 
@@ -756,14 +882,35 @@ function renderNeck(){
     : `${pretty(state.key)} ${state.mode.name}: ${state.mode.degrees.map(d=>mi.byPc[degNote(state.key,d).pc].name).join(' · ')}`;
 }
 
+function diagramSVG(v, mi){
+  const fr=v.frets, fretted=fr.filter(f=>f>0), max=fretted.length?Math.max(...fretted):1, min=fretted.length?Math.min(...fretted):1;
+  const base=max<=5?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SW=12.8, RH=17, W=108, H=T+rows*RH+6, sx=i=>L+i*SW;
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  for(let r=0;r<=rows;r++) o+=`<line class="cd-line" x1="${L}" x2="${sx(5)}" y1="${T+r*RH}" y2="${T+r*RH}"/>`;
+  for(let i=0;i<6;i++) o+=`<line class="cd-line" x1="${sx(i)}" x2="${sx(i)}" y1="${T}" y2="${T+rows*RH}"/>`;
+  if(base===1) o+=`<rect class="cd-nut" x="${L-1}" y="${T-4.5}" width="${5*SW+2}" height="5"/>`;
+  else o+=`<text class="cd-pos" x="${sx(5)+6}" y="${T+RH/2+3.5}">${base}fr</text>`;
+  fr.forEach((f,i)=>{
+    const x=sx(i);
+    if(f==null){ o+=`<text class="cd-x" x="${x}" y="${T-8}">×</text>`; return; }
+    const t=mi.byPc[(OPEN_PC[i]+f+v.capo)%12], cls=t?t.role:'out';
+    o+= f===0 ? `<circle class="cd-open ${cls}" cx="${x}" cy="${T-11.5}" r="4"/>` : `<circle class="cd-dot ${cls}" cx="${x}" cy="${T+(f-base+0.5)*RH}" r="5.6"/>`;
+  });
+  return o+'</svg>';
+}
+function fretText(v){ return v.frets.map(f=>f==null?'x':f).join(v.frets.some(f=>f>9)?' ':''); }
+
 function renderChanges(){
   const el=$('changes'), keyP=pretty(state.key);
   if(!state.feel){ el.innerHTML=`<h2>Changes</h2><p class="empty">Stomp a feel pedal and the chart lands here: chord changes in ${keyP} ${state.mode.name}, plus what the rhythm hand does.</p>`; return; }
   const s=style(); let anyOut=false, ci=0;
   const bars=state.bars.map(bar=>{
     const chords=bar.map(tok=>{ const c=chordInfo(state.key,state.mode,tok); if(c.outside) anyOut=true; const id=ci++;
-      return `<button class="chord" data-ci="${id}" data-tok="${tok}" aria-pressed="${state.chord&&state.chord.id===id}"><span class="chord-name">${c.name}</span><span class="chord-rn">${c.rn}</span>${c.outside?'<span class="chord-out">outside</span>':''}</button>`; }).join('');
+      return `<button class="chord" data-ci="${id}" data-tok="${tok}" aria-pressed="${!!(state.chord&&state.chord.id===id)}"><span class="chord-name">${c.name}</span><span class="chord-rn">${c.rn}</span>${c.outside?'<span class="chord-out">outside</span>':''}</button>`; }).join('');
     return `<div class="bar${bar.length>1?' split':''}">${chords}</div>`; }).join('');
+  const mi=modeInfo(state.key,state.mode), voiced=progVoicings(s,state.key,state.bars), capo=voiced.length&&voiced[0].v?voiced[0].v.capo:0;
+  const shapes=voiced.filter(x=>x.v).map(x=>{ const c=chordInfo(state.key,state.mode,x.tok);
+    return `<figure class="shape" aria-label="${c.name}: frets ${fretText(x.v)}${capo?' from the capo':''}"><figcaption class="shape-name">${c.name}</figcaption>${diagramSVG(x.v,mi)}<span class="shape-cap">${x.v.shapeName?x.v.shapeName+' shape':fretText(x.v)}</span></figure>`; }).join('');
   const pat=s.pat.split(' ');
   const grid=pat.map((p,i)=>{ const acc=p.endsWith('>'), sym=p[0]; return `<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${acc?'acc':''}${sym==='.'?' rest':''}">${SYM[sym]}</b></div>`; }).join('');
   el.innerHTML=`<h2>${state.prog.name}</h2>
@@ -771,6 +918,10 @@ function renderChanges(){
     <p class="prog-note">${state.prog.note}</p>
     <div class="bars">${bars}</div>
     <p class="hint">Click a chord to light its notes on the neck.${anyOut?' Chords marked “outside” use a note that is not in the mode.':''}</p>
+    <h3>Chord shapes</h3>
+    ${capo?`<p class="meta">Capo ${capo}. Shapes are drawn from the capo.</p>`:''}
+    <div class="shapes">${shapes}</div>
+    <p class="key-line">gold = tonic · red = natural 6th · dashed = outside the mode · × muted · ○ open</p>
     <h3>Backing part</h3>
     <p class="meta">${s.tempo}</p>
     <div class="rhythm" style="--n:${s.count}">${grid}</div>
