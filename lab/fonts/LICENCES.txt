@@ -1,0 +1,14 @@
+Fonts Ryan asked for on 2026-12-04, downloaded from 1001fonts.com for try-outs in the look test.
+Only Squealer is clear for the public site as it stands. The rest are personal-use downloads:
+a commercial / web licence must be bought before any of them ships on moodalboard.com.
+
+squealer/      Squealer (1001 Fonts listing)      "Free for commercial use", released CC0 / public domain   https://www.1001fonts.com/squealer-font.html
+thrash-burn/   Thrash Burn (HipFonts)             Free for PERSONAL use only                                https://www.1001fonts.com/thrash-burn-font.html
+rockstage/     Rockstage (Mozatype Studio)        Free for PERSONAL use only; commercial via Creative Fabrica https://www.1001fonts.com/rockstage-font.html
+rockabilly/    Rockabilly (Aldi Ramdan)           Free for PERSONAL use only; commercial via Creative Fabrica https://www.1001fonts.com/rockabilly-font.html
+madie-roger/   Madie Roger (GraphicSauce)         Free for PERSONAL use only; webfonts need a commercial licence, https://unitypeface.com/madie-roger-font/
+rock-radio/    Rock Radio DEMO (Toko Laris Djaja) Free for PERSONAL use only, limited glyphs; commercial via Creative Fabrica
+
+Trademark note: Squealer's lettering is modelled on one very famous band's logo. Free to use as a font, but
+a pedal that reads as that band's logo could still draw a trademark complaint.
+The font files themselves are kept out of git (see .gitignore) because most may not be redistributed.
