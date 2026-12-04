@@ -1,0 +1,353 @@
+{
+ "feel": "jazz",
+ "tempoText": "4/4 swing · 120–168 bpm",
+ "modes": [
+  {
+   "id": "ionian",
+   "name": "Ionian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Two-five-one",
+     "bars": "2:m9 | 5:13 | 1:maj7 | 1:maj7"
+    },
+    {
+     "name": "Turnaround",
+     "bars": "1:maj7 6:m9 | 2:m9 5:13 | 1:maj7 6:m9 | 2:m9 5:13"
+    },
+    {
+     "name": "Rhythm turn",
+     "bars": "1:maj7 6:m9 | 2:m9 5:13 | 3:m7 6:m9 | 2:m9 5:13"
+    }
+   ]
+  },
+  {
+   "id": "dorian",
+   "name": "Dorian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Modal plateau",
+     "bars": "1:m11 | 1:m11 | 1:m11 | 1:m11 | b2:m11 | b2:m11 | 1:m11 | 1:m11"
+    },
+    {
+     "name": "Unresolved two-five",
+     "bars": "1:m9 | 4:13 | 1:m9 | 4:13"
+    },
+    {
+     "name": "Planing",
+     "bars": "1:m11 | 2:m7 | b3:maj7#11 | 2:m7"
+    },
+    {
+     "name": "Six-nine colours",
+     "bars": "1:m69 | 1:m69 | 4:9 | 4:9 | 1:m69 | 5:m7 | 4:13 | 1:m69"
+    },
+    {
+     "name": "Diatonic climb",
+     "bars": "1:m7 2:m7 | b3:maj7 4:7 | 5:m7 4:7 | 1:m7"
+    }
+   ]
+  },
+  {
+   "id": "phrygian",
+   "name": "Phrygian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Spanish steps",
+     "bars": "1:susb9 | b2:maj7 | 1:susb9 | b2:maj7"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:susb9 | b2:maj7/1 | 1:susb9 | b2:maj7/1"
+    },
+    {
+     "name": "Dark vamp",
+     "bars": "1:susb9 | 1:susb9 | b2:maj7 | b7:m9"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1:susb9 | b6:maj7 | b2:maj7 | 1:susb9"
+    },
+    {
+     "name": "Sus and settle",
+     "bars": "1:susb9 | 1:susb9 | b2:maj7 | 1:susb9"
+    }
+   ]
+  },
+  {
+   "id": "lydian",
+   "name": "Lydian",
+   "semis": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "Gb",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Float",
+     "bars": "1:maj7#11 | 2:13 | 1:maj7#11 | 2:13"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:maj7#11 | 2:13/1 | 1:maj7#11 | 2:13/1"
+    },
+    {
+     "name": "Lift",
+     "bars": "1:maj7#11 | 2:13 | 7:m7 | 1:maj7#11"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1:maj7#11 | 6:m9 | 2:13 | 1:maj7#11"
+    },
+    {
+     "name": "Dream vamp",
+     "bars": "1:maj7#11 | 1:maj7#11 | 2:13 | 6:m9"
+    }
+   ]
+  },
+  {
+   "id": "mixolydian",
+   "name": "Mixolydian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "The Classic Mixolydian Roll",
+     "bars": "1:13 | b7:maj7 | 4:maj7 | 1:13"
+    },
+    {
+     "name": "The Two-Chord Vamp",
+     "bars": "1:13 | b7:maj7 | 1:13 | b7:maj7"
+    },
+    {
+     "name": "Adding Minor Color",
+     "bars": "1:13 | 2:m9 | b7:maj7 | 4:maj7"
+    },
+    {
+     "name": "The Darker Side",
+     "bars": "1:13 | 5:m9 | b7:maj7 | 1:13"
+    },
+    {
+     "name": "Diminished walk-up",
+     "bars": "1:13 | 2:m9 | 3:m7b5 | 4:maj7"
+    },
+    {
+     "name": "Half-diminished colour",
+     "bars": "1:13 | 3:m7b5 | 4:maj7 | b7:maj7"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:13 | b7:maj7/1 | 4:maj7/1 | 1:13"
+    },
+    {
+     "name": "One-chord groove",
+     "bars": "1:13 | 1:13 | 1:13 | 4:maj7"
+    }
+   ]
+  },
+  {
+   "id": "aeolian",
+   "name": "Aeolian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Minor fall",
+     "bars": "1:m9 | b6:maj7 | b7:13 | 1:m9"
+    },
+    {
+     "name": "Four and one",
+     "bars": "1:m9 | 4:m9 | 1:m9 | 4:m9"
+    },
+    {
+     "name": "Soft two-five",
+     "bars": "2:m7b5 | 5:m7 | 1:m9 | 1:m9"
+    },
+    {
+     "name": "With the leading tone",
+     "bars": "1:m9 | 4:m9 | 5:7 | 1:m9"
+    },
+    {
+     "name": "Six-four vamp",
+     "bars": "1:m9 | 1:m9 | b6:maj7 | 4:m9"
+    }
+   ]
+  },
+  {
+   "id": "locrian",
+   "name": "Locrian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Half step up",
+     "bars": "1:m7b5 | b2:maj7 | 1:m7b5 | b2:maj7"
+    },
+    {
+     "name": "Tritone",
+     "bars": "1:m7b5 | b5:maj7 | 1:m7b5 | b5:maj7"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:m7b5 | b2:maj7/1 | b5:maj7/1 | b2:maj7/1"
+    },
+    {
+     "name": "Minor third up",
+     "bars": "1:m7b5 | b3:m9 | b2:maj7 | 1:m7b5"
+    },
+    {
+     "name": "Half-diminished vamp",
+     "bars": "1:m7b5 | 1:m7b5 | 4:m7 | b2:maj7"
+    }
+   ]
+  }
+ ]
+}

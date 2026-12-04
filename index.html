@@ -2044,7 +2044,7 @@ function viewRig(){
 function viewSheet(){
   const {m,s,keyP}=C, set=chipSet();
   const sheet=`<div class="b-head">
-      <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo+', shapes drawn from the capo':''}</p><p class="mood"><b>${m.mood}</b><span>${m.feel3}</span></p></div>
+      <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo+', shapes drawn from the capo':''}${bandKeyHTML()}</p><p class="mood"><b>${m.mood}</b><span>${m.feel3}</span></p></div>
       ${chipsHTML(set,Object.keys(set))}
     </div>
     ${state.chip?`<div class="panel">${chipText(state.chip)}</div>`:''}
@@ -2063,7 +2063,7 @@ function viewNeck(){
   const {m,s,keyP}=C, set=chipSet(), li=state.lick==null?0:state.lick, l=state.licks[li], side=Object.keys(set).filter(k=>k!=='backing');
   return `<section class="board v-neck" aria-label="Pedalboard">${frame()}<div class="c-strip">${ctlMini()}${pedalRow(9)}${underHTML()}</div><div class="lx-keys loopbar">${looperHTML()}</div></section>
     <article class="sheet c-chart" aria-label="Chord changes">
-      <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo:''}</p><p class="mood"><b>${m.mood}</b></p></div>
+      <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo:''}${bandKeyHTML()}</p><p class="mood"><b>${m.mood}</b></p></div>
       <div class="c-bars">${barsHTML('c-bar','c-chordbtn',false)}</div></article>
     <section class="neck" aria-label="Fretboard">${neckBlock({gap:30, r:13, big:true})}</section>
     <div class="c-under">
@@ -2163,7 +2163,7 @@ function layoutRows(){
    loop.take numbers the takes so that anything still waiting on the microphone knows when it has been overtaken. */
 const LOOP_MAX = 240, LOOP_IDLE = 600000, LOOP_PRE = 0.25, LOOP_ARM = 120000;   // longest take (s); how long the microphone stays ready (ms); sound kept from just before the first note (s); how long Rec waits for a first note (ms)
 const loop = {state:'empty', ctx:null, stream:null, mic:null, node:null, nodeP:null, out:null, src:null, buf:null, raw:null, cut:false, chunks:[], chans:1, frames:0,
-  pre:[], preFrames:0, heard:0, skip:0, floor:-1, quiet:1, thr:0.02, hint:0, autoAt:0, level:0, playStart:0, raf:0, take:0, idle:0, armT:0, said:''};
+  pre:[], preFrames:0, preAt:0, at:0, with:null, sync:null, heard:0, skip:0, floor:-1, quiet:1, thr:0.02, hint:0, autoAt:0, level:0, playStart:0, raf:0, take:0, idle:0, armT:0, said:''};
 const loopBusy = () => loop.state==='recording'||loop.state==='asking'||loop.state==='armed';
 function loopTime(sec){ sec=Math.max(0,sec); return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0'); }
 function looperHTML(){
@@ -2173,7 +2173,7 @@ function looperHTML(){
     <button class="lx-key" data-loop="play" data-fk="loop:play" aria-pressed="${st==='playing'}"${has&&!busy?'':' aria-disabled="true"'} title="Play or stop the loop (P)">Loop</button>
     <button class="lx-key" data-loop="snap" data-fk="loop:snap" aria-pressed="${loop.cut}" title="${loop.cut?'Snap is on: the loop ends on your last hit, so the next round starts in time. Press to end it where the sound ends instead (E)':'Snap is off: the loop ends where the sound ends. Press to end it on your last hit instead, so the next round starts in time (E)'}">Snap</button>
     <button class="lx-key" data-loop="clear" data-fk="loop:clear"${has||busy?'':' aria-disabled="true"'} title="${busy?'Cancel this take':'Throw the loop away'}">Clear</button>
-    <span class="lp-meter" aria-hidden="true"><i></i></span><span class="lp-time">${st==='asking'?'mic…':st==='armed'?'play…':st==='recording'?'0:00':has?loopTime(loop.buf.duration):'no loop'}</span></div>`;
+    <span class="lp-meter" aria-hidden="true"><i></i></span><span class="lp-time">${st==='asking'?'mic…':st==='armed'?'play…':st==='recording'?'0:00':has?(loop.sync?loop.sync.bars+(loop.sync.bars===1?' bar':' bars'):loopTime(loop.buf.duration)):'no loop'}</span></div>`;
 }
 /* Bring the looper on screen up to date (it changes from audio events, not from clicks on the board) and say the new state for
    screen readers. The keys are changed in place, never swapped for new ones: a key that is being pressed has to be the same key
@@ -2199,7 +2199,7 @@ function loopTick(){
     if(el){ const bar=el.querySelector('.lp-meter i'), t=el.querySelector('.lp-time');
       if(loop.state==='armed') bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%';
       else if(loop.state==='recording'){ bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%'; t.textContent=loopTime(Math.max(0,loop.frames-loop.hint)/loop.ctx.sampleRate); }
-      else if(loop.state==='playing'){ const d=loop.buf.duration, pos=(loop.ctx.currentTime-loop.playStart)%d; bar.style.width=(pos/d*100).toFixed(1)+'%'; t.textContent=loopTime(pos)+' / '+loopTime(d); }
+      else if(loop.state==='playing'){ const d=loop.buf.duration, pos=(loop.ctx.currentTime-loop.playStart)%d; bar.style.width=(pos/d*100).toFixed(1)+'%'; t.textContent=loop.sync?loop.sync.bars+(loop.sync.bars===1?' bar':' bars'):loopTime(pos)+' / '+loopTime(d); }
       else if(bar.style.width) bar.style.width=''; }
     if(live) loop.raf=requestAnimationFrame(step);
   };
@@ -2218,7 +2218,7 @@ function loopDisarm(){ clearTimeout(loop.armT); loop.pre=[]; loop.preFrames=0; l
    - "quiet" is followed the whole time (it drops quickly and creeps up slowly), so hum, room noise or a note still ringing
      from before do not start the take, and a click made by pressing Rec does not raise the bar for the first note;
    - the take starts on the first block that jumps well above that quiet. Nothing can start it in the first tenth of a second. */
-function loopData(chs, peak){
+function loopData(chs, peak, frame){
   loop.level=peak;
   if(loop.state==='armed'){
     const sr=loop.ctx.sampleRate, n=chs[0].length; loop.heard+=n;
@@ -2226,13 +2226,15 @@ function loopData(chs, peak){
     loop.floor = loop.floor<0 ? peak : peak<loop.floor ? loop.floor+(peak-loop.floor)*0.2 : loop.floor+(peak-loop.floor)*(1-Math.exp(-n/(sr*1.5)));
     const settled=loop.heard-loop.skip>sr*0.1, thr=Math.max(0.005,loop.floor*2.5);
     if(settled && loop.floor<loop.quiet) loop.quiet=loop.floor;
+    if(!loop.pre.length) loop.preAt=frame;
     if(!settled || peak<thr){
       loop.pre.push(chs); loop.preFrames+=n;
-      while(loop.pre.length>1 && loop.preFrames-loop.pre[0][0].length>=sr*LOOP_PRE) loop.preFrames-=loop.pre.shift()[0].length;
+      while(loop.pre.length>1 && loop.preFrames-loop.pre[0][0].length>=sr*LOOP_PRE){ const gone=loop.pre.shift()[0].length; loop.preFrames-=gone; loop.preAt+=gone; }
       return;
     }
     clearTimeout(loop.armT);                                               // the first note
-    loop.thr=thr; loop.chunks=loop.pre; loop.frames=loop.preFrames; loop.hint=loop.preFrames; loop.pre=[]; loop.preFrames=0;
+    loop.thr=thr; loop.chunks=loop.pre; loop.frames=loop.preFrames; loop.hint=loop.preFrames; loop.at=loop.preFrames?loop.preAt:frame; loop.pre=[]; loop.preFrames=0;
+    loop.with=band.src?{file:band.file, t0:band.t0}:null;        // the band was playing when the take began: the loop can be locked to it
     loop.chans=1; for(const c of loop.chunks) if(c.length>loop.chans) loop.chans=c.length;
     loop.state='recording'; loopPaint();
   }
@@ -2244,14 +2246,14 @@ function loopData(chs, peak){
 async function loopNode(){
   const mute=loop.ctx.createGain(); mute.gain.value=0; mute.connect(loop.ctx.destination);
   try{
-    const code='class T extends AudioWorkletProcessor{process(i){const a=i[0];if(a&&a[0]&&a[0].length){let p=0;const c=a.map(x=>x.slice(0));for(const x of c)for(let k=0;k<x.length;k++){const v=x[k]<0?-x[k]:x[k];if(v>p)p=v;}this.port.postMessage({c,p});}return true;}}registerProcessor("mb-tap",T);';
+    const code='class T extends AudioWorkletProcessor{process(i){const a=i[0];if(a&&a[0]&&a[0].length){let p=0;const c=a.map(x=>x.slice(0));for(const x of c)for(let k=0;k<x.length;k++){const v=x[k]<0?-x[k]:x[k];if(v>p)p=v;}this.port.postMessage({c,p,f:currentFrame});}return true;}}registerProcessor("mb-tap",T);';
     try{ await loop.ctx.audioWorklet.addModule('data:application/javascript;charset=utf-8,'+encodeURIComponent(code)); }   // a data address loads even when the app is opened as a file
     catch(e1){ const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'})); try{ await loop.ctx.audioWorklet.addModule(url); } finally{ URL.revokeObjectURL(url); } }
     const n=new AudioWorkletNode(loop.ctx,'mb-tap',{numberOfInputs:1, numberOfOutputs:1, channelCountMode:'max', channelCount:2});
-    n.port.onmessage=e=>loopData(e.data.c,e.data.p); n.connect(mute); loop.node=n;
+    n.port.onmessage=e=>loopData(e.data.c,e.data.p,e.data.f); n.connect(mute); loop.node=n;
   }catch(err){
     const n=loop.ctx.createScriptProcessor(1024,2,1);
-    n.onaudioprocess=ev=>{ const bf=ev.inputBuffer, c=[]; let p=0; for(let ch=0;ch<bf.numberOfChannels;ch++){ const x=new Float32Array(bf.getChannelData(ch)); for(let k=0;k<x.length;k++){ const v=Math.abs(x[k]); if(v>p) p=v; } c.push(x); } loopData(c,p); };
+    n.onaudioprocess=ev=>{ const bf=ev.inputBuffer, c=[]; let p=0; for(let ch=0;ch<bf.numberOfChannels;ch++){ const x=new Float32Array(bf.getChannelData(ch)); for(let k=0;k<x.length;k++){ const v=Math.abs(x[k]); if(v>p) p=v; } c.push(x); } loopData(c,p,Math.round(ev.playbackTime*loop.ctx.sampleRate)); };
     n.connect(mute); loop.node=n;
   }
 }
@@ -2302,12 +2304,30 @@ function loopFinish(){
     let a=Math.max(0,hint-Math.floor(sr*0.03)); while(a<n && mag(a)<thr) a++;
     const start=Math.max(0,a-Math.floor(sr*0.008));                        // 8 ms of air before the first note
     raw={ch:use.map(d=>d.subarray(start)), sr, thr, quiet:Math.max(0.004,Math.min(thr,(loop.quiet<1?loop.quiet:0)*2.5)), pk:Math.max(peak[0],peak[1]||0)};
+    raw.lock=loopLock(raw.ch[0].length, (loop.at+start)/sr);
     made=loopBuild(raw, loop.cut);
   }catch(err){ loopBack(); toast('That take could not be turned into a loop.'); return; }
   if(!made){ loopBack(); toast('That take was too short to loop.'); return; }
-  loop.raw=raw; loop.buf=made.buf; loop.state='stopped'; loopPlay();
-  if(loop.cut && made.how!=='hit') toast('No clear last hit to snap to, so this loop ends where the sound ends.');
+  loop.raw=raw; loop.buf=made.buf; loop.sync=made.how==='bars'?raw.lock:null; loop.state='stopped'; loopPlay();
+  if(made.how==='bars') toast('Loop locked to the band: '+raw.lock.bars+(raw.lock.bars===1?' bar.':' bars.'));
+  else if(loop.cut && made.how!=='hit') toast('No clear last hit to snap to, so this loop ends where the sound ends.');
 }
+/* Can this take be locked to the band? Yes when the same band track played from before the first note until now.
+   The take is then cut to a whole number of bars (1, 2, 4, 8, 12 or 16, whichever is nearest to what was played), and it
+   remembers where in the band's chart its first note fell, so it can always be started in step with the band.
+   A note is heard later than it was played and the band is heard later than it was sent, so both delays are taken off.
+   takeAt = the moment (on the audio clock) the first sample of the trimmed take was captured. */
+function loopLock(frames, takeAt){
+  const w=loop.with; if(!w || !band.src || band.file!==w.file || band.t0!==w.t0) return null;
+  const t=band.list.find(x=>x.file===w.file); if(!t) return null;
+  const sr=loop.ctx.sampleRate, chart=band.src.buffer.duration, bar=chart/(t.bars||4);
+  const lat=(loop.ctx.outputLatency||loop.ctx.baseLatency||0)+loopInLatency();
+  const heard=takeAt-lat; if(heard<w.t0) return null;                     // the take began before the band did
+  const played=frames/sr/bar; let bars=1, gap=Infinity; for(const n of [1,2,4,8,12,16]){ const g=Math.abs(played-n); if(g<gap && n*bar<=LOOP_MAX){ gap=g; bars=n; } }
+  const len=Math.round(bars*bar*sr), cycle=Math.min(len/sr, chart);       // a loop shorter than the chart may start on any of its own repeats; a longer one on any repeat of the chart
+  return {file:w.file, bars, len, cycle, phi:((heard-w.t0)%cycle+cycle)%cycle};
+}
+function loopInLatency(){ try{ const tr=loop.stream&&loop.stream.getAudioTracks()[0], st=tr&&tr.getSettings&&tr.getSettings(); return st&&typeof st.latency==='number'&&st.latency<0.5?st.latency:0; }catch(e){ return 0; } }
 /* The loudness of a take in 5 ms steps, worked out once: env = how loud, hf = how sharp (the jump from one sample to the next,
    which a pick attack has plenty of and a ringing string has little). */
 function loopEnv(raw){
@@ -2324,6 +2344,11 @@ function loopEnv(raw){
 function loopBuild(raw, snap){
   const sr=raw.sr, ch=raw.ch, n=ch[0].length, {env,hop}=loopEnv(raw), H=env.length;
   let end=0, how='sound';
+  if(raw.lock){                                                           // locked to the band: exactly so many bars, padded with silence if the playing stopped short
+    const L=raw.lock.len, fade=Math.floor(sr*0.004), buf=loop.ctx.createBuffer(ch.length,L,sr);
+    ch.forEach((d,i)=>{ const x=new Float32Array(L); x.set(d.subarray(0,Math.min(L,n))); const m=Math.min(L,n); for(let k=0;k<fade&&k<m;k++){ const g=k/fade; x[k]*=g; x[m-1-k]*=g; } buf.copyToChannel(x,i); });
+    return {buf, how:'bars'};
+  }
   if(snap){ end=loopLastHit(raw); if(end) how='hit'; }
   if(!end){ const q=Math.max(raw.quiet, raw.pk*0.04); let h=H-1;
     for(;h>=3;h--) if(env[h]>=q && (env[h-1]>=q)+(env[h-2]>=q)+(env[h-3]>=q)>=2) break;
@@ -2363,8 +2388,11 @@ function loopPlay(){
   if(!loop.buf || loopBusy()) return;
   loopStopPlay();
   if(loop.ctx.state!=='running') loop.ctx.resume();
-  const src=loop.ctx.createBufferSource(); src.buffer=loop.buf; src.loop=true; src.connect(loop.out); src.start();
-  loop.src=src; loop.playStart=loop.ctx.currentTime; loop.state='playing'; loopPaint();
+  const src=loop.ctx.createBufferSource(); src.buffer=loop.buf; src.loop=true; src.connect(loop.out);
+  const when=loop.ctx.currentTime+0.03, L=loop.buf.duration, y=loop.sync; let from=0;
+  if(y && band.src && band.file===y.file) from=((when-band.t0-y.phi)%L+L)%L;   // locked: come in at the place in the loop the band is at
+  src.start(when, from);
+  loop.src=src; loop.playStart=when-from; loop.state='playing'; loopPaint();
 }
 function loopStopPlay(){
   if(loop.src){ try{ loop.src.stop(); }catch(e){} try{ loop.src.disconnect(); }catch(e){} loop.src=null; }
@@ -2377,6 +2405,7 @@ function loopToggle(){
 }
 /* Swap the ending. With a loop in hand it is cut again from the same take, so the two endings can be compared by ear. */
 function loopSnap(){
+  if(loop.sync && !loopBusy()){ toast('This loop is locked to the band and is cut to whole bars. Snap applies to loops made without the band.'); return; }
   loop.cut=!loop.cut;
   if(loop.raw && !loopBusy()){
     let made=null; try{ made=loopBuild(loop.raw, loop.cut); }catch(e){}
@@ -2391,17 +2420,19 @@ function loopClear(){
   if(loopBusy()){ loop.take++; loopDisarm(); loopKeepWarm(); loopBack(); return; }   // first press cancels the take and keeps the loop
   loop.take++;
   loopStopPlay(); loopKeepWarm();
-  loop.buf=null; loop.raw=null; loop.state='empty'; loopPaint();
+  loop.buf=null; loop.raw=null; loop.sync=null; loop.state='empty'; loopPaint();
 }
 
 /* ---------- band (sound test 1, 2026-12-04) ----------
    A backing track bounced from our own MIDI through real instruments (see sound/). The app plays the file as a seamless loop
    when one exists for exactly this feel, mood, key and chart; sound/tracks/index.json lists them. The list is only read from
-   the local address or a website: a page opened as a file is not allowed to fetch it. */
-const band = {list:[], bufs:{}, src:null, file:null, gain:null, loading:null};
+   the local address or a website: a page opened as a file is not allowed to fetch it.
+   The band and the looper share one audio clock. A loop recorded while the band plays is cut to whole bars and remembers
+   where in the chart it began (loop.sync), so the two stay in step however either is stopped and started. */
+const band = {list:[], bufs:{}, src:null, file:null, t0:0, gain:null, loading:null};
 function bandTrack(){ return state.prog ? band.list.find(t=>t.feel===state.feel && t.mode===state.mode.id && t.key===state.key && t.prog===state.prog.name) || null : null; }
 function bandKeyHTML(){ const t=bandTrack(); if(!t) return ''; const on=!!band.src&&band.file===t.file;
-  return `<button class="band-key${band.loading===t.file?' wait':''}" data-band="1" data-fk="band" aria-pressed="${on}" title="${on?'Stop the band (B)':'Play the band on this chart: drums, bass and clavinet at '+t.bpm+' bpm (B)'}">${on?'■':'▶'} Band</button>`; }
+  return `<button class="band-key${band.loading===t.file?' wait':''}" data-band="1" data-fk="band" aria-pressed="${on}" title="${on?'Stop the band (B)':'Play the band on this chart at '+t.bpm+' bpm (B). Record a loop while it plays and the loop is locked to its bars.'}">${on?'■':'▶'} Band</button>`; }
 function bandStop(){ if(band.src){ try{ band.src.stop(); }catch(e){} try{ band.src.disconnect(); }catch(e){} } band.src=null; band.file=null; }
 async function bandToggle(){
   const t=bandTrack(); if(!t){ toast('No band track for this chart yet.'); return; }
@@ -2417,8 +2448,11 @@ async function bandToggle(){
     if(band.loading!==t.file || !now || now.file!==t.file){ if(band.loading===t.file) band.loading=null; render(); return; }   // the chart changed while it loaded
     band.loading=null;
     if(!band.gain){ band.gain=loop.ctx.createGain(); band.gain.gain.value=0.9; band.gain.connect(loop.ctx.destination); }
-    const src=loop.ctx.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(band.gain); src.start();
-    band.src=src; band.file=t.file; render();
+    const src=loop.ctx.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(band.gain);
+    const when=loop.ctx.currentTime+0.05; src.start(when);
+    band.src=src; band.file=t.file; band.t0=when;
+    if(loop.sync && loop.sync.file===t.file && loop.state==='playing') loopPlay();   // a loop locked to this track falls back in step with it
+    render();
   }catch(err){ band.loading=null; toast('The band track could not be played.'); render(); }
 }
 if(location.protocol!=='file:') fetch('sound/tracks/index.json').then(r=>r.ok?r.json():[]).then(l=>{ if(Array.isArray(l)){ band.list=l; if(state.prog) render(); } }).catch(()=>{});
