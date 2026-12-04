@@ -183,6 +183,73 @@ def funk_clav(chart, key_pc, seed=3):
     return p
 
 
+HORN_STACCATO = 18         # F#-1 on Session Horns Pro (Keyswitch patch): the key that switches the section to staccato
+
+
+def funk_horns(chart, key_pc, seed=4):
+    """A horn section the James Brown way: silent most of the time, then tight short hits off the beat.
+    Four-bar sentence: nothing, a two-note answer, nothing, a three-hit figure that ends on the "and" of four.
+    Unison in octaves for the answer, a three-note chord for the hits."""
+    p = Part(seed)
+    if HORN_STACCATO is not None:
+        p.notes.append((0.0, 0.1, HORN_STACCATO, 100))            # choose short notes before the first hit
+    prev = None
+    for b, row in enumerate(chart):
+        t = b * 4.0
+        k = b % 4
+        if k == 1:                                                 # the answer: flat seven (or sixth) up to the root, in octaves
+            r, q = row[-1]
+            root = 57 + ((key_pc + r) - 57) % 12                   # the root between A3 and G#4
+            below = root - (2 if q in FLAT7 or q in ('m', 'm6', 'm69', '', '5') else 1)
+            for s_, n, vel, length in ((10, below, 96, 0.14), (11, root, 108, 0.20)):
+                p.add(t + s_ * 0.25, length, n, vel, loose=0.004, feel=4)
+                p.add(t + s_ * 0.25, length, n + 12, vel - 4, loose=0.004, feel=4)
+        elif k == 3:                                               # the hits: three short chords, the last one leaned on
+            for s_, vel, length in ((6, 100, 0.14), (9, 96, 0.14), (14, 112, 0.30)):
+                r, q = row[0] if s_ < 8 or len(row) == 1 else row[1]
+                v = voicing((key_pc + r) % 12, q, prev, low=58, high=77)
+                prev = v
+                for n in v:
+                    p.add(t + s_ * 0.25, length, n, vel, loose=0.004, feel=4)
+    return p
+
+
+def funk_rhodes(chart, key_pc, seed=5):
+    """Electric piano as the cushion under everything: one soft chord per bar (or per chord), held, moving as little as possible."""
+    p = Part(seed)
+    prev = None
+    for b, row in enumerate(chart):
+        t = b * 4.0
+        span = 4.0 / len(row)
+        for i, (r, q) in enumerate(row):
+            v = voicing((key_pc + r) % 12, q, prev, low=55, high=72)
+            prev = v
+            for j, n in enumerate(v):
+                p.add(t + i * span + j * 0.012, span - 0.25, n, 58, loose=0.006, feel=5)   # the notes spread a little, like a hand settling
+    return p
+
+
+def funk_organ(chart, key_pc, seed=6):
+    """Organ as the glue in the second half of the sentence: out for two bars, then a held chord up high through bars 3 and 4,
+    lifted off just before the horns' last hit so that hit lands in clear air."""
+    p = Part(seed)
+    prev = None
+    for b, row in enumerate(chart):
+        if b % 4 < 2:
+            continue
+        t = b * 4.0
+        span = 4.0 / len(row)
+        for i, (r, q) in enumerate(row):
+            v = voicing((key_pc + r) % 12, q, prev, low=64, high=81)
+            prev = v
+            end = span - 0.1
+            if b % 4 == 3 and i == len(row) - 1:
+                end = (3.25 - i * span)                              # off before the "and" of four
+            for n in v:
+                p.add(t + i * span, max(0.3, end), n, 72, loose=0.004, feel=3)
+    return p
+
+
 def swing(notes, amount):
     """Push the second and fourth sixteenth of every beat late. 0.5 = straight, 0.54 = loose, 0.66 = triplets."""
     late = (amount - 0.5) * 0.5
@@ -194,7 +261,7 @@ def swing(notes, amount):
 
 
 FEELS = {
-    'funk': {'tempo': 100, 'swing': FUNK_SWING, 'parts': {'drums': funk_drums, 'bass': funk_bass, 'clav': funk_clav}},
+    'funk': {'tempo': 100, 'swing': FUNK_SWING, 'parts': {'drums': funk_drums, 'bass': funk_bass, 'clav': funk_clav, 'horns': funk_horns, 'rhodes': funk_rhodes, 'organ': funk_organ}},
 }
 
 

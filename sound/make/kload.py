@@ -134,6 +134,41 @@ def describe(h):
     return '%s "%s" %dx%d drop=%s' % (cls.value, title.value, r.right - r.left, r.bottom - r.top, bool(user32.GetPropW(h, 'OleDropTargetInterface')))
 
 
+def snap(hwnd, path):
+    """A picture of one window, whether or not it is on the screen (to read an instrument's panel and key colours)."""
+    import site
+    sys.path.append(site.getusersitepackages())
+    from PIL import Image
+    gdi = ctypes.WinDLL('gdi32')
+    user32.GetWindowDC.restype = ctypes.c_void_p
+    user32.GetWindowDC.argtypes = [W.HWND]
+    gdi.CreateCompatibleDC.restype = ctypes.c_void_p
+    gdi.CreateCompatibleDC.argtypes = [ctypes.c_void_p]
+    gdi.CreateCompatibleBitmap.restype = ctypes.c_void_p
+    gdi.CreateCompatibleBitmap.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+    gdi.SelectObject.restype = ctypes.c_void_p
+    gdi.SelectObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    user32.PrintWindow.argtypes = [W.HWND, ctypes.c_void_p, W.UINT]
+    gdi.GetDIBits.argtypes = [ctypes.c_void_p, ctypes.c_void_p, W.UINT, W.UINT, ctypes.c_void_p, ctypes.c_void_p, W.UINT]
+
+    class BIH(ctypes.Structure):
+        _fields_ = [('biSize', W.DWORD), ('biWidth', ctypes.c_long), ('biHeight', ctypes.c_long), ('biPlanes', W.WORD), ('biBitCount', W.WORD),
+                    ('biCompression', W.DWORD), ('biSizeImage', W.DWORD), ('a', ctypes.c_long), ('b', ctypes.c_long), ('c', W.DWORD), ('d', W.DWORD)]
+    r = W.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(r))
+    w, h = r.right - r.left, r.bottom - r.top
+    wdc = user32.GetWindowDC(hwnd)
+    mdc = gdi.CreateCompatibleDC(wdc)
+    bm = gdi.CreateCompatibleBitmap(wdc, w, h)
+    gdi.SelectObject(mdc, bm)
+    user32.PrintWindow(hwnd, mdc, 2)
+    bi = BIH()
+    bi.biSize, bi.biWidth, bi.biHeight, bi.biPlanes, bi.biBitCount = ctypes.sizeof(BIH), w, -h, 1, 32
+    buf = ctypes.create_string_buffer(w * h * 4)
+    gdi.GetDIBits(mdc, bm, 0, h, buf, ctypes.byref(bi), 0)
+    Image.frombuffer('RGB', (w, h), buf, 'raw', 'BGRX', 0, 1).save(path)
+
+
 def drop_file(target_hwnd, path, log):
     """Must run on the thread that owns target_hwnd."""
     item = ctypes.c_void_p()
@@ -165,7 +200,7 @@ def drop_file(target_hwnd, path, log):
     return hr3 == 0
 
 
-def load(nki, name, settle=14.0, park=True, verbose=True):
+def load(nki, name, settle=14.0, park=True, verbose=True, picture=None):
     """Returns the saved state path, or None."""
     if not os.path.isfile(nki):
         raise SystemExit('no such instrument file: ' + nki)
@@ -224,6 +259,11 @@ def load(nki, name, settle=14.0, park=True, verbose=True):
                 time.sleep(0.25)
             say('drop:', '; '.join(log) or 'not delivered')
             time.sleep(settle)                                # samples load in the background
+            if picture:
+                try:
+                    snap(windows_of_this_process()[0][0], picture)
+                except Exception as e:
+                    log.append('picture error %r' % (e,))
         except Exception as e:
             log.append('driver error %r' % (e,))
         finally:
@@ -266,5 +306,7 @@ def load(nki, name, settle=14.0, park=True, verbose=True):
 if __name__ == '__main__':
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
-    ok = load(sys.argv[1], sys.argv[2], park='--show' not in sys.argv)
+    pic = [a[7:] for a in sys.argv if a.startswith('--snap=')]
+    wait = [float(a[9:]) for a in sys.argv if a.startswith('--settle=')]
+    ok = load(sys.argv[1], sys.argv[2], settle=wait[0] if wait else 14.0, park='--show' not in sys.argv, picture=pic[0] if pic else None)
     sys.exit(0 if ok else 1)

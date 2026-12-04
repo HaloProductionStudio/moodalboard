@@ -28,8 +28,12 @@ KEYS = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#'
 # which saved Kontakt setup plays each part, how loud it sits against the drums (by average level, not peak),
 # and where it sits left to right (-1 to 1)
 BANDS = {
-    'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.60, -0.25)},
+    'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.55, -0.30),
+             'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
 }
+# Some instruments are played from written pitch, not sounding pitch. The Scarbee bass sounds an octave below the key pressed
+# (as bass guitar music is written) and is silent below its low C: found 2026-12-04 when every low A came out as nothing.
+SHIFT = {'funk_bass': 12}
 WORK = os.path.join(HERE, '..', '.work')       # single instruments, kept on this PC only so a mix can be redone without waiting for Kontakt; never shipped
 LOUD = 0.16                                    # average level of the finished mix (about -16 dB), before the peaks are rounded off
 
@@ -38,14 +42,22 @@ def rms(a):
     return float(np.sqrt((a ** 2).mean()))
 
 
+def playing_level(a):
+    """Average level counted only over the moments the part is sounding, so horns that rest for two bars are balanced
+    by how loud their hits are, not by how seldom they play."""
+    env = np.abs(a).max(axis=0)
+    on = env > env.max() * 0.03
+    return float(np.sqrt((a[:, on] ** 2).mean())) if on.any() else 0.0
+
+
 def mixdown(stems, feel):
     """stems = {part: (2, n) array}. Balance by average level, sum, bring up to a sensible loudness and round the peaks off."""
-    ref = rms(stems['drums'])
+    ref = playing_level(stems['drums'])
     n = max(a.shape[1] for a in stems.values())
     mix = np.zeros((2, n))
     for name, a in stems.items():
         _, level, pan = BANDS[feel][name]
-        g = level * ref / max(rms(a), 1e-9)
+        g = level * ref / max(playing_level(a), 1e-9)
         left, right = min(1.0, 1.0 - pan), min(1.0, 1.0 + pan)
         mix[0, :a.shape[1]] += a[0] * g * left
         mix[1, :a.shape[1]] += a[1] * g * right
@@ -74,12 +86,22 @@ def bounce(feel, key, charts, remix=False):
         plugin = kload.open_patch(patch, SR, BUF)
         for j in jobs:
             n = j['n']
-            msgs = [(bytes([st, note, v]), t) for (t, st, note, v) in band.to_events(j['parts'][name], j['tempo']) if t < n / SR]
+            up = SHIFT.get(patch, 0)
+            msgs = [(bytes([st, note + up, v]), t) for (t, st, note, v) in band.to_events(j['parts'][name], j['tempo']) if t < n / SR]
             a = np.asarray(plugin(msgs, duration=n / SR, sample_rate=SR, num_channels=2, buffer_size=BUF, reset=False), dtype=np.float64)[:, :n]
             peak = float(np.abs(a).max())
             j['peaks'][name] = peak
             if peak < 1e-4:
                 raise SystemExit('%s (%s) rendered silence: is its instrument loaded? Run kload.py again.' % (name, patch))
+            # every written note must be heard: an instrument is silent outside its range, and nothing else reports it
+            mute = 0
+            env = np.abs(a).max(axis=0)
+            for (beat, length, note, vel) in j['parts'][name]:
+                i = int(beat * 60.0 / j['tempo'] * SR)
+                if note + up >= 24 and i + 2400 < n and env[i:i + int(0.1 * SR)].max() < 1e-4 and env[max(0, i - 2400):i].max() < 1e-4:
+                    mute += 1
+            if mute:
+                print('WARNING: %s played %d notes that made no sound in %s (outside what the instrument can play?)' % (name, mute, j['slug']), flush=True)
             j['stems'][name] = a
             np.save(stem_path(j, name), a.astype(np.float32))
             kload.pump(1.5)                                    # let the last notes die before the next chart
