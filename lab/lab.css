@@ -47,8 +47,6 @@ body.lab{position:relative}
 .split .p-chord b{font-size:21px} .split .p-chord svg{zoom:.78}
 
 /* ================= A: display unit on the board ================= */
-.a-rig .board{gap:22px}
-.a-rig .stomp{min-height:198px}
 .a-feels .stomp-name{font-size:calc(16px * var(--name-scale,1))}
 .a-feels .feel-bluegrass{--name-scale:1.55}
 .a-feels .feel-gypsy{--name-scale:.92}
@@ -149,3 +147,62 @@ body.lab{position:relative}
 .c-card{padding:14px 22px 14px}
 .c-card h3{margin-top:0}
 .c-card .tab pre{font-size:13px}
+
+/* ================= round 2: Ryan's sketches ================= */
+.lab .board{position:relative}
+.viewsw{position:absolute; top:-12px; right:30px; z-index:3; display:flex; align-items:center; gap:2px; padding:3px 4px 3px 11px; border-radius:7px;
+  background:var(--color-knob-2); box-shadow:0 0 0 1px var(--color-board-edge); font:600 11px var(--font-display); letter-spacing:.16em; text-transform:uppercase; color:var(--color-legend-dim)}
+.viewsw a{margin-left:4px; padding:4px 10px; border-radius:5px; color:var(--color-legend); text-decoration:none}
+.viewsw a:hover{background:var(--color-knob-3)}
+.viewsw a[aria-current]{background:var(--color-root); color:var(--color-root-ink)}
+
+/* A, Rig view: wide display top left (chords | licks), small mode and key top right, neck in the middle, all pedals along the bottom */
+.a-rig{padding-top:20px; gap:14px}
+.a2{padding:18px 16px 16px; gap:14px}
+.a2-top{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:start}
+.a2 .unit{padding:14px 16px 16px}
+.a2-screen{display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:0; padding:0; min-height:290px}
+.scr-pane{display:flex; flex-direction:column; gap:7px; min-width:0; padding:11px 14px 12px}
+.scr-pane + .scr-pane{border-left:1px solid var(--color-screen-line)}
+.side-tabs{display:flex; gap:6px}
+.side-tabs button{flex:1; border:0; border-radius:5px; padding:6px 0; background:var(--color-screen-2); color:var(--color-screen-dim); font:600 11px var(--font-display); letter-spacing:.14em; text-transform:uppercase}
+.side-tabs button:hover{color:var(--color-screen-ink)}
+.side-tabs button[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+.lick-nums{display:flex; align-items:center; gap:6px}
+.lick-nums button{width:32px; height:26px; border:0; border-radius:5px; background:var(--color-screen-2); color:var(--color-screen-ink); font:600 13px var(--font-mono)}
+.lick-nums button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-root)}
+.a2-screen .tab{margin:2px 0} .a2-screen .tab pre{font-size:12.5px}
+.a2-screen .scr-lname{font-size:19px}
+.a2-screen .scr-mood{font-size:27px; margin:0}
+.a2-screen .rhythm{max-width:100%; margin:2px 0}
+.a2-screen .scr-listen{gap:5px; font-size:12.5px; line-height:1.3}
+.a2-screen p{font-size:13px; line-height:1.35}
+.a2-screen .scr-dl{font-size:12.5px; line-height:1.35}
+.a2-ctl{display:grid; grid-template-columns:300px 250px; gap:14px; zoom:.66}
+.a2-neck .neck-cap{font-size:12px; min-height:0; margin-top:4px}
+.a2 .a-feels{gap:14px; grid-template-columns:repeat(8,minmax(0,1fr)) 150px}
+.a2 .stomp{min-height:150px; padding:16px 2px 18px; gap:4px}
+.a2 .stomp-sub{display:none}
+.a2 .stomp-name{margin-top:6px}
+.a2 .stomp .switch{width:48px; height:48px} .a2 .stomp .switch i{width:30px; height:30px}
+.a2 .stomp + .stomp::before{top:-11px; height:20px}
+.a2 .feel-rock .art{top:31px; height:9px}
+.a2 .feel-rock .stomp-name{margin-top:22px}
+.a2 .a-feels .gen{padding:14px 6px 18px; gap:6px}
+.a2 .a-feels .gen .switch{width:52px; height:52px} .a2 .a-feels .gen .switch i{width:34px; height:34px}
+.a2 .gen-sub{display:none} .a2 .gen-name{font-size:19px}
+
+/* B, Sheet view: mini mode and key, eight mini pedals and generate on the left, big lead sheet on the right, neck along the bottom */
+.b2-rig{max-width:1400px; margin:0 auto; padding:20px 20px 48px}
+.b2{padding:18px 16px 16px; display:grid; grid-template-columns:420px minmax(0,1fr); gap:14px 18px; align-items:start}
+.b2-left{display:grid; gap:12px}
+.b2-ctl{display:grid; grid-template-columns:1.25fr 1fr; gap:10px}
+.b2 .gen{flex-direction:row; justify-content:center; gap:22px; padding:9px 16px 13px; width:100%}
+.b2 .gen .switch{width:50px; height:50px} .b2 .gen .switch i{width:32px; height:32px}
+.b2 .gen-name{font-size:21px}
+.b2-neck{grid-column:1 / -1}
+.b2-neck .neck-cap{font-size:12px; min-height:0; margin-top:4px}
+.b2 .b-sheet{align-self:stretch; padding:22px 24px 16px}
+.b2 .b-sheet::before,.b2 .b-sheet::after{display:none}
+.b2 .p-lick .tab pre{font-size:11px}
+.b2 .b-feels .stomp{min-height:112px}

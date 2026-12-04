@@ -658,12 +658,12 @@ function masterShape(keyPc, mode){
 
 function diagramSVG(v, mi){
   const fr=v.frets, fretted=fr.filter(f=>f>0), max=fretted.length?Math.max(...fretted):1, min=fretted.length?Math.min(...fretted):1;
-  const base=(max<=5&&(min<=2||fr.includes(0)))?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SW=12.8, RH=17, W=108, H=T+rows*RH+6, sx=i=>L+i*SW;
+  const base=(max<=5&&(min<=2||fr.includes(0)))?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SW=12.8, RH=17, W=116, H=T+rows*RH+6, sx=i=>L+i*SW;
   let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   for(let r=0;r<=rows;r++) o+=`<line class="cd-line" x1="${L}" x2="${sx(5)}" y1="${T+r*RH}" y2="${T+r*RH}"/>`;
   for(let i=0;i<6;i++) o+=`<line class="cd-line" x1="${sx(i)}" x2="${sx(i)}" y1="${T}" y2="${T+rows*RH}"/>`;
   if(base===1) o+=`<rect class="cd-nut" x="${L-1}" y="${T-4.5}" width="${5*SW+2}" height="5"/>`;
-  else o+=`<text class="cd-pos" x="${sx(5)+6}" y="${T+RH/2+3.5}">${base}fr</text>`;
+  else o+=`<text class="cd-pos" x="${sx(5)+11}" y="${T+RH/2+3.5}">${base}fr</text>`;
   fr.forEach((f,i)=>{
     const x=sx(i);
     if(f==null){ o+=`<text class="cd-x" x="${x}" y="${T-8}">×</text>`; return; }

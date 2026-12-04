@@ -98,7 +98,12 @@ function wire(redraw) {
   });
   redraw();
 }
+/* The three views are one app: Rig is the main look, Sheet is for charts and lessons, Neck is for the hands. */
+function viewSwitch(cur) {
+  const items = [['a', 'Rig'], ['b', 'Sheet'], ['c', 'Neck']];
+  return `<div class="viewsw">View${items.map(x => `<a href="${x[0]}.html"${x[0] === cur ? ' aria-current="page"' : ''}>${x[1]}</a>`).join('')}</div>`;
+}
 function labBar(cur) {
-  const items = [['a', 'A · Display unit'], ['b', 'B · Lead sheet'], ['c', 'C · Neck first']];
+  const items = [['a', 'A · Rig view'], ['b', 'B · Sheet view'], ['c', 'C · Neck view']];
   document.body.insertAdjacentHTML('afterbegin', `<nav class="labbar"><a href="index.html">Layout lab</a>${items.map(x => `<a href="${x[0]}.html"${x[0] === cur ? ' aria-current="page"' : ''}>${x[1]}</a>`).join('')}<span>Mock-up, fixed on A Dorian funk. Chords, licks and view buttons work. Pedals do not.</span></nav><div class="fold"><i>bottom of a 1440 × 900 screen</i></div>`);
 }

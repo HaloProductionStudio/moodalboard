@@ -3,28 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Layout lab B · Lead sheet</title>
+<title>Layout lab · Sheet view</title>
 <link rel="stylesheet" href="_app.css">
 <link rel="stylesheet" href="lab.css">
 </head>
 <body class="lab">
-<main class="b-wrap">
-  <section class="board b-board compact">
-    <div class="b-ctl" id="ctl"></div>
-    <div class="b-feels" id="feels"></div>
-    <div id="genSlot"></div>
-  </section>
-  <article class="sheet b-sheet"><div id="sheet"></div></article>
-  <section class="neck b-neck">
-    <div class="neck-scroll" id="neck"></div>
-    <p class="neck-cap" id="cap"></p>
+<main class="b2-rig">
+  <section class="board b2" id="board">
+    <div class="b2-left compact">
+      <div class="b2-ctl" id="ctl"></div>
+      <div class="b-feels" id="feels"></div>
+      <div id="genSlot"></div>
+    </div>
+    <article class="sheet b-sheet"><div id="sheet"></div></article>
+    <div class="b2-neck">
+      <div class="neck-scroll" id="neck"></div>
+      <p class="neck-cap" id="cap"></p>
+    </div>
   </section>
 </main>
 <script src="_data.js"></script>
 <script src="lab.js"></script>
 <script>
 labBar('b');
-$('ctl').innerHTML = modePedal() + keyPedal();
+$('board').insertAdjacentHTML('afterbegin', viewSwitch('b'));
+$('ctl').innerHTML = miniPedal('Mode', M.name, M.mood) + miniPedal('Key', KEY, MI.parent + ' major');
 $('feels').innerHTML = feelPedals();
 $('genSlot').outerHTML = genPedal();
 const CHIPS = { backing: 'Backing part', voicing: 'Voicings', char: 'The ' + M.charLabel, listen: 'Listen for it' };
@@ -43,7 +46,7 @@ function redraw() {
     <div class="b-bars">${barsHTML('b-bar', 'p-chord', true)}</div>
     <h3>Melodic ideas · click one to trace it on the neck</h3>
     <div class="b-licks">${LICKS.map((l, j) => `<button class="p-lick" data-li="${j}" aria-pressed="${sel.lick === j}"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(l)}</button>`).join('')}</div>`;
-  showNeck();
+  showNeck({ gap: 24 });
 }
 wire(redraw);
 </script>

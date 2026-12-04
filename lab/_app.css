@@ -290,7 +290,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .hint{font-size:13px; color:var(--color-ink-2); margin-top:var(--space-3)}
 
 .shapes{display:flex; flex-wrap:wrap; gap:var(--space-3) var(--space-2); margin:var(--space-2) 0}
-.shape{margin:0; width:108px; display:grid; justify-items:center; gap:1px}
+.shape{margin:0; width:116px; display:grid; justify-items:center; gap:1px}
 .shape-name{font-family:var(--font-display); font-stretch:82%; font-weight:700; font-size:17px; line-height:1.1; text-align:center; overflow-wrap:anywhere; min-width:0}
 .shape-cap{font-family:var(--font-mono); font-size:10.5px; color:var(--color-ink-2); min-height:1.4em; text-align:center}
 .cd-line{stroke:var(--color-ink); stroke-width:1}

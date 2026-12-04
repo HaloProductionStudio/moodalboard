@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Layout lab C · Neck first</title>
+<title>Layout lab · Neck view</title>
 <link rel="stylesheet" href="_app.css">
 <link rel="stylesheet" href="lab.css">
 </head>
@@ -28,6 +28,7 @@
 <script>
 labBar('c');
 $('board').innerHTML = miniPedal('Mode', M.name, M.mood) + miniPedal('Key', KEY, MI.parent + ' major') + feelPedals() + genPedal();
+$('board').insertAdjacentHTML('afterbegin', viewSwitch('c'));
 $('title').innerHTML = `<h2>${PROG.name}</h2><p class="meta">${KEY} ${M.name} · ${S.name} · ${BARS.length} bars, loop</p><p class="mood"><b>${M.mood}</b></p>`;
 sel.chord = 0;
 const CHIPS = { hand: 'Rhythm hand', voicing: 'Voicings', char: 'The ' + M.charLabel, listen: 'Listen for it' };
