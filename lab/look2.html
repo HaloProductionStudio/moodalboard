@@ -24,7 +24,7 @@
   --lx-tape:oklch(97% 0.005 100); --lx-tape-2:oklch(90% 0.008 100); --lx-tape-ink:oklch(15% 0 0);
   --lx-white-35:oklch(100% 0 0 / .35); --lx-white-12:oklch(100% 0 0 / .12); --lx-white-06:oklch(100% 0 0 / .06);
   --lx-black-45:oklch(0% 0 0 / .45); --lx-black-70:oklch(0% 0 0 / .7);
-  --color-bl-1:oklch(56% 0.2 252); --color-bl-2:oklch(34% 0.16 266); --color-bl-3:oklch(17% 0.08 272); --color-bl-ice:oklch(84% 0.13 212 / .92); --color-bl-violet:oklch(48% 0.22 300 / .85); --color-bl-ink:oklch(97% 0.02 215);
+  --color-bl-1:oklch(56% 0.2 252); --color-bl-2:oklch(34% 0.16 266); --color-bl-3:oklch(17% 0.08 272); --color-bl-top:oklch(82% 0.13 214); --color-bl-bottom:oklch(22% 0.13 285); --color-bl-ink:oklch(97% 0.02 215);
   --color-ct-1:oklch(96% 0.02 88);  --color-ct-2:oklch(91% 0.035 84);  --color-ct-3:oklch(82% 0.05 78); --color-ct-ink:oklch(40% 0.14 33); --color-ct-stitch:oklch(52% 0.1 45);
   --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
   --color-sy-glaze-1:oklch(84% 0.13 78 / .62); --color-sy-glaze-2:oklch(66% 0.14 62 / .34); --color-sy-glaze-3:oklch(28% 0.07 48 / .6); --color-sy-honey:oklch(83% 0.15 85);
@@ -54,7 +54,7 @@
 
 /* new paints, in the same hand as the original eight */
 .feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.05em;
-  background:radial-gradient(120% 62% at 14% 4%, var(--color-bl-ice) 0, transparent 56%), radial-gradient(95% 60% at 100% 100%, var(--color-bl-violet) 0, transparent 62%), linear-gradient(168deg, var(--color-bl-1) 8%, var(--color-bl-2) 58%, var(--color-bl-3))}
+  background:linear-gradient(180deg, var(--color-bl-top) 0%, var(--color-bl-1) 30%, var(--color-bl-2) 66%, var(--color-bl-bottom) 100%)}   /* straight top to bottom, no diagonal (Ryan) */
 .feel-blues .art{display:none}
 .feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Algerian","Wide Latin","Rockwell Extra Bold",Georgia,serif; --name-track:.02em; background:radial-gradient(ellipse 100% 85% at 50% 36%, var(--color-ct-1) 0 34%, var(--color-ct-2) 82%, var(--color-ct-3) 100%)}
 .feel-country .art{inset:8px 8px 12px; border:2px dashed var(--color-ct-stitch); border-radius:9px; opacity:.9}
