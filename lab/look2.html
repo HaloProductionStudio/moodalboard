@@ -17,6 +17,7 @@
 @font-face{font-family:"MB Funky Mirage"; src:url("fonts/funky-mirage/Funky%20Mirage.otf")}
 @font-face{font-family:"MB Funky Signature"; src:url("fonts/funky-signature/Funky%20Signature.otf")}
 @font-face{font-family:"MB Funk Jive"; src:url("fonts/funk-jive/FUNK-JIVE.otf")}
+@font-face{font-family:"MB Sunday Blues"; src:url("fonts/sunday-blues/Sunday%20Blues.ttf")}
 /* Look test 2: the original painted pedals, kept fun, with more detail dialed in.
    Kept from test 1: hex-nut footswitch, chrome LED bezel, label tape, jacks, pancake plugs, hairpin patch cables,
    tied power bundle, underglow, display glass, mode polygon. Dropped: powder-coat texture, the seven mini polygons. */
@@ -56,11 +57,11 @@
 .lk .board{padding:22px 22px 24px; gap:18px}
 
 /* new paints, in the same hand as the original eight */
-.feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"MB Rockstage","Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.02em; --name-case:none;
+.feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"MB Sunday Blues","MB Rockstage","Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.02em; --name-case:none;
   background:linear-gradient(180deg, var(--color-bl-top) 0%, var(--color-bl-1) 30%, var(--color-bl-2) 66%, var(--color-bl-bottom) 100%)}   /* straight top to bottom, no diagonal (Ryan) */
 .feel-blues .art{display:none}
 /* Ryan 12/4: Blues name lower and more centred on the pedal, with a very thin, very dark blue outline */
-.slot .feel-blues .stomp-name{margin-top:26px; paint-order:stroke fill; -webkit-text-stroke:1.7px oklch(19% 0.1 268)}
+.slot .feel-blues .stomp-name{margin-top:18px; paint-order:stroke fill; -webkit-text-stroke:1.7px oklch(19% 0.1 268)}
 .feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Algerian","Wide Latin","Rockwell Extra Bold",Georgia,serif; --name-track:.02em; background:radial-gradient(ellipse 100% 85% at 50% 36%, var(--color-ct-1) 0 34%, var(--color-ct-2) 82%, var(--color-ct-3) 100%)}
 .feel-country .art{inset:8px 8px 12px; border:2px dashed var(--color-ct-stitch); border-radius:9px; opacity:.9}
 .feel-metal{--enc-ink:var(--color-mt-ink); --name-font:"Old English Text MT","Stencil",serif; --name-scale:1.42; --name-case:none; --name-track:0; background:linear-gradient(160deg, var(--color-mt-1), var(--color-mt-2) 62%)}
@@ -482,7 +483,7 @@ document.addEventListener('click', e => {
   on[b.dataset.row] = on[b.dataset.row] === b.dataset.id ? null : b.dataset.id; draw();
 });
 draw();
-document.fonts.ready.then(() => Promise.all(['MB Rockstage', 'MB Thrash Burn', 'MB Madie Roger', 'MB Funky Mirage', 'MB Funky Signature', 'MB Funk Jive'].map(f => document.fonts.load('20px "' + f + '"').catch(() => 0)))).then(draw);   // re-fit the names once the try-out fonts are in
+document.fonts.ready.then(() => Promise.all(['MB Sunday Blues', 'MB Rockstage', 'MB Thrash Burn', 'MB Madie Roger', 'MB Funky Mirage', 'MB Funky Signature', 'MB Funk Jive'].map(f => document.fonts.load('20px "' + f + '"').catch(() => 0)))).then(draw);   // re-fit the names once the try-out fonts are in
 </script>
 </body>
 </html>
