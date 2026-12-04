@@ -1,6 +1,6 @@
 # MoodalBoard handoff
 
-Written 2026-12-04, end of the night. Start here next session.
+Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's first test. Start here next session.
 
 ## Where it stands
 
@@ -40,6 +40,24 @@ Written 2026-12-04, end of the night. Start here next session.
 3. **Chord diagrams.** The dots are now bright pink with a thin ring on each chord's own root. Was "that gray is losing me" fixed?
 4. **Logo C** at its real size in all three views. No refinement rounds have been done.
 5. **The content itself.** The changes, licks and voicings for the seven live feels are a first draft nobody has heard yet.
+
+## Ryan's first test (reported 2026-12-04 afternoon)
+
+Several hours solo, plus a lesson with a new bass student. Not every feel or mood tried. "Overall super fun"; Funk was the favourite.
+
+| What he said | What was found | Status |
+|---|---|---|
+| Looper is the biggest friction: every Rec press went to the browser's approval screen, then Rec had to be pressed again. Wants record with no count-in: start at the first sound, end at the last sound, trimmed automatically. | Opened as a file, Chrome cannot remember the microphone approval. The app also lets go of the microphone after 3 idle minutes or when the tab is hidden, so the question comes back. | Needs a go |
+| Metal was the most off: Phrygian + Metal gave maj7 and min7 jazz chords. | Metal has no content. Its pedal only shows a brief message and leaves the previous feel's chords on screen. | Needs a go |
+| The lick traced on the neck is useless; he does not want that approach. Better content is needed in those sub screens. | The trace is one feature in all three views. | Remove on go; replacement open |
+| The chord-change area and similar areas should take a palette that fits each mood. Could the colour wheel / torus idea be applied to the notes? | Not started. Look test first. | Needs a go |
+| Bass fretboard option. | Bass strings are the guitar's low four, so areas and scale layers carry over. | Needs a go |
+| Save favourite progressions and recordings. | Can be kept on the device with no account. | Needs a go |
+| A screen with every chord and extension for each mood, where the user picks their own progression. | Not started. | Needs a go |
+| Built-in beats and chord accompaniment per feel from the Native Instruments library; full suite is the premium product, a lot free. | Library is on this PC (about 300 products, `D:\Vault
+ative instrument libraries`), Studio One 7 and Kontakt 8 to render from. The licence for shipping that audio inside an app must be settled first. | Licence check, then a go |
+
+Not yet heard from him on: CAGED areas, the pink chord dots, logo C.
 
 ## Open, for Ryan to rule
 
