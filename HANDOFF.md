@@ -4,7 +4,7 @@ Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's fi
 
 ## Where it stands
 
-- The app is one file: `index.html`. Double-click it and it opens in Chrome. No install, no server.
+- The app is one file: `index.html`. **Open it with `MoodalBoard.vbs`** (in this folder and on the Desktop). That starts a tiny local address, http://localhost:8377, and opens the app there, so the browser asks for the microphone once and remembers. Double-clicking `index.html` still works, but then the browser asks for the microphone every session.
 - Everything is saved in this folder's own local git history. Nothing is pushed and nothing is public.
 - `node test/selftest.js` passes (music data, CAGED areas, chord grips, lick moves).
 - The domains moodalboard.com and modalboard.com are bought (GoDaddy) and point nowhere yet.
@@ -13,10 +13,10 @@ Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's fi
 
 - **Three views** (switch on the board frame, or key V): Rig (main), Sheet, Neck.
 - **18 feel pedals in two channels.** Channel A: Blues, Rock, Country, Metal, Jazz, Funk, Soul, Jam Band, Reggae. Channel B: Fingerstyle, Classical, Flamenco, Latin, Gypsy Jazz, Bluegrass, Slide, Pop, Worship.
-- **Seven pedals have content:** Rock, Jazz, Funk, Soul, Jam Band, Gypsy Jazz, Bluegrass. The other eleven sit on the board with a dark number light and say "not written yet".
+- **Eight pedals have content:** Rock, Metal, Jazz, Funk, Soul, Jam Band, Gypsy Jazz, Bluegrass. The other ten sit on the board dimmed, with a dark number light, and pressing one puts "not written yet, still on ..." across the display.
 - **Seven moods** (Sunny Home, Smoky Cool, Dark Fire, Wonder Dream, Front Porch, Heavy Heart, Shaky Ground), all twelve keys, each mood with its own colour.
 - **CAGED** after the Dani Rabin (Marbin) approach: five areas up the neck, each named by the home chord's form, with four layers (Roots, Chord, Arpeggio, Scale). With an area on, chords and licks are re-fingered to stay inside it.
-- **Looper:** Rec, Loop and Clear on the display. Records the room, loops it with no gap, 4 minutes at most.
+- **Looper:** Rec, Loop, Snap and Clear on the display. No count-in: Rec arms, the take starts by itself on the first note, Rec again ends it, and the dead air at both ends is trimmed. Snap swaps the ending, from the same take, between "where the sound ends" and "on your last hit" (for landing on the next one, so the loop comes round in time). 4 minutes at most.
 - **Logo C ("Seven")** on the display, on the frame tab, and as the browser tab icon.
 
 ## Keys
@@ -30,8 +30,9 @@ Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's fi
 | C | channel A / B |
 | A / Shift+A | next / previous CAGED area (cycles through "off") |
 | V | next view |
-| R | record (press again to end the take; the loop starts) |
+| R | arm the recorder (it starts on your first note); press again to end the take |
 | P | stop / start the loop |
+| E | Snap: swap how the loop ends |
 
 ## Ryan's morning test
 
@@ -47,17 +48,37 @@ Several hours solo, plus a lesson with a new bass student. Not every feel or moo
 
 | What he said | What was found | Status |
 |---|---|---|
-| Looper is the biggest friction: every Rec press went to the browser's approval screen, then Rec had to be pressed again. Wants record with no count-in: start at the first sound, end at the last sound, trimmed automatically. | Opened as a file, Chrome cannot remember the microphone approval. The app also lets go of the microphone after 3 idle minutes or when the tab is hidden, so the question comes back. | Needs a go |
-| Metal was the most off: Phrygian + Metal gave maj7 and min7 jazz chords. | Metal has no content. Its pedal only shows a brief message and leaves the previous feel's chords on screen. | Needs a go |
-| The lick traced on the neck is useless; he does not want that approach. Better content is needed in those sub screens. | The trace is one feature in all three views. | Remove on go; replacement open |
+| Looper is the biggest friction: every Rec press went to the browser's approval screen, then Rec had to be pressed again. Wants record with no count-in: start at the first sound, end at the last sound, trimmed automatically. | Opened as a file, Chrome cannot remember the microphone approval. The app also let go of the microphone after 3 idle minutes or when the tab was hidden, so the question came back. | BUILT in phase 1 (2026-12-04). Real-guitar test owed. |
+| Metal was the most off: Phrygian + Metal gave maj7 and min7 jazz chords. | Metal had no content. Its pedal only showed a brief message and left the previous feel's chords on screen. | BUILT in phase 1: Metal written (power chords and triads, never a seventh); empty pedals are dimmed and say so on the display. His ear owed. |
+| The lick traced on the neck is useless; he does not want that approach. Better content is needed in those sub screens. | The trace was one feature in all three views. | REMOVED in phase 1. Licks are tab only. What goes in the sub screens is still open. |
 | The chord-change area and similar areas should take a palette that fits each mood. Could the colour wheel / torus idea be applied to the notes? | Not started. Look test first. | Needs a go |
 | Bass fretboard option. | Bass strings are the guitar's low four, so areas and scale layers carry over. | Needs a go |
 | Save favourite progressions and recordings. | Can be kept on the device with no account. | Needs a go |
 | A screen with every chord and extension for each mood, where the user picks their own progression. | Not started. | Needs a go |
 | Built-in beats and chord accompaniment per feel from the Native Instruments library; full suite is the premium product, a lot free. | Library is on this PC (about 300 products, `D:\Vault
-ative instrument libraries`), Studio One 7 and Kontakt 8 to render from. The licence for shipping that audio inside an app must be settled first. | Licence check, then a go |
+ative instrument libraries`), Studio One 7 and Kontakt 8 to render from. Licence read 2026-12-04, see below. | Ryan's call on the licence route, then a go |
 
 Not yet heard from him on: CAGED areas, the pink chord dots, logo C.
+
+### Native Instruments licence, as read 2026-12-04 (a reading, not legal advice)
+
+Source: NI End User License Agreement, version 2026-07-01, section 3.7, and NI's support article on commercial use.
+
+- **Shipping NI samples or single notes inside the app so it can play any chord itself: forbidden.** The licence bars using the sounds "as a sound library for any kind of... sample-based product" and distributing individual samples.
+- **Full backing tracks Ryan plays or programs with NI instruments and bounces to audio (drums + bass + keys together): probably allowed.** That is a music production, which the licence permits commercially. Not confirmed by NI for a play-along app.
+- **Drum-only loops bounced from NI kits and shipped as files: grey, leaning risky.** NI bars making "loop libraries... or similar products" from its sounds. Free or paid makes no difference.
+- **NI's own loops, grooves and expansion patterns bounced as they come: treat as forbidden.**
+- Third-party Kontakt libraries each have their own terms; some are stricter.
+- NI says nothing about apps or games. Anything not expressly granted needs NI's written consent (support form, or post to the legal department in Berlin).
+
+### Looper: known limits after phase 1 (found in review, left for later)
+
+- Tested with Chrome's simulated microphone and synthetic takes only. A real guitar through the StudioLive is the test that counts.
+- Snap needs a clear last hit in the final four seconds of the take. If it cannot find one it says so and keeps the other ending.
+- A new note has to be about 2.5 times louder than whatever is still ringing when Rec is pressed, or the take waits for the next one.
+- An interface that sends the guitar on input 3 or higher is not heard (only the first two inputs are kept).
+- Firefox and Safari are untested. Firefox may refuse the microphone when its sample rate differs from the output's.
+- A four-minute stereo take uses a few hundred MB of memory while it is being cut. Fine on this PC; a phone may not manage it.
 
 ## Open, for Ryan to rule
 

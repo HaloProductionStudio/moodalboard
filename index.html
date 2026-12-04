@@ -804,7 +804,7 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .slot.soon .stomp{cursor:not-allowed; filter:saturate(.3) brightness(.5)}
 .slot.soon .fx-glow, .slot.soon .fx-under{display:none}
 .lx-glass{position:relative}
-.scr-soon{position:absolute; z-index:3; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; background:oklch(8% 0.01 350 / .9); border-radius:inherit;
+.scr-soon{position:absolute; z-index:3; inset:0; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; background:oklch(8% 0.01 350 / .9); border-radius:inherit;
   font:600 22px var(--font-display); letter-spacing:.08em; text-transform:uppercase; color:var(--lx-ice); text-shadow:0 0 14px color-mix(in oklch, var(--lx-ice) 50%, transparent)}
 .scr-soon span{font:13px var(--font-mono); letter-spacing:.06em; color:var(--color-screen-dim); text-shadow:none}
 .slot .feel-new .art{display:none}
@@ -2159,7 +2159,7 @@ function layoutRows(){
    loop.take numbers the takes so that anything still waiting on the microphone knows when it has been overtaken. */
 const LOOP_MAX = 240, LOOP_IDLE = 600000, LOOP_PRE = 0.25, LOOP_ARM = 120000;   // longest take (s); how long the microphone stays ready (ms); sound kept from just before the first note (s); how long Rec waits for a first note (ms)
 const loop = {state:'empty', ctx:null, stream:null, mic:null, node:null, nodeP:null, out:null, src:null, buf:null, raw:null, cut:false, chunks:[], chans:1, frames:0,
-  pre:[], preFrames:0, heard:0, floor:0, thr:0.02, hint:0, level:0, playStart:0, raf:0, take:0, idle:0, armT:0, said:''};
+  pre:[], preFrames:0, heard:0, skip:0, floor:-1, quiet:1, thr:0.02, hint:0, autoAt:0, level:0, playStart:0, raf:0, take:0, idle:0, armT:0, said:''};
 const loopBusy = () => loop.state==='recording'||loop.state==='asking'||loop.state==='armed';
 function loopTime(sec){ sec=Math.max(0,sec); return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0'); }
 function looperHTML(){
@@ -2171,14 +2171,21 @@ function looperHTML(){
     <button class="lx-key" data-loop="clear" data-fk="loop:clear"${has||busy?'':' aria-disabled="true"'} title="${busy?'Cancel this take':'Throw the loop away'}">Clear</button>
     <span class="lp-meter" aria-hidden="true"><i></i></span><span class="lp-time">${st==='asking'?'mic…':st==='armed'?'play…':st==='recording'?'0:00':has?loopTime(loop.buf.duration):'no loop'}</span></div>`;
 }
-/* Redraw only the looper (it changes from audio events, not from clicks on the board) and say the new state for screen readers. */
+/* Bring the looper on screen up to date (it changes from audio events, not from clicks on the board) and say the new state for
+   screen readers. The keys are changed in place, never swapped for new ones: a key that is being pressed has to be the same key
+   when the finger comes up, or the browser drops the click (a take starting on the first note redraws at exactly that moment). */
 function loopPaint(){
   const say={asking:'Waiting for the microphone', armed:'Ready. Recording starts when you play', recording:'Recording', playing:'Loop playing', stopped:'Loop stopped', empty:'No loop'}[loop.state];
   if(say!==loop.said){ loop.said=say; $('live').textContent=say; }
   const el=document.querySelector('.looper'); if(!el) return;
-  const a=document.activeElement, fk=lastInput==='key'&&a&&el.contains(a)?a.getAttribute('data-fk'):null;   // focus goes back only for keyboard users, as in render()
-  el.outerHTML=looperHTML();
-  if(fk){ const n=document.querySelector(`[data-fk="${fk}"]`); if(n) n.focus({preventScroll:true}); }
+  const t=document.createElement('template'); t.innerHTML=looperHTML().trim(); const nu=t.content.firstElementChild;
+  if(el.children.length!==nu.children.length){ el.replaceWith(nu); loopTick(); return; }
+  el.className=nu.className;
+  for(let i=0;i<nu.children.length;i++){ const x=el.children[i], y=nu.children[i];
+    if(x.className!==y.className) x.className=y.className;
+    for(const at of ['aria-pressed','aria-disabled','title']){ const v=y.getAttribute(at); if(v==null) x.removeAttribute(at); else if(x.getAttribute(at)!==v) x.setAttribute(at,v); }
+    if(x.classList.contains('lp-time') && x.textContent!==y.textContent) x.textContent=y.textContent;
+  }
   loopTick();
 }
 function loopTick(){
@@ -2188,7 +2195,8 @@ function loopTick(){
     if(el){ const bar=el.querySelector('.lp-meter i'), t=el.querySelector('.lp-time');
       if(loop.state==='armed') bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%';
       else if(loop.state==='recording'){ bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%'; t.textContent=loopTime(Math.max(0,loop.frames-loop.hint)/loop.ctx.sampleRate); }
-      else if(loop.state==='playing'){ const d=loop.buf.duration, pos=(loop.ctx.currentTime-loop.playStart)%d; bar.style.width=(pos/d*100).toFixed(1)+'%'; t.textContent=loopTime(pos)+' / '+loopTime(d); } }
+      else if(loop.state==='playing'){ const d=loop.buf.duration, pos=(loop.ctx.currentTime-loop.playStart)%d; bar.style.width=(pos/d*100).toFixed(1)+'%'; t.textContent=loopTime(pos)+' / '+loopTime(d); }
+      else if(bar.style.width) bar.style.width=''; }
     if(live) loop.raf=requestAnimationFrame(step);
   };
   step();
@@ -2201,17 +2209,20 @@ function loopReleaseMic(){
 }
 function loopKeepWarm(){ clearTimeout(loop.idle); loop.idle=setTimeout(()=>{ if(!loopBusy()) loopReleaseMic(); }, LOOP_IDLE); }
 function loopDisarm(){ clearTimeout(loop.armT); loop.pre=[]; loop.preFrames=0; loop.chunks=[]; loop.frames=0; }
-/* Every block of samples from the microphone. While Rec is waiting for the first note, the last quarter second is kept so the
-   pick attack is never clipped, and "quiet" is measured for a moment so that hum or room noise does not start the take. */
+/* Every block of samples from the microphone. While Rec is waiting for the first note:
+   - the last quarter second is always kept, so the pick attack is never clipped;
+   - "quiet" is followed the whole time (it drops quickly and creeps up slowly), so hum, room noise or a note still ringing
+     from before do not start the take, and a click made by pressing Rec does not raise the bar for the first note;
+   - the take starts on the first block that jumps well above that quiet. Nothing can start it in the first tenth of a second. */
 function loopData(chs, peak){
   loop.level=peak;
   if(loop.state==='armed'){
     const sr=loop.ctx.sampleRate, n=chs[0].length; loop.heard+=n;
-    if(loop.heard<=sr*0.05) return;                                        // a microphone that has just opened can click
-    const settling=loop.heard<=sr*0.17;
-    if(settling && peak>loop.floor) loop.floor=peak;
-    const thr=settling?0.06:Math.min(0.15,Math.max(0.012,loop.floor*3.5));
-    if(peak<thr){
+    if(loop.heard<=loop.skip) return;                                      // a microphone that has just been opened can click
+    loop.floor = loop.floor<0 ? peak : peak<loop.floor ? loop.floor+(peak-loop.floor)*0.2 : loop.floor+(peak-loop.floor)*(1-Math.exp(-n/(sr*1.5)));
+    const settled=loop.heard-loop.skip>sr*0.1, thr=Math.max(0.005,loop.floor*2.5);
+    if(settled && loop.floor<loop.quiet) loop.quiet=loop.floor;
+    if(!settled || peak<thr){
       loop.pre.push(chs); loop.preFrames+=n;
       while(loop.pre.length>1 && loop.preFrames-loop.pre[0][0].length>=sr*LOOP_PRE) loop.preFrames-=loop.pre.shift()[0].length;
       return;
@@ -2223,7 +2234,7 @@ function loopData(chs, peak){
   }
   if(loop.state!=='recording') return;
   loop.chunks.push(chs); loop.frames+=chs[0].length; if(chs.length>loop.chans) loop.chans=chs.length;
-  if(loop.frames>=loop.ctx.sampleRate*LOOP_MAX){ toast('That is the longest loop this can hold ('+LOOP_MAX/60+' minutes).'); loopFinish(); }
+  if(loop.frames>=loop.ctx.sampleRate*LOOP_MAX){ toast('That is the longest loop this can hold ('+LOOP_MAX/60+' minutes).'); loop.autoAt=performance.now(); loopFinish(); }
 }
 /* The tap node, made once: an AudioWorklet where the browser has one, the older ScriptProcessor otherwise. */
 async function loopNode(){
@@ -2242,20 +2253,23 @@ async function loopNode(){
 }
 function loopBack(){ loop.state=loop.buf?'stopped':'empty'; loopPaint(); }   // out of a take, back to whatever was there before it
 async function loopRec(){
+  if(performance.now()-loop.autoAt<900) return;                           // the take has just ended by itself (longest loop, or the microphone went): a press meant to end it must not start another
   if(loop.state==='recording'){ loopFinish(); return; }
-  if(loop.state==='asking'||loop.state==='armed'){ const was=loop.state; loop.take++; loopDisarm(); if(was==='armed') loopKeepWarm(); loopBack(); return; }   // pressed again before a note was played: cancel
+  if(loop.state==='asking'||loop.state==='armed'){ loop.take++; loopDisarm(); loopKeepWarm(); loopBack(); return; }   // pressed again before a note was played: cancel
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('This browser cannot record from a microphone here.'); return; }
   loopStopPlay();
   const take=++loop.take; loop.state='asking'; loopPaint();
-  let stream=null;
+  let stream=null, fresh=false;
   try{
     if(!loop.ctx){ loop.ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); loop.out=loop.ctx.createGain(); loop.out.connect(loop.ctx.destination); }
     if(loop.ctx.state!=='running') await loop.ctx.resume();
+    if(take!==loop.take) return;
     stream=loop.stream&&loop.stream.active?loop.stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});   // music, not speech: no processing
     if(take!==loop.take){ if(stream!==loop.stream) stream.getTracks().forEach(t=>t.stop()); return; }   // cancelled or cleared while the permission box was open
-    if(stream!==loop.stream){ loopReleaseMic(); loop.stream=stream; stream.getTracks().forEach(t=>{ t.onended=()=>{ if(loop.stream!==stream) return; const rec=loop.state==='recording'; if(rec) loopFinish(); else if(loop.state==='asking'||loop.state==='armed'){ loop.take++; loopDisarm(); loopBack(); } loopReleaseMic(); toast('The microphone went away'+(rec?'; the take ends here.':'.')); }; }); }
-    await (loop.nodeP||(loop.nodeP=loopNode()));
-    if(take!==loop.take) return;                                           // a newer press owns the microphone now
+    fresh=stream!==loop.stream;
+    if(stream!==loop.stream){ loopReleaseMic(); loop.stream=stream; stream.getTracks().forEach(t=>{ t.onended=()=>{ if(loop.stream!==stream) return; const rec=loop.state==='recording'; if(rec){ loop.autoAt=performance.now(); loopFinish(); } else if(loop.state==='asking'||loop.state==='armed'){ loop.take++; loopDisarm(); loopBack(); } loopReleaseMic(); toast('The microphone went away'+(rec?'; the take ends here.':'.')); }; }); }
+    await (loop.nodeP||(loop.nodeP=loopNode().catch(e=>{ loop.nodeP=null; throw e; })));   // a failure is not remembered: the next press tries again
+    if(take!==loop.take){ if(!loopBusy()) loopKeepWarm(); return; }       // cancelled meanwhile, or a newer press owns the microphone now
     if(!loop.mic){ loop.mic=loop.ctx.createMediaStreamSource(loop.stream); loop.mic.connect(loop.node); }
   }catch(err){
     if(take!==loop.take) return;
@@ -2264,10 +2278,10 @@ async function loopRec(){
     return;
   }
   /* armed: nothing is kept until the first note arrives */
-  loopDisarm(); loop.heard=0; loop.floor=0; loop.chans=1; loop.hint=0; loop.state='armed'; loopPaint();
+  loopDisarm(); loop.heard=0; loop.skip=fresh?loop.ctx.sampleRate*0.05:0; loop.floor=-1; loop.quiet=1; loop.chans=1; loop.hint=0; loop.state='armed'; loopPaint();
   loop.armT=setTimeout(()=>{ if(loop.state==='armed'&&take===loop.take){ loop.take++; loopDisarm(); loopKeepWarm(); loopBack(); toast('No sound came in. Check the input, then press Rec again.'); } }, LOOP_ARM);
 }
-/* End the take. The samples are joined, a take with one silent side becomes mono (a guitar plugged into one side of a stereo
+/* End the take. The samples are joined, a take with one near-silent side becomes mono (a guitar plugged into one side of a stereo
    interface would otherwise loop on one speaker), and the front is trimmed to just before the first note. That trimmed take
    is kept whole (loop.raw) so the two ways of ending it can be swapped by ear without playing it again. */
 function loopFinish(){
@@ -2279,46 +2293,64 @@ function loopFinish(){
     const data=[], peak=[];
     for(let ch=0;ch<chans;ch++){ const d=new Float32Array(n); let o=0, pk=0; for(const c of chunks){ const x=c[ch]||c[0]; d.set(o+x.length>n?x.subarray(0,n-o):x,o); o+=x.length; if(o>=n) break; }
       for(let k=0;k<n;k+=3){ const v=d[k]<0?-d[k]:d[k]; if(v>pk) pk=v; } data.push(d); peak.push(pk); }
-    const use=chans===2&&Math.min(peak[0],peak[1])<Math.max(peak[0],peak[1])*0.03?[data[peak[0]>=peak[1]?0:1]]:data;
+    const use=chans===2&&Math.min(peak[0],peak[1])<Math.max(peak[0],peak[1])*0.1?[data[peak[0]>=peak[1]?0:1]]:data;
     const mag=k=>{ let v=0; for(const d of use){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } return v; };
     let a=Math.max(0,hint-Math.floor(sr*0.03)); while(a<n && mag(a)<thr) a++;
     const start=Math.max(0,a-Math.floor(sr*0.008));                        // 8 ms of air before the first note
-    raw={ch:use.map(d=>d.subarray(start)), sr, thr, pk:Math.max(peak[0],peak[1]||0)};
+    raw={ch:use.map(d=>d.subarray(start)), sr, thr, quiet:Math.max(0.004,Math.min(thr,(loop.quiet<1?loop.quiet:0)*2.5)), pk:Math.max(peak[0],peak[1]||0)};
     made=loopBuild(raw, loop.cut);
   }catch(err){ loopBack(); toast('That take could not be turned into a loop.'); return; }
   if(!made){ loopBack(); toast('That take was too short to loop.'); return; }
   loop.raw=raw; loop.buf=made.buf; loop.state='stopped'; loopPlay();
   if(loop.cut && made.how!=='hit') toast('No clear last hit to snap to, so this loop ends where the sound ends.');
 }
+/* The loudness of a take in 5 ms steps, worked out once: env = how loud, hf = how sharp (the jump from one sample to the next,
+   which a pick attack has plenty of and a ringing string has little). */
+function loopEnv(raw){
+  if(raw.env) return raw;
+  const sr=raw.sr, ch=raw.ch, n=ch[0].length, hop=Math.max(1,Math.floor(sr*0.005)), H=Math.floor(n/hop), env=new Float32Array(H), hf=new Float32Array(H);
+  for(const d of ch) for(let h=0;h<H;h++){ let v=env[h], w=hf[h], prev=h?d[h*hop-1]:0; for(let k=h*hop, e=k+hop; k<e; k++){ const x=d[k], ax=x<0?-x:x, dx=x>prev?x-prev:prev-x; if(ax>v) v=ax; if(dx>w) w=dx; prev=x; } env[h]=v; hf[h]=w; }
+  raw.hop=hop; raw.env=env; raw.hf=hf; return raw;
+}
 /* Cut a loop out of a trimmed take. Two endings:
-   sound = where the playing dies away (the silence before Rec was pressed again is dropped);
+   sound = where the playing dies away (the silence before Rec was pressed again is dropped; a lone click, such as the key
+           being pressed, does not count as playing);
    hit   = just before the last attack, for players who end by landing on the "one" of the next round, so the loop comes round in time.
    Both ends are softened by a few milliseconds so the seam does not click. Returns null when what is left is too short. */
 function loopBuild(raw, snap){
-  const sr=raw.sr, ch=raw.ch, n=ch[0].length;
-  const mag=k=>{ let v=0; for(const d of ch){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } return v; };
+  const sr=raw.sr, ch=raw.ch, n=ch[0].length, {env,hop}=loopEnv(raw), H=env.length;
   let end=0, how='sound';
   if(snap){ end=loopLastHit(raw); if(end) how='hit'; }
-  if(!end){ const q=Math.max(raw.thr*0.5, raw.pk*0.04); let k=n-1; while(k>0 && mag(k)<q) k--; end=Math.min(n,k+Math.floor(sr*0.06)); }
+  if(!end){ const q=Math.max(raw.quiet, raw.pk*0.04); let h=H-1;
+    for(;h>=3;h--) if(env[h]>=q && (env[h-1]>=q)+(env[h-2]>=q)+(env[h-3]>=q)>=2) break;
+    end=Math.min(n,(h+1)*hop+Math.floor(sr*0.06)); }
   if(end<sr*0.3) return null;
   const fade=Math.min(Math.floor(sr*0.004),Math.floor(end/4)), buf=loop.ctx.createBuffer(ch.length,end,sr);
   ch.forEach((d,i)=>{ const x=d.slice(0,end); for(let k=0;k<fade;k++){ const g=k/fade; x[k]*=g; x[end-1-k]*=g; } buf.copyToChannel(x,i); });
   return {buf, how};
 }
-/* Where the last picked or strummed attack of a take begins, in samples (0 = none found). Loudness is read in 5 ms steps; an attack
-   is a step that jumps well above everything in the 60 ms before it and is a real part of the playing, not a string squeak. */
+/* Where the last picked or strummed attack of a take begins, in samples (0 = none found, and the caller says so).
+   An attack is a 5 ms step that is clearly louder, or clearly sharper, than everything in the 60 ms before it, and at least a fifth
+   as loud as the loudest moment of the take. Only the last four seconds are searched, never the last 150 ms (that is the hand
+   going to the Rec key), so a doubtful ending falls back to the other one instead of cutting the loop at some much earlier hit.
+   The cut goes to the front of the attack: from the quietest moment just before it, the first sample that rises out of it.
+   That is the same test that found the front of the take, so the loop runs exactly from first hit to last hit. */
 function loopLastHit(raw){
-  const sr=raw.sr, ch=raw.ch, n=ch[0].length, hop=Math.max(1,Math.floor(sr*0.005)), H=Math.floor(n/hop), env=new Float32Array(H);
-  for(let h=0;h<H;h++){ let v=0; for(const d of ch) for(let k=h*hop, e=k+hop; k<e; k++){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } env[h]=v; }
+  const {sr,ch,env,hf,hop}=loopEnv(raw), n=ch[0].length, H=env.length;
   const mag=k=>{ let v=0; for(const d of ch){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } return v; };
-  const least=Math.max(raw.thr, raw.pk*0.12), first=Math.ceil(0.5*sr/hop);
-  for(let h=H-3;h>=first;h--){
-    let before=0; for(let j=Math.max(0,h-13);j<h-1;j++) if(env[j]>before) before=env[j];
-    const now=Math.max(env[h],env[h+1],env[h+2]);
-    if(now<least || now<before*1.7 || env[h]<before*1.25) continue;
-    let base=0; for(let j=Math.max(0,h-16);j<h-3;j++) if(env[j]>base) base=env[j];
-    const q=Math.max(base*1.4, now*0.12), stop=Math.min(n,(h+1)*hop); let k=Math.max(0,(h-3)*hop); while(k<stop && mag(k)<q) k++;
-    const cut=k-Math.floor(sr*0.008);                                      // the same 8 ms of air the front of the take has, so the loop is exactly first hit to last hit
+  const least=Math.max(raw.thr, raw.pk*0.2), lastH=Math.min(H-3, Math.floor((n-sr*0.15)/hop)-2), firstH=Math.max(Math.ceil(0.5*sr/hop), lastH-Math.ceil(4*sr/hop));
+  for(let h=lastH;h>=firstH;h--){
+    const now=Math.max(env[h],env[h+1],env[h+2]); if(now<least) continue;
+    const h0=Math.max(0,h-13); let before=0, beforeD=0; for(let j=h0;j<h-1;j++){ if(env[j]>before) before=env[j]; if(hf[j]>beforeD) beforeD=hf[j]; }
+    const loud=now>=before*1.7 && env[h]>=before*1.25, sharp=Math.max(hf[h],hf[h+1],hf[h+2])>=beforeD*2.2 && hf[h]>=beforeD*1.4 && now>=before*1.15;
+    if(!loud && !sharp) continue;
+    let lo=Infinity, v=h0; for(let j=h0;j<h;j++) if(env[j]<lo) lo=env[j];
+    for(let j=h0;j<h;j++) if(env[j]<=lo*1.25) v=j;                          // the last quiet moment before the attack
+    const q=Math.max(lo*1.4, raw.thr), stop=Math.min(n,(h+1)*hop); let k=v*hop;
+    if(loud) while(k<stop && mag(k)<q) k++;
+    else{ const dq=Math.max(hf[v],hf[Math.max(h0,v-1)])*2, jump=i=>{ let w=0; for(const d of ch){ const x=d[i]-d[i-1]; if(x>w) w=x; else if(-x>w) w=-x; } return w; };   // struck over a ringing chord: the pick's edge shows before the level does
+      if(k<1) k=1; while(k<stop && mag(k)<q && jump(k)<dq) k++; }
+    const cut=k-Math.floor(sr*0.008);                                      // the same 8 ms of air the front of the take has
     return cut>=sr*0.5?cut:0;
   }
   return 0;
@@ -2335,7 +2367,7 @@ function loopStopPlay(){
   if(loop.state==='playing'){ loop.state='stopped'; loopPaint(); }
 }
 function loopToggle(){
-  if(loopBusy()){ toast(loop.state==='recording'?'Finish the take first: press Rec.':'Rec is waiting for your first note. Press Rec to cancel.'); return; }
+  if(loopBusy()){ toast(loop.state==='recording'?'Finish the take first: press Rec.':loop.state==='asking'?'Waiting for the microphone. Press Rec to cancel.':'Rec is waiting for your first note. Press Rec to cancel.'); return; }
   if(!loop.buf){ toast('Record a loop first: press Rec, play, then press Rec again.'); return; }
   if(loop.state==='playing') loopStopPlay(); else loopPlay();
 }
@@ -2344,7 +2376,8 @@ function loopSnap(){
   loop.cut=!loop.cut;
   if(loop.raw && !loopBusy()){
     let made=null; try{ made=loopBuild(loop.raw, loop.cut); }catch(e){}
-    if(made){ const was=loop.state==='playing'; loopStopPlay(); loop.buf=made.buf; if(was) loopPlay();
+    if(made){ const same=loop.buf&&made.buf.length===loop.buf.length, was=loop.state==='playing';   // same length = same cut: leave it playing
+      if(!same){ loopStopPlay(); loop.buf=made.buf; if(was) loopPlay(); }
       const len=made.buf.duration.toFixed(1)+' s';
       toast(!loop.cut?'Loop ends where the sound ends ('+len+').':made.how==='hit'?'Loop ends on your last hit ('+len+').':'No clear last hit to snap to; the loop still ends where the sound ends.'); }
   } else toast(loop.cut?'Snap on: the next loop will end on your last hit.':'Snap off: the next loop will end where the sound ends.');
@@ -2379,13 +2412,16 @@ function generate(){
   return true;
 }
 let soonTimer=0;
+/* Take the "not written yet" message off the display. The one element is removed rather than the board redrawn, so a key
+   being pressed at that moment is not swapped out from under the finger. */
+function soonOff(){ clearTimeout(soonTimer); state.soon=null; const el=document.querySelector('.scr-soon'); if(el) el.remove(); }
 function setFeel(id){
   const f=FEELS.find(x=>x.id===id); if(!f) return;
   clearTimeout(soonTimer);
   if(!f.style){   // say so where the player is looking (the display), not only in a passing message
-    state.soon=f.name; soonTimer=setTimeout(()=>{ state.soon=null; render(); },3200);
+    state.soon=f.name; soonTimer=setTimeout(soonOff,3200);
     toast(`${f.name} is not written yet. Still on ${feel().name}.`); render(); return; }
-  state.soon=null;
+  soonOff();
   const was=state.feel; state.feel=id;
   if(!generate()) state.feel=was;
 }
@@ -2408,6 +2444,7 @@ function setView(v){ state.view=v; render(); }
 document.addEventListener('pointerdown', ()=>{ lastInput='mouse'; }, true);
 document.addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(state.soon && !d.feel) soonOff();                                     // any other action answers the message
   if(d.feel) setFeel(d.feel);
   else if(d.gen) generate();
   else if(d.chan) setBank(state.bank==='A'?'B':'A');
@@ -2430,6 +2467,7 @@ document.addEventListener('keydown', e=>{
   const t=e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
   const onButton=document.activeElement && document.activeElement.tagName==='BUTTON', k=e.key;
   lastInput='key';
+  if(state.soon && !(k.length===1 && k>='1' && k<='9')) soonOff();
   if(e.repeat && onButton && (k==='Enter'||k===' ')){ e.preventDefault(); return; }
   if(e.repeat && !k.startsWith('Arrow')) return;
   if(k.length===1 && k>='1' && k<='9'){ const f=FEELS.filter(x=>x.bank===state.bank)[+k-1]; if(f) setFeel(f.id); }
