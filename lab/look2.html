@@ -104,8 +104,10 @@
 .slot .feel-jamband .stomp-name{background:none; padding:0; border-radius:0; margin-top:8px; font-family:"MB Madie Roger","Cooper Black",serif; letter-spacing:.01em; text-transform:none; line-height:.9; text-align:center;
   color:var(--color-jb-lime); paint-order:stroke fill; -webkit-text-stroke:5px var(--color-jb-ink); text-shadow:1.5px 2px 0 var(--color-jb-ink), 3px 4px 0 var(--color-jb-ink)}
 .slot .feel-jamband .stomp-name.jb-mirage{font-family:"MB Funky Mirage","MB Madie Roger",serif; line-height:.86; letter-spacing:.02em}
-/* Funk: FUNK-JIVE on trial for the name (Ryan 12/4) */
-.slot .feel-funk{--name-font:"MB Funk Jive",var(--font-feel-funk); --name-track:.01em}
+.slot .feel-funk{--name-font:"MB Funk Jive",var(--font-feel-funk); --name-track:.01em; background:linear-gradient(180deg, var(--color-fk-2) 0%, color-mix(in oklch, var(--color-fk-1) 78%, black) 100%)}   /* Ryan 12/4: no stripes; plain purple */
+.slot .feel-funk .art{display:none}
+/* Ryan 12/4: FUNK-JIVE stays, stretched tall */
+.slot .feel-funk .stomp-name{transform:scaleY(1.7); transform-origin:50% 0; margin-top:3px; margin-bottom:.7em}
 .jam{position:relative; z-index:1; width:100%; height:auto; margin-top:2px; overflow:visible}
 .jam-ink{fill:var(--color-jb-ink); stroke:var(--color-jb-ink)} .jam-aqua{fill:var(--color-jb-aqua); stroke:var(--color-jb-aqua)} .jam-face{fill:var(--color-jb-lime); stroke:none}
 .fx-glow{position:absolute; left:-22px; right:-22px; top:60px; bottom:-34px; border-radius:44%; pointer-events:none; mix-blend-mode:screen;
