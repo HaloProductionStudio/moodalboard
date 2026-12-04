@@ -14,6 +14,9 @@
 @font-face{font-family:"MB Rockabilly"; src:url("fonts/rockabilly/Rockabilly%20Bold.otf")}
 @font-face{font-family:"MB Madie Roger"; src:url("fonts/madie-roger/Madie%20Roger.otf")}
 @font-face{font-family:"MB Rock Radio"; src:url("fonts/rock-radio/Rock%20Radio%20DEMO.otf")}
+@font-face{font-family:"MB Funky Mirage"; src:url("fonts/funky-mirage/Funky%20Mirage.otf")}
+@font-face{font-family:"MB Funky Signature"; src:url("fonts/funky-signature/Funky%20Signature.otf")}
+@font-face{font-family:"MB Funk Jive"; src:url("fonts/funk-jive/FUNK-JIVE.otf")}
 /* Look test 2: the original painted pedals, kept fun, with more detail dialed in.
    Kept from test 1: hex-nut footswitch, chrome LED bezel, label tape, jacks, pancake plugs, hairpin patch cables,
    tied power bundle, underglow, display glass, mode polygon. Dropped: powder-coat texture, the seven mini polygons. */
@@ -100,6 +103,9 @@
 .slot .feel-jamband{--enc-ink:var(--color-jb-lime); background:repeating-conic-gradient(from 4deg at 50% 40%, var(--color-jb-pink) 0 9deg, var(--color-jb-orange) 9deg 18deg)}
 .slot .feel-jamband .stomp-name{background:none; padding:0; border-radius:0; margin-top:8px; font-family:"MB Madie Roger","Cooper Black",serif; letter-spacing:.01em; text-transform:none; line-height:.9; text-align:center;
   color:var(--color-jb-lime); paint-order:stroke fill; -webkit-text-stroke:5px var(--color-jb-ink); text-shadow:1.5px 2px 0 var(--color-jb-ink), 3px 4px 0 var(--color-jb-ink)}
+.slot .feel-jamband .stomp-name.jb-mirage{font-family:"MB Funky Mirage","MB Madie Roger",serif; line-height:.86; letter-spacing:.02em}
+/* Funk: FUNK-JIVE on trial for the name (Ryan 12/4) */
+.slot .feel-funk{--name-font:"MB Funk Jive",var(--font-feel-funk); --name-track:.01em}
 .jam{position:relative; z-index:1; width:100%; height:auto; margin-top:2px; overflow:visible}
 .jam-ink{fill:var(--color-jb-ink); stroke:var(--color-jb-ink)} .jam-aqua{fill:var(--color-jb-aqua); stroke:var(--color-jb-aqua)} .jam-face{fill:var(--color-jb-lime); stroke:none}
 .fx-glow{position:absolute; left:-22px; right:-22px; top:60px; bottom:-34px; border-radius:44%; pointer-events:none; mix-blend-mode:screen;
@@ -125,12 +131,12 @@ button:active .fx-sw .cap{transform:translateY(1.5px); box-shadow:inset 0 0 0 1p
   background:linear-gradient(180deg, var(--lx-tape), var(--lx-tape-2)); color:var(--lx-tape-ink); font:700 8.5px var(--font-mono); letter-spacing:.1em; box-shadow:0 1px 1.5px var(--lx-black-70), inset 0 .5px 0 var(--lx-chrome-1)}
 .jm-knob{position:relative; z-index:1; width:24px; height:24px; margin-top:3px; flex:none; border-radius:50%; background:radial-gradient(circle at 35% 28%, var(--color-knob-1), var(--color-knob-2) 72%); box-shadow:0 0 0 3px var(--color-knob-3), 0 3px 3px var(--lx-black-70)}
 .jm-knob::after{content:""; position:absolute; left:50%; top:3px; width:2px; height:9px; margin-left:-1px; background:var(--color-legend); transform-origin:50% 9px; transform:rotate(-40deg)}
-.feel-jamaica .fx-sw{width:40px; height:40px}
-.jm-k{position:relative; z-index:1; flex:none; margin:-4px 0 -5px; filter:drop-shadow(0 2px 2px var(--lx-black-70))}
+.feel-jamaica .fx-sw{width:38px; height:38px}
+.jm-k{position:relative; z-index:1; flex:none; margin:-5px 0 -6px; filter:drop-shadow(0 2px 2px var(--lx-black-70))}
 .k-dot{fill:var(--color-jm-ink)} .k-skirt{fill:oklch(7% 0 0)} .k-body{fill:oklch(13% 0 0); stroke:oklch(30% 0 0); stroke-width:.7} .k-cap{fill:url(#chrome); stroke:oklch(40% 0 0); stroke-width:.5} .k-line{stroke:oklch(98% 0 0); stroke-width:1.7; stroke-linecap:round}
 /* Ryan: the pedal is named Reggae and signed at the bottom as the Jamaica Edition, like a signature model. */
 .slot .feel-jamaica{padding-bottom:8px; gap:2px}
-.jm-sig{position:relative; z-index:1; margin-top:4px; font:700 10.5px/1 "Segoe Script","Lucida Handwriting","Brush Script MT",cursive; color:var(--color-jm-2); white-space:nowrap; transform:rotate(-3deg); text-shadow:0 1px 0 oklch(0% 0 0 / .45)}
+.jm-sig{position:relative; z-index:1; margin-top:-1px; font:400 17px/1 "MB Funky Signature","Segoe Script","Lucida Handwriting",cursive; -webkit-text-stroke:.45px currentColor; color:var(--color-jm-2); white-space:nowrap; transform:rotate(-3deg); text-shadow:0 1px 0 oklch(0% 0 0 / .45)}
 
 /* rows */
 .row9{position:relative; display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:26px; padding-top:44px; padding-bottom:34px}
@@ -361,7 +367,7 @@ const INFO = {
   blues: ['Blues', 'shuffle'], rock: ['Rock', 'straight 8ths'], country: ['Country', 'train beat'], metal: ['Metal', 'palm mute'], jazz: ['Jazz', 'modal comp'],
   funk: ['Funk', '16th scratch'], soul: ['Soul', 'laid back'], jamband: ['Jamband', 'long vamp'], jamaica: ['Reggae', 'ska · rocksteady<br>dub · jazz']
 };
-let JAM = 'font';   // Jam Band lettering on trial: 'font' = Madie Roger, 'drawn' = our own drawn poster letters (jamSVG)
+let JAM = 'mirage';   // Jam Band lettering on trial: 'mirage' = Funky Mirage, 'font' = Madie Roger, 'drawn' = our own drawn poster letters (jamSVG)
 const BANK = ['blues', 'rock', 'country', 'metal', 'jazz', 'funk', 'soul', 'jamband', 'jamaica'];
 const on = { row9: 'funk', row3: 'funk' };
 function slotHTML(id, n, row) {
@@ -370,7 +376,7 @@ function slotHTML(id, n, row) {
     <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
     <button class="pedal stomp feel-${id}" data-id="${id}" data-row="${row}" aria-pressed="${isOn}">${screws}
       <span class="art"></span><span class="bz${isOn ? ' on' : ''}"><i></i></span>
-      ${id === 'jamband' ? (JAM === 'drawn' ? jamSVG('Jam Band') : '<span class="stomp-name">Jam<br>Band</span>') : id === 'rock' ? '<span class="stomp-name" aria-label="Rock">RO<span class="tb-c">O</span>K</span>' : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span>${jmPanel()}` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
+      ${id === 'jamband' ? (JAM === 'drawn' ? jamSVG('Jam Band') : `<span class="stomp-name${JAM === 'mirage' ? ' jb-mirage' : ''}">Jam<br>Band</span>`) : id === 'rock' ? '<span class="stomp-name" aria-label="Rock">RO<span class="tb-c">O</span>K</span>' : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span>${jmPanel()}` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
       ${SW}${id === 'jamaica' ? '<span class="jm-sig">Jamaica Edition</span>' : ''}
     </button><span class="fx-key"><i></i>${n}</span></div>`;
 }
@@ -465,7 +471,7 @@ document.addEventListener('click', e => {
   on[b.dataset.row] = on[b.dataset.row] === b.dataset.id ? null : b.dataset.id; draw();
 });
 draw();
-document.fonts.ready.then(() => Promise.all(['MB Rockstage', 'MB Thrash Burn', 'MB Madie Roger'].map(f => document.fonts.load('20px "' + f + '"').catch(() => 0)))).then(draw);   // re-fit the names once the try-out fonts are in
+document.fonts.ready.then(() => Promise.all(['MB Rockstage', 'MB Thrash Burn', 'MB Madie Roger', 'MB Funky Mirage', 'MB Funky Signature', 'MB Funk Jive'].map(f => document.fonts.load('20px "' + f + '"').catch(() => 0)))).then(draw);   // re-fit the names once the try-out fonts are in
 </script>
 </body>
 </html>

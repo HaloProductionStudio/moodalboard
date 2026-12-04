@@ -8,6 +8,9 @@ rockstage/     Rockstage (Mozatype Studio)        Free for PERSONAL use only; co
 rockabilly/    Rockabilly (Aldi Ramdan)           Free for PERSONAL use only; commercial via Creative Fabrica https://www.1001fonts.com/rockabilly-font.html
 madie-roger/   Madie Roger (GraphicSauce)         Free for PERSONAL use only; webfonts need a commercial licence, https://unitypeface.com/madie-roger-font/
 rock-radio/    Rock Radio DEMO (Toko Laris Djaja) Free for PERSONAL use only, limited glyphs; commercial via Creative Fabrica
+funky-mirage/  Funky Mirage (Creavibes Design)    Free for PERSONAL use only (demo); licence at https://crvbdesign.com/product/funky-mirage/   (added 2026-12-04, second batch)
+funky-signature/ Funky Signature (Ef Studio)      Free for PERSONAL use only (demo, limited glyphs); licence via Creative Market / Font Bundles
+funk-jive/     FUNK-JIVE (Pinisi ART)             Free for PERSONAL use only (1001Fonts FFP licence)           https://www.1001fonts.com/funk-jive-font.html
 
 Trademark note: Squealer's lettering is modelled on one very famous band's logo. Free to use as a font, but
 a pedal that reads as that band's logo could still draw a trademark complaint.
