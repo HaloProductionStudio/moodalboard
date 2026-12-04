@@ -89,6 +89,8 @@
 .slot .feel-rock .art{display:none}
 /* Jazz name outline. Ryan 12/4: NOT white (navy + gold + white reads like the NBA team's logo). Deep bronze on trial instead. */
 .slot .feel-jazz .stomp-name{paint-order:stroke fill; -webkit-text-stroke:1.6px oklch(40% 0.085 68)}
+/* Ryan 12/4: the name must not touch the frame line. Frame moved out toward the pedal edge, name narrowed (see fitNames) so there is clear space each side. */
+.slot .feel-jazz .art{inset:5px 5px 9px}
 /* Ryan 12/4: Rock name stretched slightly taller */
 .slot .feel-rock .stomp-name{transform:scaleY(1.28); transform-origin:50% 0; margin-bottom:.28em}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
@@ -420,7 +422,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); if (!n) return; n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .84 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.02 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .84 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.02 : p.classList.contains('feel-jazz') ? .74 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : p.classList.contains('feel-jamband') ? 37 : 44) + 'px';
   });
