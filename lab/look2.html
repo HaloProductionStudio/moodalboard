@@ -59,6 +59,8 @@
 .feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"MB Rockstage","Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.02em; --name-case:none;
   background:linear-gradient(180deg, var(--color-bl-top) 0%, var(--color-bl-1) 30%, var(--color-bl-2) 66%, var(--color-bl-bottom) 100%)}   /* straight top to bottom, no diagonal (Ryan) */
 .feel-blues .art{display:none}
+/* Ryan 12/4: Blues name lower and more centred on the pedal, with a very thin, very dark blue outline */
+.slot .feel-blues .stomp-name{margin-top:26px; paint-order:stroke fill; -webkit-text-stroke:1.7px oklch(19% 0.1 268)}
 .feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Algerian","Wide Latin","Rockwell Extra Bold",Georgia,serif; --name-track:.02em; background:radial-gradient(ellipse 100% 85% at 50% 36%, var(--color-ct-1) 0 34%, var(--color-ct-2) 82%, var(--color-ct-3) 100%)}
 .feel-country .art{inset:8px 8px 12px; border:2px dashed var(--color-ct-stitch); border-radius:9px; opacity:.9}
 .feel-metal{--enc-ink:var(--color-mt-ink); --name-font:"Old English Text MT","Stencil",serif; --name-scale:1.42; --name-case:none; --name-track:0; background:linear-gradient(160deg, var(--color-mt-1), var(--color-mt-2) 62%)}
@@ -85,6 +87,8 @@
 .slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
 .slot .feel-rock .stomp-name{color:var(--color-rk-ink); filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .45))}
 .slot .feel-rock .art{display:none}
+/* Ryan 12/4: Rock name stretched slightly taller */
+.slot .feel-rock .stomp-name{transform:scaleY(1.28); transform-origin:50% 0; margin-bottom:.28em}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
 /* Soul: Ryan's ruling. The original pedal (brick red, cream brush lettering between two rules) with a caramel gradient
    glazed over the paint and a hairline honey outline on the name. */
