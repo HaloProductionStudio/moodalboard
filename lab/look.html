@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoodalBoard look test</title>
+<link rel="stylesheet" href="_app.css">
+<link rel="stylesheet" href="lab.css">
+<style>
+/* Look test: powder coat, hardware, underlight, cabling, display glass. Drawn in CSS and SVG only. */
+:root{
+  --pc-blues:oklch(41% 0.125 255);  --ink-blues:oklch(93% 0.035 92);  --glow-blues:oklch(72% 0.15 245);
+  --pc-funk:oklch(39% 0.155 312);   --ink-funk:oklch(89% 0.15 96);    --glow-funk:oklch(70% 0.2 312);
+  --pc-rock:oklch(21% 0.004 260);   --ink-rock:oklch(96% 0.004 260);  --glow-rock:oklch(84% 0.15 92);
+  --lx-chrome-1:oklch(99% 0 0); --lx-chrome-2:oklch(86% 0.004 250); --lx-chrome-3:oklch(60% 0.006 250); --lx-chrome-4:oklch(34% 0.008 250);
+  --lx-led:oklch(66% 0.26 27); --lx-led-hot:oklch(96% 0.06 60); --lx-led-off:oklch(26% 0.07 25);
+  --lx-cable:oklch(9% 0.004 260); --lx-cable-hi:oklch(100% 0 0 / .34); --lx-plug:oklch(15% 0.004 260);
+  --lx-tape:oklch(97% 0.005 100); --lx-tape-2:oklch(90% 0.008 100); --lx-tape-ink:oklch(15% 0 0);
+  --lx-board:oklch(23% 0.005 260); --lx-board-hi:oklch(100% 0 0 / .1); --lx-board-gap:oklch(8% 0.003 260);
+  --lx-white-35:oklch(100% 0 0 / .35); --lx-white-12:oklch(100% 0 0 / .12); --lx-white-06:oklch(100% 0 0 / .06);
+  --lx-black-45:oklch(0% 0 0 / .45); --lx-black-70:oklch(0% 0 0 / .7); --lx-black-18:oklch(0% 0 0 / .18);
+  /* lit noise tiles: fine orange peel, coarse wrinkle, metal flake */
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='7' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='1.3' diffuseConstant='1.05' lighting-color='white'><feDistantLight azimuth='235' elevation='60'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='1.7' intercept='-1.04'/><feFuncG type='linear' slope='1.7' intercept='-1.04'/><feFuncB type='linear' slope='1.7' intercept='-1.04'/></feComponentTransfer></filter><rect width='240' height='240' filter='url(%23f)'/></svg>");
+  --wrinkle:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.2' numOctaves='2' seed='11' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='5' diffuseConstant='1.05' lighting-color='white'><feDistantLight azimuth='235' elevation='55'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='1.5' intercept='-0.79'/><feFuncG type='linear' slope='1.5' intercept='-0.79'/><feFuncB type='linear' slope='1.5' intercept='-0.79'/></feComponentTransfer></filter><rect width='240' height='240' filter='url(%23f)'/></svg>");
+  --flake:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='1' seed='5' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 11 -6.6'/></filter><rect width='240' height='240' filter='url(%23f)'/></svg>");
+}
+.lk{max-width:1400px; margin:0 auto; padding:14px 20px 60px; display:grid; gap:18px}
+.lk-note{font:12px var(--font-mono); color:var(--color-legend-dim); letter-spacing:.04em}
+
+/* ---------- board surface ---------- */
+.lk-board{position:relative; border-radius:16px; padding:30px 64px 30px; overflow:hidden; isolation:isolate;
+  background:
+    linear-gradient(180deg, var(--lx-board-hi), transparent 1px) 0 0 / 100% 58px,
+    linear-gradient(0deg, var(--lx-board-gap) 0 5px, transparent 5px) 0 0 / 100% 58px,
+    var(--lx-board);
+  box-shadow: inset 0 0 0 1px oklch(40% 0.008 260), inset 0 0 0 2px oklch(8% 0.004 260), inset 0 0 60px var(--lx-black-45), 0 30px 46px -22px var(--lx-black-70)}
+.lk-board::before{content:""; position:absolute; inset:0; background-image:var(--grain); background-size:240px; mix-blend-mode:overlay; opacity:.35; pointer-events:none; z-index:-1}
+
+/* ---------- pedal ---------- */
+.px{position:relative; width:8.2em; height:13.2em; flex:none}
+.px-glow{position:absolute; left:-2.2em; right:-2.2em; top:2.4em; bottom:-3em; border-radius:44%; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 50% at 50% 56%, var(--glow) 0, color-mix(in oklch, var(--glow) 35%, transparent) 42%, transparent 70%); filter:blur(.7em); opacity:.26; transition:opacity var(--dur-2) var(--ease-out)}
+.px-under{position:absolute; left:.5em; right:.5em; bottom:-.62em; height:.5em; border-radius:50%; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 100% at 50% 0%, color-mix(in oklch, var(--glow) 70%, white) 0, var(--glow) 35%, transparent 75%); filter:blur(.12em); opacity:.28; transition:opacity var(--dur-2) var(--ease-out)}
+.px.is-on .px-glow{opacity:.9}
+.px.is-on .px-under{opacity:1}
+.px-wall{position:absolute; left:0; right:0; top:.6em; bottom:-.42em; border-radius:.95em .95em 1.05em 1.05em;
+  background:linear-gradient(180deg, color-mix(in oklch, var(--pc) 62%, black), color-mix(in oklch, var(--pc) 34%, black));
+  box-shadow:0 .08em .1em var(--lx-black-70), 0 .32em .3em -.06em var(--lx-black-70), 0 .9em 1em -.5em var(--lx-black-45)}
+.px-wall::after{content:""; position:absolute; inset:0; border-radius:inherit; background-image:var(--tex,var(--grain)); background-size:7.5em; mix-blend-mode:overlay; opacity:.5}
+.px-body{position:absolute; inset:0; border-radius:.95em; overflow:hidden; color:var(--ink);
+  background:linear-gradient(170deg, color-mix(in oklch, var(--pc) 92%, white) 0%, var(--pc) 30%, color-mix(in oklch, var(--pc) 88%, black) 100%);
+  box-shadow: inset 0 .09em .07em var(--lx-white-35), inset .07em 0 .08em var(--lx-white-12), inset -.08em -.13em .16em var(--lx-black-45), inset 0 0 1.3em var(--lx-black-18), inset 0 0 0 .03em var(--lx-white-12)}
+.px-tex{position:absolute; inset:0; background-image:var(--tex,var(--grain)); background-size:7.5em; mix-blend-mode:overlay; opacity:var(--tex-op,.6)}
+.px-flake{position:absolute; inset:0; background-image:var(--flake); background-size:7.5em; mix-blend-mode:screen; opacity:.5}
+.px-sheen{position:absolute; inset:0; background:linear-gradient(112deg, transparent 26%, var(--lx-white-06) 43%, transparent 60%), radial-gradient(ellipse 80% 40% at 50% 0%, var(--lx-white-12), transparent 70%)}
+.px-art{position:absolute; inset:0}
+.px-face{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:.9em .3em .7em}
+/* LED: chrome bezel, glass lens, bloom */
+.px-led{position:relative; width:1.02em; height:1.02em; border-radius:50%; flex:none;
+  background:conic-gradient(from 210deg, var(--lx-chrome-1), var(--lx-chrome-3), var(--lx-chrome-2), var(--lx-chrome-4), var(--lx-chrome-1));
+  box-shadow:0 .06em .1em var(--lx-black-70)}
+.px-led i{position:absolute; inset:.2em; border-radius:50%; background:radial-gradient(circle at 36% 30%, oklch(48% 0.09 25), var(--lx-led-off) 55%); box-shadow:inset 0 -.05em .08em var(--lx-black-70)}
+.px.is-on .px-led i{background:radial-gradient(circle at 42% 38%, var(--lx-led-hot) 0 18%, var(--lx-led) 62%); box-shadow:0 0 .35em .08em var(--lx-led), 0 0 1.4em .35em color-mix(in oklch, var(--lx-led) 45%, transparent)}
+.px.is-on .px-led::after{content:""; position:absolute; inset:-2.4em; border-radius:50%; background:radial-gradient(circle, color-mix(in oklch, var(--lx-led) 30%, transparent), transparent 62%); mix-blend-mode:screen; pointer-events:none}
+.px-name{margin-top:.62em; font-family:var(--name-font); font-size:calc(1.22em * var(--name-scale,1)); line-height:1.05; letter-spacing:var(--name-track,.03em); text-transform:var(--name-case,uppercase); white-space:nowrap; opacity:.96}
+.px-sub{margin-top:.25em; font:.6em var(--font-mono); letter-spacing:.04em; opacity:.8; white-space:nowrap}
+/* footswitch: hex nut, washer, chrome actuator */
+.px-sw{position:relative; margin-top:auto; margin-bottom:1.25em; width:3.5em; height:3.5em; flex:none; filter:drop-shadow(0 .16em .14em var(--lx-black-70))}
+.px-sw .washer{position:absolute; inset:.1em; border-radius:50%; background:conic-gradient(from 200deg, var(--lx-chrome-2), var(--lx-chrome-4), var(--lx-chrome-2), var(--lx-chrome-3), var(--lx-chrome-2))}
+.px-sw .nut{position:absolute; inset:.42em; clip-path:polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  background:conic-gradient(from 30deg, var(--lx-chrome-1) 0 60deg, var(--lx-chrome-3) 60deg 120deg, var(--lx-chrome-4) 120deg 180deg, var(--lx-chrome-3) 180deg 240deg, var(--lx-chrome-2) 240deg 300deg, var(--lx-chrome-1) 300deg)}
+.px-sw .cap{position:absolute; inset:.88em; border-radius:50%;
+  background:radial-gradient(circle at 60% 88%, color-mix(in oklch, var(--pc) 55%, transparent), transparent 46%), radial-gradient(circle at 34% 26%, var(--lx-chrome-1) 0 9%, var(--lx-chrome-2) 24%, var(--lx-chrome-3) 60%, var(--lx-chrome-4) 100%);
+  box-shadow:inset 0 0 0 .05em var(--lx-white-35), inset 0 -.14em .2em var(--lx-black-45), 0 .14em .12em var(--lx-black-70)}
+.px:active .px-sw .cap{transform:translateY(.08em); box-shadow:inset 0 0 0 .05em var(--lx-white-35), inset 0 -.14em .2em var(--lx-black-45), 0 .04em .05em var(--lx-black-70)}
+/* label-maker tape */
+.px-tape{position:absolute; left:50%; bottom:.34em; transform:translateX(-50%) rotate(-.7deg); padding:.1em .55em .08em; white-space:nowrap;
+  background:linear-gradient(180deg, var(--lx-tape), var(--lx-tape-2)); color:var(--lx-tape-ink); font:700 .5em var(--font-mono); letter-spacing:.1em; box-shadow:0 .05em .08em var(--lx-black-70), inset 0 .5px 0 var(--lx-chrome-1)}
+/* side jacks and the 9V socket */
+.px-jack{position:absolute; top:2.75em; width:.5em; height:1.3em; background:linear-gradient(180deg, var(--lx-chrome-2), var(--lx-chrome-1) 22%, var(--lx-chrome-3) 60%, var(--lx-chrome-4)); box-shadow:0 .15em .15em var(--lx-black-70)}
+.px-jack.l{left:-.42em; border-radius:.14em 0 0 .14em} .px-jack.r{right:-.42em; border-radius:0 .14em .14em 0}
+.px-dc{position:absolute; top:-.3em; left:50%; width:.9em; height:.5em; margin-left:-.45em; border-radius:.12em .12em 0 0; background:linear-gradient(90deg, oklch(10% 0 0), oklch(24% 0 0) 40%, oklch(8% 0 0))}
+
+.px-blues{--pc:var(--pc-blues); --ink:var(--ink-blues); --glow:var(--glow-blues); --name-font:"Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.38; --name-track:.05em}
+.px-blues .px-art{background:linear-gradient(var(--ink-blues),var(--ink-blues)) 50% 4.72em / 5.4em .07em no-repeat, linear-gradient(var(--ink-blues),var(--ink-blues)) 50% 4.92em / 5.4em .03em no-repeat; opacity:.85}
+.px-funk{--pc:var(--pc-funk); --ink:var(--ink-funk); --glow:var(--glow-funk); --name-font:var(--font-feel-funk); --name-scale:1.05}
+.px-funk .px-art{background:repeating-linear-gradient(135deg, transparent 0 .9em, oklch(0% 0 0 / .13) .9em 1.8em)}
+.px-rock{--pc:var(--pc-rock); --ink:var(--ink-rock); --glow:var(--glow-rock); --name-font:var(--font-feel-rock); --name-scale:1.15; --tex:var(--wrinkle); --tex-op:.85}
+.px-rock .px-art{background:repeating-linear-gradient(135deg, var(--glow-rock) 0 .52em, oklch(12% 0 0) .52em 1.04em) 0 2.25em / 100% .62em no-repeat; opacity:.92}
+.px-rock .px-name{margin-top:1.5em}
+
+/* ---------- the pedal strips ---------- */
+.lk-row{display:grid; grid-template-columns:auto minmax(0,1fr); gap:18px; align-items:stretch}
+.lk-row .lk-board{display:flex; align-items:flex-end; justify-content:center}
+.strip{position:relative; display:flex; gap:2em; padding-bottom:2.2em}
+.strip svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
+.hero{font-size:27px; padding-top:3.4em}
+.real{font-size:14.6px; padding-top:3.4em}
+.cb-shadow{fill:none; stroke:oklch(0% 0 0 / .55); stroke-linecap:round; filter:blur(2.5px)}
+.cb-body{fill:none; stroke:var(--lx-cable); stroke-linecap:round}
+.cb-hi{fill:none; stroke:var(--lx-cable-hi); stroke-linecap:round}
+.cb-sheen{fill:none; stroke:oklch(100% 0 0 / .07); stroke-linecap:round}
+.cb-tie{fill:none; stroke:oklch(34% 0.004 260); stroke-linecap:butt}
+.plug{fill:url(#plugG); stroke:oklch(36% 0.004 260); stroke-width:.7} .plug-hi{fill:oklch(100% 0 0 / .13)} .plug-ring{fill:url(#chrome)} .plug-screw{fill:url(#brass)} .plug-relief{fill:none; stroke:oklch(19% 0.004 260); stroke-linecap:round}
+.cap-lbl{position:absolute; left:0; bottom:0; font:11px var(--font-mono); letter-spacing:.06em; color:var(--color-legend-dim)}
+
+/* ---------- display unit ---------- */
+.lx-unit{position:relative; border-radius:14px; padding:18px 20px 16px; display:grid; gap:12px;
+  background:linear-gradient(175deg, oklch(30% 0.006 260), oklch(19% 0.006 260));
+  box-shadow: inset 0 1px 0 var(--lx-white-35), inset 0 -3px 4px var(--lx-black-45), inset 0 0 0 1px oklch(42% 0.008 260), 0 4px 0 oklch(11% 0.004 260), 0 22px 26px -12px var(--lx-black-70)}
+.lx-unit::before{content:""; position:absolute; inset:0; border-radius:inherit; background-image:var(--grain); background-size:240px; mix-blend-mode:overlay; opacity:.45; pointer-events:none}
+.lx-screw{position:absolute; width:11px; height:11px; border-radius:50%; background:conic-gradient(from 20deg, var(--lx-chrome-2), var(--lx-chrome-4), var(--lx-chrome-2), var(--lx-chrome-4), var(--lx-chrome-2)); box-shadow:0 1px 1px var(--lx-black-70), inset 0 0 0 1px var(--lx-black-45)}
+.lx-screw::after{content:""; position:absolute; inset:3px; clip-path:polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); background:oklch(12% 0 0)}
+.lx-screw.tl{left:6px; top:6px} .lx-screw.tr{right:6px; top:6px} .lx-screw.bl{left:6px; bottom:6px} .lx-screw.br{right:6px; bottom:6px}
+.lx-glass{position:relative; border-radius:7px; overflow:hidden; background:linear-gradient(180deg, oklch(15% 0.014 225), oklch(9% 0.012 225));
+  box-shadow: inset 0 0 0 1px oklch(4% 0 0), inset 0 3px 12px var(--lx-black-70), inset 0 0 40px oklch(0% 0 0 / .5), 0 1px 0 var(--lx-white-12), 0 0 0 3px oklch(13% 0.004 260), 0 0 0 4px oklch(38% 0.006 260)}
+.lx-glass::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(118deg, var(--lx-white-06) 0%, transparent 22%, transparent 72%, oklch(100% 0 0 / .03) 100%)}
+.lx-glass .a2-screen{background:none; box-shadow:none; min-height:262px; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.lx-glass .scr-chord b, .lx-glass .scr-lname, .lx-glass .scr-head b{text-shadow:0 0 10px color-mix(in oklch, currentColor 45%, transparent)}
+.lx-keys{display:flex; align-items:center; gap:10px}
+.lx-keys .lbl{font:600 10.5px var(--font-display); letter-spacing:.2em; text-transform:uppercase; color:var(--color-legend-dim); margin-right:4px}
+.lx-key{position:relative; border:0; border-radius:6px; padding:8px 18px 9px 26px; font:600 11px var(--font-display); letter-spacing:.16em; text-transform:uppercase; color:var(--color-legend);
+  background:linear-gradient(180deg, oklch(33% 0.006 260), oklch(22% 0.006 260)); box-shadow: inset 0 1px 0 var(--lx-white-12), 0 2px 0 oklch(9% 0.004 260), 0 3px 4px var(--lx-black-70)}
+.lx-key::before{content:""; position:absolute; left:10px; top:50%; width:7px; height:7px; margin-top:-4px; border-radius:50%; background:oklch(24% 0.03 145); box-shadow:inset 0 1px 1px var(--lx-black-70)}
+.lx-key[aria-pressed="true"]::before{background:var(--color-led-go); box-shadow:0 0 6px 1px var(--color-led-go)}
+.lx-key:active{transform:translateY(2px); box-shadow:inset 0 1px 0 var(--lx-white-12), 0 0 0 oklch(9% 0.004 260)}
+.lx-badge{margin-left:auto; font:700 15px var(--font-display); font-stretch:78%; letter-spacing:.14em; text-transform:uppercase; color:var(--color-root)}
+.lx-badge span{color:var(--color-legend)}
+
+/* ---------- mode polygon ---------- */
+.poly-ring{fill:none; stroke:var(--color-screen-line); stroke-width:1}
+.poly-tick{fill:var(--color-screen-dim)}
+.poly-shape{fill:color-mix(in oklch, var(--color-root) 16%, transparent); stroke:var(--color-root); stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 0 5px color-mix(in oklch, var(--color-root) 55%, transparent))}
+.poly-dot{fill:var(--color-screen-ink)} .poly-dot.root{fill:var(--color-root)} .poly-dot.char{fill:var(--color-char)}
+.poly-lab{font:11px var(--font-mono); fill:var(--color-screen-dim); text-anchor:middle} .poly-lab.root{fill:var(--color-root)} .poly-lab.char{fill:var(--color-char)}
+.poly-mini .poly-shape{stroke-width:1.2; filter:none}
+.pm{display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; align-items:center}
+.pm-mood{font:700 25px/1 var(--font-display); font-stretch:80%; color:var(--color-char); text-shadow:0 0 12px color-mix(in oklch, var(--color-char) 50%, transparent)}
+.doors{grid-column:1 / -1; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; margin-top:2px}
+.doors div{display:grid; justify-items:center; gap:1px; padding:4px 0 3px; border-radius:5px; font:600 9.5px var(--font-display); letter-spacing:.1em; color:var(--color-screen-dim)}
+.doors div.on{background:var(--color-screen-2); color:var(--color-root)}
+</style>
+</head>
+<body class="lab">
+<main class="lk">
+  <p class="lk-note">Look test. Everything here is drawn in code, no images. Judge: the powder-coat grain and edges, the hardware, the underglow, the cables, the display glass. Click a pedal to switch it on.</p>
+
+  <div class="lx-unit">
+    <span class="lx-screw tl"></span><span class="lx-screw tr"></span><span class="lx-screw bl"></span><span class="lx-screw br"></span>
+    <div class="lx-glass"><div class="screen a2-screen">
+      <div class="scr-pane" id="paneChords"></div>
+      <div class="scr-pane" id="paneSide"></div>
+    </div></div>
+    <div class="lx-keys"><span class="lbl">Pane</span><button class="lx-key" aria-pressed="false">Licks</button><button class="lx-key" aria-pressed="false">Backing</button><button class="lx-key" aria-pressed="true">Mode</button><span class="lx-badge">Moodal<span>board</span></span></div>
+  </div>
+
+  <div class="lk-row">
+    <section class="lk-board"><div class="strip hero" id="hero"><span class="cap-lbl">about twice real size</span></div></section>
+    <section class="lk-board"><div class="strip real" id="real"><span class="cap-lbl">real size on a 1440 screen</span></div></section>
+  </div>
+</main>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".62" stop-color="#8d9299"/><stop offset="1" stop-color="#4a4e55"/></linearGradient>
+  <linearGradient id="plugG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b3f"/><stop offset=".45" stop-color="#1b1c1f"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
+  <radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#6b5320"/></radialGradient>
+</defs></svg>
+
+<script src="_data.js"></script>
+<script src="lab.js"></script>
+<script>
+/* ---- display ---- */
+function polySVG(mode, key, size, mini) {
+  const mi = modeInfo(key, mode), c = size / 2, R = mini ? c - 4 : c - 24, semis = mode.degrees.map(degSemis);
+  const pt = (semi, r) => { const a = (semi * 30 - 90) * Math.PI / 180; return [c + r * Math.cos(a), c + r * Math.sin(a)]; };
+  let s = `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="poly${mini ? ' poly-mini' : ''}"><circle class="poly-ring" cx="${c}" cy="${c}" r="${R}"/>`;
+  if (!mini) for (let i = 0; i < 12; i++) { const p = pt(i, R); s += `<circle class="poly-tick" cx="${p[0]}" cy="${p[1]}" r="1.5"/>`; }
+  s += `<polygon class="poly-shape" points="${semis.map(x => pt(x, R).join(',')).join(' ')}"/>`;
+  semis.forEach((x, i) => {
+    const p = pt(x, R), d = mode.degrees[i], cls = d === '1' ? 'root' : d === mode.char ? 'char' : 'tone';
+    s += `<circle class="poly-dot ${cls}" cx="${p[0]}" cy="${p[1]}" r="${mini ? 2.4 : 4.6}"/>`;
+    if (!mini) { const l = pt(x, R + 14); s += `<text class="poly-lab ${cls}" x="${l[0]}" y="${l[1] + 4}">${mi.byPc[(mi.rootPc + x) % 12].name}</text>`; }
+  });
+  return s + '</svg>';
+}
+$('paneChords').innerHTML = `<div class="scr-head"><span><b>${KEY} ${M.name}</b> · ${M.mood} · ${S.name}</span><span>${PROG.name} · ${BARS.length} bars, loop</span></div><div class="scr-bars">${barsHTML('scr-bar', 'scr-chord', true)}</div>`;
+$('paneSide').innerHTML = `<div class="pm">${polySVG(M, KEY, 184)}<div><div class="pm-mood">${M.mood}</div><div class="scr-dim" style="margin:5px 0 7px">${M.feel3}</div><p>${M.moodLine}</p></div>
+  <div class="doors">${MODES.map(m => `<div class="${m === M ? 'on' : ''}">${polySVG(m, keysFor(m)[KEYPC], 44, true)}${m.short}</div>`).join('')}</div>
+  <p class="scr-dim" style="grid-column:1 / -1">One shape, seven doors. Each mode is the same seven notes with a different one called home.</p></div>`;
+
+/* ---- pedals ---- */
+const PEDALS = [
+  { id: 'blues', name: 'Blues', sub: 'shuffle', on: false },
+  { id: 'funk', name: 'Funk', sub: '16th scratch', on: true, flake: true },
+  { id: 'rock', name: 'Rock', sub: 'straight 8ths', on: false }
+];
+function pedalHTML(p, i) {
+  return `<button class="px px-${p.id}${p.on ? ' is-on' : ''}" style="border:0;background:none;padding:0;font-size:inherit" aria-pressed="${p.on}" data-px="${i}">
+    <span class="px-jack l"></span><span class="px-jack r"></span><span class="px-dc"></span><span class="px-wall"></span><span class="px-glow"></span><span class="px-under"></span>
+    <span class="px-body"><span class="px-tex"></span>${p.flake ? '<span class="px-flake"></span>' : ''}<span class="px-art"></span><span class="px-sheen"></span>
+      <span class="px-face"><span class="px-led"><i></i></span><span class="px-name">${p.name}</span><span class="px-sub">${p.sub}</span>
+        <span class="px-sw"><span class="washer"></span><span class="nut"></span><span class="cap"></span></span></span>
+      <span class="px-tape">${i + 1} ${p.name.toUpperCase()}</span></span></button>`;
+}
+/* Cables are drawn from where the jacks actually are, so they stay attached at any size.
+   Patch cable: pancake plug on each side jack, cable out of the top of each plug, one tight hairpin between pedals.
+   Power: a thin lead up from each 9V socket into a tied bundle that runs off to the left. */
+function drawCables(strip) {
+  const em = parseFloat(getComputedStyle(strip).fontSize), sr = strip.getBoundingClientRect(), px = [...strip.querySelectorAll('.px')];
+  const R = el => { const r = el.getBoundingClientRect(); return { l: r.left - sr.left, r: r.right - sr.left, t: r.top - sr.top, b: r.bottom - sr.top, cx: (r.left + r.right) / 2 - sr.left, cy: (r.top + r.bottom) / 2 - sr.top }; };
+  const cw = .46 * em, hw = .8 * em, hh = 1.2 * em, far = 60 * em;
+  let under = '', over = '';
+  const cable = (d, w) => { under += `<path class="cb-shadow" d="${d}" stroke-width="${w}" transform="translate(${.12 * em},${.24 * em})"/>`; over += `<path class="cb-body" d="${d}" stroke-width="${w}"/><path class="cb-sheen" d="${d}" stroke-width="${w * .55}" transform="translate(${-w * .1},${-w * .1})"/><path class="cb-hi" d="${d}" stroke-width="${w * .16}" transform="translate(${-w * .24},${-w * .24})"/>`; };
+  /* Pancake plug seen from above: chrome sleeve into the jack, flat black head, brass cap screw, strain relief where the cable leaves the top. */
+  const plug = (edge, y, side) => {
+    const sx = side > 0 ? edge : edge - .22 * em, hx = side > 0 ? edge + .22 * em : edge - .22 * em - hw, cx = hx + hw / 2, top = y - hh / 2;
+    under += `<rect x="${hx + .1 * em}" y="${top + .2 * em}" width="${hw}" height="${hh}" rx="${.26 * em}" fill="oklch(0% 0 0 / .5)" filter="blur(${.12 * em}px)"/>`;
+    over += `<rect class="plug-ring" x="${sx}" y="${y - .34 * em}" width="${.22 * em}" height="${.68 * em}"/>`;
+    over += `<path class="plug-relief" d="M${cx},${top + .06 * em} L${cx},${top - .42 * em}" stroke-width="${cw * 1.32}"/>`;
+    over += `<rect class="plug" x="${hx}" y="${top}" width="${hw}" height="${hh}" rx="${.26 * em}"/><rect class="plug-hi" x="${hx + .1 * em}" y="${top + .1 * em}" width="${.13 * em}" height="${hh - .2 * em}" rx="${.06 * em}"/>`;
+    over += `<circle class="plug-screw" cx="${cx}" cy="${y}" r="${.17 * em}"/>`;
+    return [cx, top - .4 * em];
+  };
+  for (let i = 0; i < px.length - 1; i++) {
+    const a = R(px[i].querySelector('.px-jack.r')), b = R(px[i + 1].querySelector('.px-jack.l'));
+    const A = plug(a.r, a.cy, 1), B = plug(b.l, b.cy, -1), k = 1.7 * em;
+    cable(`M${A[0]},${A[1]} C${A[0]},${A[1] - k} ${B[0]},${B[1] - k} ${B[0]},${B[1]}`, cw);
+  }
+  // the lead in and the lead out climb into the lane and leave the board
+  const first = R(px[0].querySelector('.px-jack.l')), last = R(px[px.length - 1].querySelector('.px-jack.r'));
+  const F = plug(first.l, first.cy, -1), L = plug(last.r, last.cy, 1), lane = R(px[0]).t - 2.35 * em, rr = .9 * em;
+  cable(`M${F[0]},${F[1]} L${F[0]},${lane + rr} Q${F[0]},${lane} ${F[0] - rr},${lane} L${-far},${lane}`, cw);
+  cable(`M${L[0]},${L[1]} L${L[0]},${lane + rr} Q${L[0]},${lane} ${L[0] + rr},${lane} L${far},${lane}`, cw);
+  // power: a thin lead up from each 9V socket into a tied bundle that runs off to the left
+  const dw = .13 * em, by = R(px[0]).t - 1.15 * em, n = px.length;
+  px.forEach((p, i) => {
+    const d = R(p.querySelector('.px-dc')), y = by - (n - 1 - i) * dw * 1.3, q = .45 * em;
+    cable(`M${d.cx},${d.t + .1 * em} L${d.cx},${y + q} Q${d.cx},${y} ${d.cx - q},${y} L${-far},${y}`, dw);
+  });
+  const tie = (x, wires) => { const yt = by - (wires - 1) * dw * 1.3; over += `<path class="cb-tie" d="M${x},${yt - dw * 1.1} L${x},${by + dw * 1.1}" stroke-width="${.2 * em}"/><path d="M${x - .07 * em},${yt - dw * 1.1} L${x - .07 * em},${by + dw * 1.1}" stroke="oklch(100% 0 0 / .18)" stroke-width="${.04 * em}"/>`; };
+  tie(R(px[0]).l + 1.4 * em, n); tie(R(px[0]).r + 1 * em, n - 1); tie(R(px[1]).l + 1.6 * em, n - 1); if (n > 2) tie(R(px[1]).r + 1 * em, n - 2);
+  let svg = strip.querySelector('svg.cables'); if (svg) svg.remove();
+  strip.insertAdjacentHTML('beforeend', `<svg class="cables" width="${sr.width}" height="${sr.height}">${under}${over}</svg>`);
+}
+function draw() {
+  ['hero', 'real'].forEach(id => {
+    const el = $(id), lbl = el.querySelector('.cap-lbl').outerHTML;
+    el.innerHTML = lbl + PEDALS.map(pedalHTML).join('');
+    drawCables(el);
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-px]'); if (!b) return; const i = +b.dataset.px; PEDALS.forEach((p, j) => { p.on = j === i ? !p.on : false; }); draw(); });
+draw();
+</script>
+</body>
+</html>
