@@ -331,117 +331,582 @@ dl.part dd{margin:0; max-width:60ch}
 .tab pre{margin:0; font:13px/1.25 var(--font-mono); color:var(--color-ink)}
 .lick-note{font-size:13.5px; color:var(--color-ink-2); max-width:56ch}
 
-/* ---------- responsive ---------- */
-@media (max-width:1180px){
-  .controls{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  .plate{grid-column:1 / -1}
-  .gen{grid-column:1 / -1; flex-direction:row; justify-content:center; gap:var(--space-5); padding:var(--space-4) var(--space-4) var(--space-5)}
-  .feels{grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:var(--space-6)}
-  .stomp:nth-child(4n+1)::before{display:none}
-  .sheets{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:640px){
-  :root{--gap:10px}
-  .rig{padding:var(--space-3) var(--space-2) var(--space-6); gap:var(--space-4)}
-  .board{padding:var(--space-3); border-radius:14px; gap:var(--space-5)}
-  .controls{grid-template-columns:minmax(0,1fr)}
-  .plate{padding:var(--space-4)}
-  .stomp{min-height:150px; padding:var(--space-4) 2px var(--space-5)}
-  .stomp-name{font-size:calc(11.5px * var(--name-scale,1)); margin-top:var(--space-2)}
-  .stomp-sub,.stomp-num{display:none}
-  .stomp .switch{width:42px; height:42px} .stomp .switch i{width:26px; height:26px}
-  .stomp + .stomp::before{top:-9px; height:16px; border-width:4px}
-  .feel-rock .art{top:34px; height:8px}
-  .feel-rock .stomp-name{margin-top:var(--space-5)}
-  .feel-jamband .stomp-name{padding:2px 4px}
-  .screw{width:6px; height:6px} .screw.tl,.screw.tr{top:5px} .screw.bl,.screw.br{bottom:8px} .screw.tl,.screw.bl{left:5px} .screw.tr,.screw.br{right:5px}
-  .sheet{padding:var(--space-5) var(--space-3) var(--space-4)}
-  .bars{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bar:nth-child(4n+1){border-left:0}
-  .bar:nth-child(2n+1){border-left:2px solid var(--color-ink)}
-  dl.part{grid-template-columns:minmax(0,1fr); gap:2px}
-  dl.part dd{margin-bottom:var(--space-2)}
-  .tab pre{font-size:12px}
-}
-@media (max-width:360px){
-  .rot-mode{--rot-w:262px; --r:94px}
-  .stomp-name{font-size:calc(10.5px * var(--name-scale,1))}
-  .feel-bluegrass{--name-scale:1.5}
-}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms !important}
 }
+
+/* ================= screen, sheet and frame pieces, from the layout mock-ups ================= */
+/* Layout lab styles. Loaded after _app.css (the live app's own styles). */
+:root{
+  --color-screen:oklch(14% 0.012 220);
+  --color-screen-2:oklch(20% 0.014 220);
+  --color-screen-ink:oklch(93% 0.04 95);
+  --color-screen-dim:oklch(93% 0.04 95 / .55);
+  --color-screen-line:oklch(93% 0.04 95 / .3);
+}
+
+.nk-dot.hit circle{stroke:var(--color-legend); stroke-width:2}
+.nk-dot.big text{font-size:13px}
+.nk-path{fill:none; stroke:var(--color-root); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; opacity:.8}
+.nk-mute{fill:var(--color-legend-dim); font:13px var(--font-mono); text-anchor:middle}
+
+/* compact stompboxes, shared by B and C */
+.compact .stomp{min-height:104px; padding:13px 2px 13px; gap:3px}
+.compact .stomp-sub,.compact .stomp-num{display:none}
+.compact .stomp-name{font-size:calc(12.5px * var(--name-scale,1)); margin-top:3px}
+.compact .stomp .switch{width:36px; height:36px} .compact .stomp .switch i{width:22px; height:22px}
+.compact .stomp + .stomp::before{display:none}
+.compact .feel-rock .art{top:29px; height:8px} .compact .feel-rock .stomp-name{margin-top:17px}
+.compact .feel-bluegrass{--name-scale:1.6}
+.compact .feel-gypsy{--name-scale:.9}
+.compact .screw{width:6px; height:6px}
+
+/* chips */
+.chips{display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
+.chips.left{justify-content:flex-start}
+.chips button{border:0; border-radius:999px; padding:5px 12px; min-height:30px; font:13px var(--font-body); background:var(--color-paper-2); color:var(--color-ink)}
+.chips button:hover{box-shadow:inset 0 0 0 1px var(--color-ink-2)}
+.chips button[aria-pressed="true"]{background:var(--color-ink); color:var(--color-paper)}
+.panel{margin:10px 0 0; padding:10px 0 0; border-top:1px solid var(--color-rule); max-width:70ch}
+
+/* chords drawn on paper (B) */
+.p-chord{display:grid; justify-items:center; align-content:start; gap:2px; border:0; background:none; color:var(--color-ink); border-radius:6px; padding:5px 0 2px; min-width:0}
+.p-chord:hover{background:var(--color-paper-2)}
+.p-chord[aria-pressed="true"]{background:var(--color-root)}
+.p-chord b{font:700 28px/1 var(--font-display); font-stretch:82%}
+.p-chord small{font:11px var(--font-mono); color:var(--color-ink-2)}
+.split .p-chord b{font-size:21px} .split .p-chord svg{zoom:.78}
+
+/* ================= A: display unit on the board ================= */
+.a-feels .stomp-name{font-size:calc(16px * var(--name-scale,1))}
+.a-feels .feel-bluegrass{--name-scale:1.55}
+.a-feels .feel-gypsy{--name-scale:.92}
+.a-top{display:grid; grid-template-columns:minmax(0,1fr) 300px 250px; gap:18px; align-items:stretch}
+.a-feels{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)) 170px; gap:18px}
+.a-feels .gen{padding:var(--space-4) var(--space-2) var(--space-5)}
+.a-feels .gen .switch{width:70px; height:70px} .a-feels .gen .switch i{width:46px; height:46px}
+.a-feels .gen-name{font-size:21px}
+.unit{display:flex; flex-direction:column; gap:10px; padding:16px 20px 18px}
+.screen{flex:1; min-height:266px; display:flex; flex-direction:column; gap:8px; border-radius:8px; padding:11px 16px 12px; color:var(--color-screen-ink);
+  background:linear-gradient(180deg,var(--color-screen-2),var(--color-screen)); box-shadow:inset 0 2px 9px var(--color-drop), 0 1px 0 var(--color-sheen)}
+.scr-head{display:flex; justify-content:space-between; gap:12px; font:12px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--color-screen-dim)}
+.scr-head b{color:var(--color-root); font-weight:600}
+.scr-bars{flex:1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
+.scr-bar{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border-left:1px solid var(--color-screen-line); padding:0 6px}
+.scr-bar:last-child{border-right:1px solid var(--color-screen-line)}
+.scr-chord{display:grid; justify-items:center; align-content:start; gap:2px; border:0; background:none; color:inherit; border-radius:6px; padding:5px 0 0; min-width:0}
+.scr-chord:hover{background:var(--color-screen-2)}
+.scr-chord[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-root)}
+.scr-chord b{font:700 28px/1 var(--font-display); font-stretch:82%}
+.scr-chord small{font:11px var(--font-mono); color:var(--color-screen-dim)}
+.scr-bar.split .scr-chord b{font-size:21px} .scr-bar.split svg{zoom:.78}
+.screen .cd-line{stroke:var(--color-screen-line)} .screen .cd-nut{fill:var(--color-screen-ink)}
+.screen .cd-dot{fill:var(--color-screen-ink)} .screen .cd-dot.root{fill:var(--color-root); stroke:none} .screen .cd-dot.char{fill:var(--color-char)}
+.screen .cd-x,.screen .cd-pos{fill:var(--color-screen-dim)} .screen .cd-open{stroke:var(--color-screen-ink)}
+.screen .tab pre{color:var(--color-screen-ink); font-size:14px}
+.screen .rhythm,.screen .rhythm div{border-color:var(--color-screen-line)}
+.screen .rhythm div.beat{background:var(--color-screen-2)}
+.screen .rhythm b{color:var(--color-screen-ink)} .screen .rhythm b.acc{color:var(--color-char)} .screen .rhythm small{color:var(--color-screen-dim)}
+.screen p{margin:0}
+.scr-dim{font:12px var(--font-mono); color:var(--color-screen-dim)}
+.scr-licks{flex:1; display:grid; grid-template-columns:210px minmax(0,1fr); gap:18px}
+.scr-list{display:grid; align-content:start; gap:6px}
+.scr-list button{text-align:left; border:0; border-radius:6px; padding:8px 10px; background:var(--color-screen-2); color:var(--color-screen-ink); font:600 14px var(--font-display); font-stretch:85%}
+.scr-list button[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+.scr-lname{font:700 22px/1.1 var(--font-display); font-stretch:82%}
+.scr-two{flex:1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:22px; font-size:13.5px; line-height:1.4}
+.scr-dl{margin:0; display:grid; gap:2px}
+.scr-dl dt{font:600 11px var(--font-display); letter-spacing:.14em; text-transform:uppercase; color:var(--color-screen-dim); margin-top:6px}
+.scr-dl dd{margin:0}
+.scr-mood{font:700 34px/1 var(--font-display); font-stretch:80%; color:var(--color-char); margin-bottom:4px}
+.scr-listen{margin:0; padding:0; list-style:none; display:grid; gap:7px; align-content:start}
+.scr-listen b{display:block; font-weight:600} .scr-listen li{color:var(--color-screen-dim)} .scr-listen li b{color:var(--color-screen-ink)}
+.softkeys{display:flex; gap:8px}
+.softkeys button{flex:1; border:0; border-radius:6px; padding:8px 0 9px; background:var(--color-knob-3); color:var(--color-legend-dim); font:600 12px var(--font-display); letter-spacing:.16em; text-transform:uppercase;
+  box-shadow:inset 0 1px 0 var(--color-sheen), 0 2px 0 var(--color-knob-2)}
+.softkeys button:hover{color:var(--color-legend)}
+.softkeys button[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+
+/* ================= B: one lead sheet ================= */
+.b-wrap{max-width:1400px; margin:0 auto; padding:16px 20px 48px; display:grid; grid-template-columns:520px minmax(0,1fr); gap:18px 20px; align-items:start}
+.b-board{padding:16px; gap:14px}
+.b-ctl{display:grid; grid-template-columns:1.25fr 1fr; gap:14px; zoom:.7}
+.b-feels{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+.b-board .gen{flex-direction:row; justify-content:center; gap:22px; padding:9px 16px 13px; width:100%}
+.b-board .gen .switch{width:50px; height:50px} .b-board .gen .switch i{width:32px; height:32px}
+.b-board .gen-name{font-size:21px}
+.b-sheet{padding:26px 24px 20px}
+.b-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px}
+.b-head .mood{margin-top:6px}
+.b-bars{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:12px}
+.b-bar{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border-right:2px solid var(--color-ink); padding:2px 4px}
+.b-bar:first-child{border-left:2px solid var(--color-ink)} .b-bar:last-child{border-right:6px double var(--color-ink)}
+.b-sheet h3{margin-top:var(--space-4)}
+.b-licks{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:8px}
+.p-lick{display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; text-align:left; border:0; background:none; color:var(--color-ink); border-radius:8px; padding:8px 10px 6px; box-shadow:inset 0 0 0 1px var(--color-rule); min-width:0}
+.p-lick:hover{background:var(--color-paper-2)}
+.p-lick[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-char-deep); background:var(--color-paper-2)}
+.p-lick .lick-name{font-size:17px}
+.p-lick .tab{margin:6px 0 0} .p-lick .tab pre{font-size:11.5px}
+.b-neck{grid-column:1 / -1}
+
+/* ================= C: neck first ================= */
+.c-wrap{max-width:1400px; margin:0 auto; padding:14px 20px 48px; display:grid; gap:14px}
+.c-board{padding:14px 16px; display:grid; grid-template-columns:250px 190px repeat(8,minmax(0,1fr)) 150px; gap:12px; align-items:stretch}
+.mini{padding:12px 10px 16px; justify-content:center; gap:8px}
+.mini .readout-main{font-size:19px}
+.mini .readout-mood{margin:0; font-size:11px; letter-spacing:.14em}
+.mini .step{width:30px}
+.c-board .stomp-name{font-size:calc(10.5px * var(--name-scale,1))}
+.c-board .gen{padding:12px 8px 16px; gap:6px}
+.c-board .gen .switch{width:44px; height:44px} .c-board .gen .switch i{width:28px; height:28px}
+.c-board .gen-name{font-size:18px} .c-board .gen-sub{display:none}
+.c-chart{padding:10px 22px 8px; display:grid; grid-template-columns:270px minmax(0,1fr); gap:20px; align-items:center}
+.c-chart::before,.c-chart::after,.c-card::before,.c-card::after{display:none}
+.c-chart h2{font-size:26px} .c-chart .mood{margin:4px 0 0} .c-chart .mood b{font-size:17px}
+.c-bars{display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
+.c-bar{display:flex; gap:4px; align-items:center; min-height:66px; border-right:2px solid var(--color-ink); padding:2px 6px}
+.c-bar:first-child{border-left:2px solid var(--color-ink)} .c-bar:last-child{border-right:6px double var(--color-ink)}
+.c-chordbtn{flex:1; min-width:0; text-align:left; border:0; background:none; color:var(--color-ink); border-radius:6px; padding:6px 8px}
+.c-chordbtn:hover{background:var(--color-paper-2)}
+.c-chordbtn[aria-pressed="true"]{background:var(--color-root)}
+.c-chordbtn b{display:block; font:700 30px/1 var(--font-display); font-stretch:82%}
+.c-chordbtn small{font:11px var(--font-mono); color:var(--color-ink-2)}
+.c-bar.split .c-chordbtn b{font-size:23px}
+.c-bar.split .c-chordbtn small i{display:none}
+.c-under{display:grid; grid-template-columns:1.35fr 1fr; gap:14px; align-items:start}
+.c-card{padding:14px 22px 14px}
+.c-card h3{margin-top:0}
+.c-card .tab pre{font-size:13px}
+
+/* ================= round 2: Ryan's sketches ================= */
+.lab .board{position:relative}
+.viewsw{position:absolute; top:-12px; right:30px; z-index:3; display:flex; align-items:center; gap:2px; padding:3px 4px 3px 11px; border-radius:7px;
+  background:var(--color-knob-2); box-shadow:0 0 0 1px var(--color-board-edge); font:600 11px var(--font-display); letter-spacing:.16em; text-transform:uppercase; color:var(--color-legend-dim)}
+.viewsw a{margin-left:4px; padding:4px 10px; border-radius:5px; color:var(--color-legend); text-decoration:none}
+.viewsw a:hover{background:var(--color-knob-3)}
+.viewsw a[aria-current]{background:var(--color-root); color:var(--color-root-ink)}
+
+/* A, Rig view: wide display top left (chords | licks), small mode and key top right, neck in the middle, all pedals along the bottom */
+.a-rig{padding-top:20px; gap:14px}
+.a2{padding:18px 16px 16px; gap:14px}
+.a2-top{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:start}
+.a2 .unit{padding:14px 16px 16px}
+.a2-screen{display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); gap:0; padding:0; min-height:290px}
+.scr-pane{display:flex; flex-direction:column; gap:7px; min-width:0; padding:11px 14px 12px}
+.scr-pane + .scr-pane{border-left:1px solid var(--color-screen-line)}
+.side-tabs{display:flex; gap:6px}
+.side-tabs button{flex:1; border:0; border-radius:5px; padding:6px 0; background:var(--color-screen-2); color:var(--color-screen-dim); font:600 11px var(--font-display); letter-spacing:.14em; text-transform:uppercase}
+.side-tabs button:hover{color:var(--color-screen-ink)}
+.side-tabs button[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+.lick-nums{display:flex; align-items:center; gap:6px}
+.lick-nums button{width:32px; height:26px; border:0; border-radius:5px; background:var(--color-screen-2); color:var(--color-screen-ink); font:600 13px var(--font-mono)}
+.lick-nums button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-root)}
+.a2-screen .tab{margin:2px 0} .a2-screen .tab pre{font-size:12.5px}
+.a2-screen .scr-lname{font-size:19px}
+.a2-screen .scr-mood{font-size:27px; margin:0}
+.a2-screen .rhythm{max-width:100%; margin:2px 0}
+.a2-screen .scr-listen{gap:5px; font-size:12.5px; line-height:1.3}
+.a2-screen p{font-size:13px; line-height:1.35}
+.a2-screen .scr-dl{font-size:12.5px; line-height:1.35}
+.a2-ctl{display:grid; grid-template-columns:300px 250px; gap:14px; zoom:.66}
+.a2-neck .neck-cap{font-size:12px; min-height:0; margin-top:4px}
+.a2 .a-feels{gap:14px; grid-template-columns:repeat(8,minmax(0,1fr)) 150px}
+.a2 .stomp{min-height:150px; padding:16px 2px 18px; gap:4px}
+.a2 .stomp-sub{display:none}
+.a2 .stomp-name{margin-top:6px}
+.a2 .stomp .switch{width:48px; height:48px} .a2 .stomp .switch i{width:30px; height:30px}
+.a2 .stomp + .stomp::before{top:-11px; height:20px}
+.a2 .feel-rock .art{top:31px; height:9px}
+.a2 .feel-rock .stomp-name{margin-top:22px}
+.a2 .a-feels .gen{padding:14px 6px 18px; gap:6px}
+.a2 .a-feels .gen .switch{width:52px; height:52px} .a2 .a-feels .gen .switch i{width:34px; height:34px}
+.a2 .gen-sub{display:none} .a2 .gen-name{font-size:19px}
+
+/* B, Sheet view: mini mode and key, eight mini pedals and generate on the left, big lead sheet on the right, neck along the bottom */
+.b2-rig{max-width:1400px; margin:0 auto; padding:20px 20px 48px}
+.b2{padding:18px 16px 16px; display:grid; grid-template-columns:420px minmax(0,1fr); gap:14px 18px; align-items:start}
+.b2-left{display:grid; gap:12px}
+.b2-ctl{display:grid; grid-template-columns:1.25fr 1fr; gap:10px}
+.b2 .gen{flex-direction:row; justify-content:center; gap:22px; padding:9px 16px 13px; width:100%}
+.b2 .gen .switch{width:50px; height:50px} .b2 .gen .switch i{width:32px; height:32px}
+.b2 .gen-name{font-size:21px}
+.b2-neck{grid-column:1 / -1}
+.b2-neck .neck-cap{font-size:12px; min-height:0; margin-top:4px}
+.b2 .b-sheet{align-self:stretch; padding:22px 24px 16px}
+.b2 .b-sheet::before,.b2 .b-sheet::after{display:none}
+.b2 .p-lick .tab pre{font-size:11px}
+.b2 .b-feels .stomp{min-height:112px}
+
+/* ================= round 3: nine pedals per bank, generate + channel switch under mode and key ================= */
+.a2-right{display:grid; gap:12px; align-content:start}
+.a2-under{display:grid; grid-template-columns:minmax(0,1fr) 122px; gap:10px}
+.genbar{flex-direction:row; justify-content:center; gap:14px; padding:7px 12px 11px; width:100%}
+.genbar .switch{width:40px; height:40px} .genbar .switch i{width:26px; height:26px}
+.genbar .gen-name{font-size:18px} .genbar .gen-sub{display:none}
+.genbar .led{width:10px; height:10px}
+.chan{--led:var(--color-led-go); display:grid; justify-items:center; align-content:center; gap:4px; padding:7px 8px 11px; color:var(--color-legend)}
+.chan .legend{font-size:9.5px}
+.chan-row{display:flex; gap:14px}
+.chan-l{display:flex; align-items:center; gap:6px; font:700 15px var(--font-display)}
+.chan-l .led{width:10px; height:10px}
+.chan .screw{width:6px; height:6px}
+.a2 .a-feels{grid-template-columns:repeat(9,minmax(0,1fr))}
+.feel-new{--enc-ink:var(--color-legend); --name-font:var(--font-display); --name-scale:1.05; background:linear-gradient(180deg,var(--color-steel-2),var(--color-graphite))}
+.stomp-tag{position:relative; z-index:1; font:9.5px/1.25 var(--font-mono); opacity:.75; text-align:center}
+.stomp-tag.multi{opacity:1}
+
+/* ================= the approved look (look test 3, 2026-12-04) ================= */
+/* Try-out fonts Ryan picked from 1001fonts.com. Licence status is in lab/fonts/LICENCES.txt. */
+@font-face{font-family:"MB Thrash Burn"; src:url("lab/fonts/thrash-burn/ThrashBurn.otf")}
+@font-face{font-family:"MB Funky Mirage"; src:url("lab/fonts/funky-mirage/Funky%20Mirage.otf")}
+@font-face{font-family:"MB Funky Signature"; src:url("lab/fonts/funky-signature/Funky%20Signature.otf")}
+@font-face{font-family:"MB Funk Jive"; src:url("lab/fonts/funk-jive/FUNK-JIVE.otf")}
+@font-face{font-family:"MB Sunday Blues"; src:url("lab/fonts/sunday-blues/Sunday%20Blues.ttf")}
+/* Look test 2: the original painted pedals, kept fun, with more detail dialed in.
+   Kept from test 1: hex-nut footswitch, chrome LED bezel, label tape, jacks, pancake plugs, hairpin patch cables,
+   tied power bundle, underglow, display glass, mode polygon. Dropped: powder-coat texture, the seven mini polygons. */
+:root{
+  --lx-chrome-1:oklch(99% 0 0); --lx-chrome-2:oklch(86% 0.004 250); --lx-chrome-3:oklch(60% 0.006 250); --lx-chrome-4:oklch(34% 0.008 250);
+  --lx-led:oklch(66% 0.26 27); --lx-led-hot:oklch(96% 0.06 60); --lx-led-off:oklch(26% 0.07 25);
+  --lx-cable:oklch(9% 0.004 260); --lx-cable-hi:oklch(100% 0 0 / .34);
+  --lx-tape:oklch(97% 0.005 100); --lx-tape-2:oklch(90% 0.008 100); --lx-tape-ink:oklch(15% 0 0);
+  --lx-white-35:oklch(100% 0 0 / .35); --lx-white-12:oklch(100% 0 0 / .12); --lx-white-06:oklch(100% 0 0 / .06);
+  --lx-black-45:oklch(0% 0 0 / .45); --lx-black-70:oklch(0% 0 0 / .7);
+  --color-bl-1:oklch(56% 0.2 252); --color-bl-2:oklch(34% 0.16 266); --color-bl-3:oklch(17% 0.08 272); --color-bl-top:oklch(82% 0.13 214); --color-bl-bottom:oklch(22% 0.13 285); --color-bl-ink:oklch(97% 0.02 215);
+  --color-ct-1:oklch(96% 0.02 88);  --color-ct-2:oklch(91% 0.035 84);  --color-ct-3:oklch(82% 0.05 78); --color-ct-ink:oklch(40% 0.14 33); --color-ct-stitch:oklch(52% 0.1 45);
+  --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
+  --color-sy-glaze-1:oklch(84% 0.13 78 / .62); --color-sy-glaze-2:oklch(66% 0.14 62 / .34); --color-sy-glaze-3:oklch(28% 0.07 48 / .6); --color-sy-honey:oklch(83% 0.15 85);
+  --color-ca-hi:oklch(72% 0.23 27); --color-ca-mid:oklch(53% 0.25 27); --color-ca-deep:oklch(27% 0.14 24);
+  --color-ch-hi:oklch(66% 0.24 8); --color-ch-mid:oklch(44% 0.22 12); --color-ch-deep:oklch(20% 0.11 10);
+  --color-jb-pink:oklch(60% 0.25 355); --color-jb-orange:oklch(72% 0.19 52); --color-jb-lime:oklch(91% 0.2 122); --color-jb-ink:oklch(24% 0.13 285); --color-jb-aqua:oklch(84% 0.13 195);
+  --color-jm-1:oklch(55% 0.15 150); --color-jm-2:oklch(84% 0.16 95);  --color-jm-3:oklch(55% 0.2 27);   --color-jm-ink:oklch(18% 0.02 95);
+  /* one colour per mood, spread round the wheel; -ink is the text colour that reads on top of it */
+  --mood-ionian:oklch(88% 0.17 100);     --mood-ionian-ink:oklch(22% 0.04 100);
+  --mood-dorian:oklch(85% 0.125 203);    --mood-dorian-ink:oklch(20% 0.04 205);
+  --mood-phrygian:oklch(63% 0.23 28);    --mood-phrygian-ink:oklch(98% 0.01 28);
+  --mood-lydian:oklch(79% 0.15 320);     --mood-lydian-ink:oklch(22% 0.05 320);
+  --mood-mixolydian:oklch(79% 0.15 65);  --mood-mixolydian-ink:oklch(22% 0.04 65);
+  --mood-aeolian:oklch(62% 0.16 280);    --mood-aeolian-ink:oklch(98% 0.01 280);
+  --mood-locrian:oklch(83% 0.2 135);     --mood-locrian-ink:oklch(20% 0.05 135);
+  --lx-ice:oklch(87% 0.11 352); --lx-ice-dim:oklch(87% 0.11 352 / .58); --lx-ice-line:oklch(87% 0.11 352 / .28);   /* Ryan 12/4: top UI LED colour = HOT PINK (option F of the sheet). Was turquoise oklch(94% 0.075 192). */
+  --lx-tone:oklch(70% 0.025 200); --lx-white-hot:oklch(100% 0 0);
+  --lx-gen-off:oklch(40% 0.08 354); --lx-gen-on:oklch(90% 0.13 352); --lx-gen-glow:oklch(72% 0.24 354);
+  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(64% 0.24 12); --glow-country:oklch(88% 0.08 80); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
+  --glow-funk:oklch(70% 0.2 312); --glow-soul:oklch(72% 0.17 45); --glow-jamband:oklch(80% 0.14 190); --glow-jamaica:oklch(82% 0.17 135);
+}
+.lk{max-width:1400px; margin:0 auto; padding:14px 20px 60px; display:grid; gap:16px;
+  --color-root:var(--mood); --color-root-ink:var(--mood-ink); --color-char:var(--lx-white-hot);
+  --color-screen-ink:var(--lx-ice); --color-screen-dim:var(--lx-ice-dim); --color-screen-line:var(--lx-ice-line)}
+.lk-note{font:12px var(--font-mono); color:var(--color-legend-dim); letter-spacing:.04em; margin:0}
+.lk .board{padding:22px 22px 24px; gap:18px}
+
+/* new paints, in the same hand as the original eight */
+.feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"MB Sunday Blues","MB Rockstage","Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.02em; --name-case:none;
+  background:linear-gradient(180deg, var(--color-bl-top) 0%, var(--color-bl-1) 30%, var(--color-bl-2) 66%, var(--color-bl-bottom) 100%)}   /* straight top to bottom, no diagonal (Ryan) */
+.feel-blues .art{display:none}
+/* Ryan 12/4: Blues name lower and more centred on the pedal, with a very thin, very dark blue outline */
+.slot .feel-blues .stomp-name{margin-top:18px; paint-order:stroke fill; -webkit-text-stroke:1.7px oklch(19% 0.1 268)}
+.feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Algerian","Wide Latin","Rockwell Extra Bold",Georgia,serif; --name-track:.02em; background:radial-gradient(ellipse 100% 85% at 50% 36%, var(--color-ct-1) 0 34%, var(--color-ct-2) 82%, var(--color-ct-3) 100%)}
+.feel-country .art{inset:8px 8px 12px; border:2px dashed var(--color-ct-stitch); border-radius:9px; opacity:.9}
+.feel-metal{--enc-ink:var(--color-mt-ink); --name-font:"Old English Text MT","Stencil",serif; --name-scale:1.42; --name-case:none; --name-track:0; background:linear-gradient(160deg, var(--color-mt-1), var(--color-mt-2) 62%)}
+.feel-metal .art{display:none}
+.feel-jamaica{--enc-ink:var(--color-jm-ink); --name-font:"Showcard Gothic","Cooper Black",sans-serif; --name-scale:.95; --name-track:.02em; background:linear-gradient(180deg, var(--color-jm-1) 0 21%, var(--color-jm-2) 21% 56%, var(--color-jm-3) 56%)}
+
+/* dialed-in details on every stompbox */
+.slot{position:relative; min-width:0}
+.slot .stomp{width:100%; min-height:194px; padding:20px 2px 16px; gap:5px}
+/* The numbers are the keyboard shortcuts. Ryan: each sits under its pedal in its own little space, with a small lit LED. */
+.fx-key{position:absolute; z-index:2; left:50%; top:100%; margin-top:16px; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:4px 9px 4px 7px; border-radius:5px;
+  font:700 11px/1 var(--font-mono); color:var(--lx-ice); background:linear-gradient(180deg, oklch(8% 0.006 250), oklch(14% 0.008 250));
+  box-shadow:inset 0 1px 2px var(--lx-black-70), inset 0 0 0 1px oklch(4% 0 0), 0 1px 0 var(--lx-white-12)}
+.fx-key i{width:6px; height:6px; border-radius:50%; background:radial-gradient(circle at 40% 35%, var(--lx-led-hot) 0 22%, var(--lx-gen-on) 68%); box-shadow:0 0 4px 1px var(--lx-gen-glow), 0 0 10px 2px color-mix(in oklch, var(--lx-gen-glow) 50%, transparent)}
+.slot .stomp-name{margin-top:12px; line-height:1}
+.slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
+/* Rock: candy cherry, white Thrash Burn capitals with the C Ryan approved (an O cut open). Ryan, 12/4: use the font; he decides on paying for it later.
+   rockSVG() further down is our own drawn set, kept as the no-licence fallback. */
+.tb-c{display:inline-block; clip-path:polygon(0 0, 100% 0, 100% var(--c0,36%), 54% var(--c1,43%), 54% var(--c2,57%), 100% var(--c3,64%), 100% 100%, 0 100%)}
+.rk{position:relative; z-index:1; width:86%; height:auto; margin-top:15px; fill:var(--color-rk-ink); filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .45))}
+.slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --enc-ink:var(--color-rk-ink); --name-font:"MB Thrash Burn",var(--font-feel-rock); --name-case:uppercase; --name-track:.03em;
+  background:linear-gradient(180deg, var(--ca-mid) 0%, var(--ca-deep) 100%)}   /* no painted-on highlights anywhere until the board gets a real light (Ryan) */
+/* Ryan chose candy cherry. .rock-apple keeps the brighter candy apple for reference. */
+.slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
+/* Ryan 12/4: more black outline on Rock. Drawn with stacked hard shadows so it also follows the cut-open C. */
+.slot .feel-rock .stomp-name{color:var(--color-rk-ink); filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(0 1.5px 0 #000)}
+.slot .feel-rock .art{display:none}
+/* Jazz name outline. Ryan 12/4: NOT white (navy + gold + white reads like the NBA team's logo). Deep bronze on trial instead. */
+.slot .feel-jazz .stomp-name{paint-order:stroke fill; -webkit-text-stroke:1.6px oklch(40% 0.085 68); transform:scaleY(1.3); transform-origin:50% 0; margin-bottom:.3em}   /* slightly taller (Ryan 12/4) */
+/* Ryan 12/4: the name must not touch the frame line. Frame moved out toward the pedal edge, name narrowed (see fitNames) so there is clear space each side. */
+.slot .feel-jazz .art{inset:5px 5px 9px}
+/* Ryan 12/4: Rock name stretched slightly taller */
+.slot .feel-rock .stomp-name{transform:scaleY(1.28); transform-origin:50% 0; margin-bottom:.28em}
+.slot .feel-soul .stomp-name{padding:7px 0 5px}
+/* Soul: Ryan's ruling. The original pedal (brick red, cream brush lettering between two rules) with a caramel gradient
+   glazed over the paint and a hairline honey outline on the name. */
+.slot .feel-soul{background:linear-gradient(174deg, var(--color-sy-glaze-1) 0%, var(--color-sy-glaze-2) 48%, var(--color-sy-glaze-3) 100%), var(--color-sl-1)}
+.slot .feel-soul{--name-font:"Brush Script MT","Forte",cursive}
+.slot .feel-soul .stomp-name{font-style:italic; font-weight:400; paint-order:stroke fill; -webkit-text-stroke:1.5px var(--color-sy-honey); padding:5px 3px 3px; margin-top:5px}
+/* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
+.bronc{position:absolute; z-index:0; left:50%; top:68px; height:122px; width:auto; transform:translateX(-52%); pointer-events:none}
+.slot .feel-country .stomp-name{position:relative; z-index:1; margin-top:7px}
+.slot .feel-country .fx-sw{width:50px; height:50px}
+.slot .feel-jamaica .stomp-name{margin-top:3px}
+.slot .stomp::before{display:none}
+/* Ryan: no painted-on highlights on anything until a real light is put over the whole board. The sheen overlay on every unit and the glare on the display glass are off. */
+.lk .pedal::after{display:none}
+.slot .screw, .lk-right .screw{display:none}
+.slot .feel-jamband{--enc-ink:var(--color-jb-lime); background:repeating-conic-gradient(from 4deg at 50% 40%, var(--color-jb-pink) 0 9deg, var(--color-jb-orange) 9deg 18deg)}
+.slot .feel-jamband .stomp-name{background:none; padding:0; border-radius:0; margin-top:8px; font-family:"MB Madie Roger","Cooper Black",serif; letter-spacing:.01em; text-transform:none; line-height:.9; text-align:center;
+  color:var(--color-jb-lime); paint-order:stroke fill; -webkit-text-stroke:5px var(--color-jb-ink); text-shadow:1.5px 2px 0 var(--color-jb-ink), 3px 4px 0 var(--color-jb-ink)}
+.slot .feel-jamband .stomp-name.jb-mirage{font-family:"MB Funky Mirage","MB Madie Roger",serif; line-height:.86; letter-spacing:.02em}
+.slot .feel-funk{--name-font:"MB Funk Jive",var(--font-feel-funk); --name-track:.01em; background:linear-gradient(180deg, var(--color-fk-2) 0%, color-mix(in oklch, var(--color-fk-1) 78%, black) 100%)}   /* Ryan 12/4: no stripes; plain purple */
+.slot .feel-funk .art{display:none}
+/* Ryan 12/4: FUNK-JIVE stays, stretched tall */
+.slot .feel-funk .stomp-name{transform:scaleY(1.7); transform-origin:50% 0; margin-top:3px; margin-bottom:.7em}
+.jam{position:relative; z-index:1; width:100%; height:auto; margin-top:2px; overflow:visible}
+.jam-ink{fill:var(--color-jb-ink); stroke:var(--color-jb-ink)} .jam-aqua{fill:var(--color-jb-aqua); stroke:var(--color-jb-aqua)} .jam-face{fill:var(--color-jb-lime); stroke:none}
+.fx-glow{position:absolute; left:-22px; right:-22px; top:60px; bottom:-34px; border-radius:44%; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 50% at 50% 58%, var(--glow) 0, color-mix(in oklch, var(--glow) 35%, transparent) 42%, transparent 70%); filter:blur(11px); opacity:.2; transition:opacity var(--dur-2) var(--ease-out)}
+.fx-under{position:absolute; left:10px; right:10px; bottom:-9px; height:9px; border-radius:50%; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 100% at 50% 0%, color-mix(in oklch, var(--glow) 70%, white) 0, var(--glow) 35%, transparent 75%); filter:blur(2px); opacity:.3; transition:opacity var(--dur-2) var(--ease-out)}
+.slot.is-on .fx-glow{opacity:.85} .slot.is-on .fx-under{opacity:1}
+.fx-jack{position:absolute; top:52px; width:8px; height:19px; background:linear-gradient(180deg, var(--lx-chrome-2), var(--lx-chrome-1) 22%, var(--lx-chrome-3) 60%, var(--lx-chrome-4)); box-shadow:0 2px 2px var(--lx-black-70)}
+.fx-jack.l{left:-7px; border-radius:2px 0 0 2px} .fx-jack.r{right:-7px; border-radius:0 2px 2px 0}
+.fx-dc{position:absolute; top:-5px; left:50%; width:14px; height:8px; margin-left:-7px; border-radius:2px 2px 0 0; background:linear-gradient(90deg, oklch(10% 0 0), oklch(26% 0 0) 40%, oklch(8% 0 0))}
+.bz{position:relative; flex:none; width:16px; height:16px; border-radius:50%; background:conic-gradient(from 210deg, var(--lx-chrome-1), var(--lx-chrome-3), var(--lx-chrome-2), var(--lx-chrome-4), var(--lx-chrome-1)); box-shadow:0 1px 2px var(--lx-black-70)}
+.bz i{position:absolute; inset:3px; border-radius:50%; background:radial-gradient(circle at 36% 30%, oklch(48% 0.09 25), var(--lx-led-off) 55%); box-shadow:inset 0 -1px 1px var(--lx-black-70)}
+.bz.on i{background:radial-gradient(circle at 42% 38%, var(--lx-led-hot) 0 18%, var(--bzc,var(--lx-led)) 62%); box-shadow:0 0 6px 1px var(--bzc,var(--lx-led)), 0 0 22px 6px color-mix(in oklch, var(--bzc,var(--lx-led)) 45%, transparent)}
+.fx-sw{position:relative; z-index:1; width:56px; height:56px; flex:none; filter:drop-shadow(0 3px 2px var(--lx-black-70))}
+.slot .fx-sw{margin-top:auto}
+.fx-sw .washer{position:absolute; inset:1px; border-radius:50%; background:conic-gradient(from 200deg, var(--lx-chrome-2), var(--lx-chrome-4), var(--lx-chrome-2), var(--lx-chrome-3), var(--lx-chrome-2))}
+.fx-sw .nut{position:absolute; inset:12.5%; clip-path:polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  background:conic-gradient(from 30deg, var(--lx-chrome-1) 0 60deg, var(--lx-chrome-3) 60deg 120deg, var(--lx-chrome-4) 120deg 180deg, var(--lx-chrome-3) 180deg 240deg, var(--lx-chrome-2) 240deg 300deg, var(--lx-chrome-1) 300deg)}
+.fx-sw .cap{position:absolute; inset:25%; border-radius:50%; background:radial-gradient(circle at 34% 26%, var(--lx-chrome-1) 0 9%, var(--lx-chrome-2) 24%, var(--lx-chrome-3) 60%, var(--lx-chrome-4) 100%);
+  box-shadow:inset 0 0 0 1px var(--lx-white-35), inset 0 -2px 3px var(--lx-black-45), 0 2px 2px var(--lx-black-70); transition:transform var(--dur-1) var(--ease-out)}
+button:active .fx-sw .cap{transform:translateY(1.5px); box-shadow:inset 0 0 0 1px var(--lx-white-35), inset 0 -2px 3px var(--lx-black-45), 0 0 1px var(--lx-black-70)}
+.fx-tape{position:absolute; z-index:1; left:50%; bottom:8px; transform:translateX(-50%) rotate(-.7deg); padding:1.5px 7px 1px; white-space:nowrap;
+  background:linear-gradient(180deg, var(--lx-tape), var(--lx-tape-2)); color:var(--lx-tape-ink); font:700 8.5px var(--font-mono); letter-spacing:.1em; box-shadow:0 1px 1.5px var(--lx-black-70), inset 0 .5px 0 var(--lx-chrome-1)}
+.jm-knob{position:relative; z-index:1; width:24px; height:24px; margin-top:3px; flex:none; border-radius:50%; background:radial-gradient(circle at 35% 28%, var(--color-knob-1), var(--color-knob-2) 72%); box-shadow:0 0 0 3px var(--color-knob-3), 0 3px 3px var(--lx-black-70)}
+.jm-knob::after{content:""; position:absolute; left:50%; top:3px; width:2px; height:9px; margin-left:-1px; background:var(--color-legend); transform-origin:50% 9px; transform:rotate(-40deg)}
+.feel-jamaica .fx-sw{width:38px; height:38px}
+.jm-k{position:relative; z-index:1; flex:none; margin:-5px 0 -6px; filter:drop-shadow(0 2px 2px var(--lx-black-70))}
+.k-dot{fill:var(--color-jm-ink)} .k-skirt{fill:oklch(7% 0 0)} .k-body{fill:oklch(13% 0 0); stroke:oklch(30% 0 0); stroke-width:.7} .k-cap{fill:url(#chrome); stroke:oklch(40% 0 0); stroke-width:.5} .k-line{stroke:oklch(98% 0 0); stroke-width:1.7; stroke-linecap:round}
+/* Ryan: the pedal is named Reggae and signed at the bottom as the Jamaica Edition, like a signature model. */
+.slot .feel-jamaica{padding-bottom:8px; gap:2px}
+.jm-sig{position:relative; z-index:1; margin-top:-1px; font:400 17px/1 "MB Funky Signature","Segoe Script","Lucida Handwriting",cursive; -webkit-text-stroke:.45px currentColor; color:oklch(99% 0 0); white-space:nowrap; transform:rotate(-3deg); text-shadow:0 1px 0 oklch(0% 0 0 / .45)}
+
+/* rows */
+.row9{position:relative; display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:26px; padding-top:44px; padding-bottom:34px}
+.row3{position:relative; display:flex; gap:26px; padding-top:44px; padding-bottom:34px; zoom:1.75}
+.row3 .slot{width:124px}
+svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
+.cb-shadow{fill:none; stroke:oklch(0% 0 0 / .55); stroke-linecap:round; filter:blur(2.5px)}
+.cb-body{fill:none; stroke:var(--lx-cable); stroke-linecap:round}
+.cb-sheen{fill:none; stroke:oklch(100% 0 0 / .07); stroke-linecap:round}
+.cb-hi{fill:none; stroke:var(--lx-cable-hi); stroke-linecap:round}
+.cb-tie{fill:none; stroke:oklch(40% 0.004 260); stroke-linecap:butt}
+.plug{fill:url(#plugG); stroke:oklch(36% 0.004 260); stroke-width:.7} .plug-hi{fill:oklch(100% 0 0 / .13)} .plug-ring{fill:url(#chrome)} .plug-screw{fill:url(#brass)}
+.plug-relief{fill:none; stroke:oklch(19% 0.004 260); stroke-linecap:round}
+.clip{overflow:hidden; margin:0 -22px; padding:0 22px 26px}
+
+/* top row: display, then mode + key with generate and channel beneath them */
+.lk-top{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:start}
+.lk-right{display:grid; gap:12px}
+.lk-ctl{display:grid; grid-template-columns:300px 250px; gap:14px; zoom:.72}
+.lk-ctl .rot-mode ~ .readout{display:flex; flex-direction:column; align-items:center}
+.lk-ctl .rot-mode ~ .readout .readout-mood{order:-1; margin:0; font-size:24px; font-weight:700; letter-spacing:.07em; color:var(--color-root); line-height:1.1}
+.lk-ctl .rot-mode ~ .readout .readout-main{font-size:13px; letter-spacing:.24em; color:var(--color-legend)}
+.lk-ctl .rotary::before{content:""; position:absolute; left:50%; top:var(--cy); width:calc(var(--knob) + 34px); height:calc(var(--knob) + 34px); transform:translate(-50%,-50%); border-radius:50%; opacity:.6;
+  background:repeating-conic-gradient(from var(--t0), var(--color-legend) 0 1.6deg, transparent 1.6deg var(--tstep));
+  mask:radial-gradient(circle, transparent 0 calc(var(--knob) / 2 + 8px), #000 calc(var(--knob) / 2 + 8px) calc(var(--knob) / 2 + 15px), transparent calc(var(--knob) / 2 + 15px))}
+.lk-ctl .rot-mode{--t0:-120.8deg; --tstep:40deg}
+.lk-ctl .rot-mode::before{mask:radial-gradient(circle, transparent 0 calc(var(--knob) / 2 + 8px), #000 calc(var(--knob) / 2 + 8px) calc(var(--knob) / 2 + 15px), transparent calc(var(--knob) / 2 + 15px)), conic-gradient(from -126deg, #000 0 252deg, transparent 252deg); mask-composite:intersect}
+.lk-ctl .rot-key{--t0:-.8deg; --tstep:30deg}
+.lk-under{display:grid; grid-template-columns:minmax(0,1fr) 126px; gap:10px}
+.gen2{position:relative; display:flex; align-items:center; gap:16px; padding:10px 18px 14px 14px; width:100%; color:var(--lx-gen-off);
+  background:linear-gradient(180deg, oklch(20% 0.012 250), oklch(11% 0.012 250)); box-shadow: inset 0 1px 0 var(--lx-white-12), inset 0 -5px 0 var(--color-shade), inset 0 0 0 1px oklch(34% 0.02 245), 0 14px 20px -8px var(--color-drop)}
+.gen2 .fx-sw{width:54px; height:54px}
+.gen2 .gen-name{flex:1; text-align:center; font-family:var(--font-display); font-stretch:78%; font-weight:700; font-size:27px; letter-spacing:.2em; text-transform:uppercase; line-height:1;
+  text-shadow:0 -1px 0 oklch(0% 0 0 / .8); transition:color 520ms var(--ease-out), text-shadow 520ms var(--ease-out)}
+.gen2::before{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity 520ms var(--ease-out);
+  background:radial-gradient(ellipse 60% 120% at 62% 50%, color-mix(in oklch, var(--lx-gen-glow) 30%, transparent), transparent 70%)}
+.gen2.lit .gen-name{color:var(--lx-gen-on); text-shadow:0 0 6px var(--lx-gen-glow), 0 0 18px var(--lx-gen-glow), 0 0 34px color-mix(in oklch, var(--lx-gen-glow) 60%, transparent); transition-duration:60ms}
+.gen2.lit::before{opacity:1; transition-duration:60ms}
+.chan2{display:grid; justify-items:center; align-content:center; gap:5px; padding:8px 8px 12px; color:var(--color-legend)}
+.chan2 .legend{font-size:9.5px}
+.chan2-row{display:flex; align-items:center; gap:9px; font:700 15px var(--font-display)}
+.chan2 .bz{width:13px; height:13px; --bzc:var(--color-led-go)} .chan2 .bz i{inset:2.5px}
+/* toggle switch: a short chrome bat in a slot */
+.tog{position:relative; width:30px; height:15px; border-radius:8px; background:oklch(10% 0.004 260); box-shadow:inset 0 1px 2px var(--lx-black-70), 0 1px 0 var(--lx-white-12)}
+.tog::after{content:""; position:absolute; top:-3px; left:var(--tx,-2px); width:20px; height:21px; border-radius:6px; background:linear-gradient(90deg, var(--lx-chrome-3), var(--lx-chrome-1) 45%, var(--lx-chrome-3)); box-shadow:0 2px 2px var(--lx-black-70); transition:left var(--dur-2) var(--ease-out)}
+.tog.b{--tx:12px}
+
+.lx-unit{position:relative; border-radius:14px; padding:18px 20px 16px; display:grid; gap:12px; background:linear-gradient(175deg, var(--color-graphite), var(--color-graphite-2));
+  box-shadow: inset 0 1px 0 var(--color-sheen), inset 0 -5px 0 var(--color-shade), 0 14px 20px -8px var(--color-drop)}
+.lx-glass{position:relative; border-radius:7px; overflow:hidden; background:linear-gradient(180deg, oklch(15% 0.014 225), oklch(9% 0.012 225));
+  box-shadow: inset 0 0 0 1px oklch(4% 0 0), inset 0 3px 12px var(--lx-black-70), 0 1px 0 var(--lx-white-12), 0 0 0 3px oklch(13% 0.004 260), 0 0 0 4px oklch(40% 0.006 260)}
+.lx-glass .a2-screen{background:none; box-shadow:none; min-height:262px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.lx-glass .scr-chord b, .lx-glass .scr-head b{text-shadow:0 0 10px color-mix(in oklch, currentColor 45%, transparent)}
+.lx-keys{display:flex; align-items:center; gap:10px}
+.lx-keys .lbl{font:600 10.5px var(--font-display); letter-spacing:.2em; text-transform:uppercase; color:var(--color-legend-dim); margin-right:4px}
+.lx-key{position:relative; border:0; border-radius:6px; padding:8px 18px 9px 26px; font:600 11px var(--font-display); letter-spacing:.16em; text-transform:uppercase; color:var(--color-legend);
+  background:linear-gradient(180deg, oklch(33% 0.006 260), oklch(22% 0.006 260)); box-shadow: inset 0 1px 0 var(--lx-white-12), 0 2px 0 oklch(9% 0.004 260), 0 3px 4px var(--lx-black-70)}
+.lx-key::before{content:""; position:absolute; left:10px; top:50%; width:7px; height:7px; margin-top:-4px; border-radius:50%; background:oklch(24% 0.03 145); box-shadow:inset 0 1px 1px var(--lx-black-70)}
+.lx-key[aria-pressed="true"]::before{background:var(--color-led-go); box-shadow:0 0 6px 1px var(--color-led-go)}
+.lx-badge{margin-left:auto; font:700 15px var(--font-display); font-stretch:78%; letter-spacing:.14em; text-transform:uppercase; color:var(--lx-ice)}
+.lx-badge span{color:var(--color-legend-dim)}
+
+/* mode polygon */
+.poly-ring{fill:none; stroke:var(--color-screen-line); stroke-width:1}
+.poly-tick{fill:var(--color-screen-dim)}
+.poly-shape{fill:color-mix(in oklch, var(--color-root) 16%, transparent); stroke:var(--color-root); stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 0 5px color-mix(in oklch, var(--color-root) 55%, transparent))}
+.poly-dot{fill:var(--lx-tone)} .poly-dot.root{fill:var(--color-root)} .poly-dot.char{fill:var(--lx-white-hot); filter:drop-shadow(0 0 4px var(--lx-white-hot))}
+.poly-lab{font:11px var(--font-mono); fill:var(--color-screen-dim); text-anchor:middle} .poly-lab.root{fill:var(--color-root)} .poly-lab.char{fill:var(--color-char)}
+.pm{display:grid; justify-items:center; gap:4px; text-align:center}
+.pm-mood{font:700 25px/1 var(--font-display); font-stretch:80%; color:var(--color-root); text-shadow:0 0 12px color-mix(in oklch, var(--color-root) 55%, transparent)}
+.lk .screen .cd-dot{fill:var(--lx-tone)} .lk .screen .cd-dot.root{fill:var(--color-root)} .lk .screen .cd-dot.char{fill:var(--lx-white-hot); filter:drop-shadow(0 0 3px var(--lx-white-hot))}
+.lk .readout-sub .six{color:var(--lx-white-hot); text-shadow:0 0 6px var(--lx-white-hot)}
+.lk .readout-main, .lk .readout-mood{transition:color var(--dur-2) var(--ease-out)}
+.lk .rot-label[aria-pressed="true"]{box-shadow:0 0 10px color-mix(in oklch, var(--color-root) 60%, transparent)}
+
+/* ================= the real build (2026-12-04): three views, one look, 18 pedals in two channels ================= */
+.sr-only{position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+.lk{--mood:var(--mood-dorian); --mood-ink:var(--mood-dorian-ink); --mood-deep:color-mix(in oklch, var(--mood) 58%, black); --glow-new:oklch(74% 0.02 250); padding:18px 20px 40px; gap:14px}
+.board{position:relative}
+.lk .board{padding:20px 22px 10px; gap:12px}
+
+/* frame tabs: brand on the left, view switch on the right */
+.viewsw button{margin-left:4px; padding:4px 10px; border:0; border-radius:5px; background:none; color:var(--color-legend); font:inherit; letter-spacing:inherit; text-transform:inherit}
+.viewsw button:hover{background:var(--color-knob-3)}
+.viewsw button[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+.brandtab{position:absolute; top:-13px; left:30px; z-index:3; padding:5px 12px 4px; border-radius:7px; background:var(--color-knob-2); box-shadow:0 0 0 1px var(--color-board-edge);
+  font:700 14px var(--font-display); font-stretch:78%; letter-spacing:.14em; text-transform:uppercase; color:var(--lx-ice)}
+.brandtab span{color:var(--color-legend-dim)}
+.toast{position:fixed; left:50%; top:14px; z-index:20; transform:translate(-50%,-10px); padding:9px 18px; border-radius:8px; pointer-events:none; opacity:0;
+  font:600 13px var(--font-mono); letter-spacing:.04em; color:var(--lx-ice); background:oklch(11% 0.012 250); box-shadow:0 0 0 1px var(--lx-ice-line), 0 10px 24px var(--color-drop);
+  transition:opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out)}
+.toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* pedal rows: every row is laid out at natural size (124px pedals) and zoomed to fit, so names, cables and heights always agree */
+.prow{position:relative; display:flex; flex-wrap:wrap; justify-content:center; gap:46px var(--g,26px); width:calc(var(--cols,9) * 124px + (var(--cols,9) - 1) * var(--g,26px)); margin:0 auto; padding-top:36px; padding-bottom:30px}
+.prow .slot{width:124px; flex:none}
+.prow.nocab{padding-top:10px}
+.prow.nocab .fx-jack, .prow.nocab .fx-dc{display:none}
+.clip{padding-bottom:6px}
+.clip.mini-row{overflow:visible; margin:0; padding:0; min-width:0}
+.clip.mini-row .prow{--g:13px; padding-top:4px; padding-bottom:30px; row-gap:42px}
+.fx-key.off{color:var(--color-legend-dim)}
+.fx-key.off i{background:oklch(22% 0.03 350); box-shadow:inset 0 1px 1px var(--lx-black-70)}
+.slot.soon .stomp{cursor:not-allowed}
+.slot .feel-new .art{display:none}
+.slot .feel-gypsy .art{inset:6px 6px 10px}
+
+/* Rig view: sized so the display, the neck and the nine pedals fit one 1440 x 900 screen */
+.lk-ctl{zoom:.64}
+.lk-ctl .rot-label{font-size:15px}
+.v-rig .gen2{padding:6px 16px 10px 12px}
+.v-rig .gen2 .fx-sw{width:48px; height:48px}
+.scr-lname .scr-dim{font-weight:400; margin-left:4px}
+.lx-glass .a2-screen{min-height:226px}
+.scr-chord small i{font-style:normal}
+.scr-bars.many{flex:none; grid-auto-rows:min-content; row-gap:5px}
+.scr-bars.many .scr-chord{padding:3px 0 2px}
+.scr-bars.many .scr-chord b{font-size:20px}
+.scr-shapes{display:flex; gap:12px; margin-top:auto; align-items:flex-end}
+.scr-shapes figure{margin:0; display:grid; justify-items:center}
+.scr-shapes figcaption{font:600 12px var(--font-display); font-stretch:85%}
+.scr-shapes svg{zoom:.55}
+.scr-head{flex-wrap:nowrap; white-space:nowrap}
+.scr-head span:first-child{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.scr-head span:last-child{flex:none}
+.lk-ctl .key-row .readout-main{font-size:15px; white-space:nowrap}
+.pm .poly{display:block}
+.neckbox{display:grid; gap:4px; min-width:0}
+.neck-foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px}
+.neck-foot .neck-cap{margin:0; font-size:12px; min-height:0}
+.neck-foot .neck-opts{align-items:center; gap:8px}
+.nk-leg{display:inline-flex; align-items:center; gap:5px; font:11px var(--font-mono); color:var(--color-legend-dim)}
+.nk-leg .swatch{width:10px; height:10px; margin-left:7px}
+.neck-foot .seg button{padding:3px 9px; min-height:24px; font-size:10.5px}
+.swatch.tone{background:var(--lx-tone)}
+.swatch.char{background:var(--lx-white-hot); box-shadow:0 0 5px var(--lx-white-hot)}
+/* neck notes: home in the mood colour, the mode's own note white-hot, the rest a quiet grey-blue */
+.lk .nk-dot circle{fill:var(--lx-tone)}
+.lk .nk-dot text{fill:oklch(15% 0.02 220)}
+.lk .nk-dot.root circle{fill:var(--color-root)}
+.lk .nk-dot.root text{fill:var(--color-root-ink)}
+.lk .nk-dot.char circle{fill:var(--lx-white-hot); filter:drop-shadow(0 0 4px var(--lx-white-hot))}
+.lk .nk-dot.out circle{fill:var(--color-out)}
+.nk-capo{fill:var(--color-metal-2); stroke:var(--color-metal-3); stroke-width:1}
+
+/* Sheet view */
+.lk .board.v-sheet{display:grid; grid-template-columns:420px minmax(0,1fr); gap:14px 18px; align-items:start; padding-top:24px}
+.b2-left{min-width:0}
+.v-sheet .b-sheet{align-self:stretch; padding:22px 24px 16px}
+.v-sheet .b-sheet::before, .v-sheet .b-sheet::after{display:none}
+.v-sheet .p-lick .tab pre{font-size:11px}
+.b-bars{row-gap:14px}
+.b-bar:nth-child(4n+1){border-left:2px solid var(--color-ink)}
+.b-head h2{font-size:clamp(26px,2.8vw,36px)}
+.p-lick .lick-note{margin:4px 0 0; font-size:12.5px}
+/* on paper: home keeps the mood colour, the mode's own note is a white note with a heavy ink ring */
+.sheet .cd-dot.char, .sheet .cd-open.char{fill:var(--color-paper); stroke:var(--color-ink); stroke-width:2.6}
+.mood b{color:var(--mood-deep)}
+.p-chord[aria-pressed="true"], .c-chordbtn[aria-pressed="true"]{background:var(--color-root); color:var(--color-root-ink)}
+.p-chord[aria-pressed="true"] small, .c-chordbtn[aria-pressed="true"] small{color:var(--color-root-ink)}
+.p-lick[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--mood-deep)}
+.c-chordbtn small i{font-style:normal}
+
+/* Neck view */
+.lk .board.v-neck{padding:22px 16px 10px}
+.c-strip{display:grid; grid-template-columns:auto minmax(0,1fr) 196px; gap:14px; align-items:center}
+.c-strip .b2-ctl{grid-template-columns:232px 184px}
+.c-strip .lk-under{grid-template-columns:minmax(0,1fr); gap:8px}
+.c-strip .gen2{padding:6px 12px 10px 10px; gap:10px}
+.c-strip .gen2 .fx-sw{width:42px; height:42px}
+.c-strip .gen2 .gen-name{font-size:20px; letter-spacing:.14em}
+.c-bars{row-gap:6px}
+.c-bar:nth-child(4n+1){border-left:2px solid var(--color-ink)}
+.c-card .chips{margin-top:8px}
+
+@media (max-width:1100px){
+  .lk-top{grid-template-columns:minmax(0,1fr)}
+  .lk-right{justify-items:center}
+  .lk .board.v-sheet{grid-template-columns:minmax(0,1fr)}
+  .c-strip, .c-under, .c-chart{grid-template-columns:minmax(0,1fr)}
+  .c-strip .b2-ctl{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .lk{padding:20px 8px 32px}
+  .lk .board{padding:18px 10px 10px}
+  .clip{margin:0 -10px; padding:0 10px 6px}
+  .lx-unit{padding:12px 10px 12px}
+  .lx-glass .a2-screen{grid-template-columns:minmax(0,1fr)}
+  .scr-pane + .scr-pane{border-left:0; border-top:1px solid var(--color-screen-line)}
+  .lx-badge{display:none}
+  .lk-ctl{zoom:.56}
+  .b-licks{grid-template-columns:minmax(0,1fr)}
+  .b-bars, .c-bars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .b-bar:nth-child(2n+1), .c-bar:nth-child(2n+1){border-left:2px solid var(--color-ink)}
+  .b-head{flex-direction:column}
+  .viewsw{right:12px} .brandtab{left:12px}
+}
+.mini .readout-main{font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mini{min-width:0} .mini .readout{min-width:0}
+.b2-ctl{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.lk-under{min-width:0}
 </style>
 </head>
 <body>
-<main class="rig">
-
-  <section class="board" aria-label="Pedalboard">
-    <div class="controls">
-      <div class="plate">
-        <h1>Moodal<span>board</span></h1>
-        <p class="plate-tag">Seven doors, seven feelings, one house.</p>
-        <p class="plate-status" id="status" aria-live="polite"></p>
-        <ol class="plate-steps legend">
-          <li>1 Mode <kbd>M</kbd></li><li>2 Feel <kbd>1–8</kbd></li><li>3 Stomp <kbd>space</kbd></li><li>Key <kbd>←</kbd> <kbd>→</kbd></li>
-        </ol>
-      </div>
-
-      <div class="pedal ctl" id="modePedal">
-        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-        <span class="legend ctl-title">Mode</span>
-        <div class="rotary rot-mode" id="modeRot"><div class="knob" aria-hidden="true"></div></div>
-        <div class="readout"><div class="readout-main" id="modeName"></div><div class="readout-mood" id="modeMood"></div><div class="readout-sub" id="modeSub" aria-live="polite"></div></div>
-      </div>
-
-      <div class="pedal ctl" id="keyPedal">
-        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-        <span class="legend ctl-title">Key</span>
-        <div class="rotary rot-key" id="keyRot"><div class="knob" aria-hidden="true"></div></div>
-        <div class="key-row">
-          <button class="step" id="keyDown" aria-label="Key down a half step">‹</button>
-          <div class="readout"><div class="readout-main" id="keyName"></div><div class="readout-sub" id="keySub"></div></div>
-          <button class="step" id="keyUp" aria-label="Key up a half step">›</button>
-        </div>
-      </div>
-
-      <button class="pedal gen" id="gen" aria-label="Generate new changes">
-        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-        <span class="led" id="genLed"></span>
-        <span><span class="gen-name">Generate</span><br><span class="gen-sub">new changes</span></span>
-        <span class="switch"><i></i></span>
-      </button>
-    </div>
-
-    <div class="feels" id="feels" role="group" aria-label="Feel"></div>
-  </section>
-
-  <section class="neck" aria-label="Fretboard">
-    <div class="neck-head">
-      <div class="neck-legend">
-        <span><i class="swatch root"></i>root</span>
-        <span><i class="swatch char"></i><span id="charLegend"></span></span>
-        <span><i class="swatch tone"></i>other mode tones</span>
-      </div>
-      <div class="neck-opts">
-        <div class="seg" role="group" aria-label="Neck view">
-          <button id="viewAll" aria-pressed="true">Whole neck</button><button id="viewShape" aria-pressed="false">One shape</button>
-        </div>
-        <div class="seg" role="group" aria-label="Dot labels">
-          <button id="lblNotes" aria-pressed="true">Notes</button><button id="lblDegs" aria-pressed="false">Degrees</button>
-        </div>
-      </div>
-    </div>
-    <div class="neck-scroll" id="neck"></div>
-    <p class="neck-cap" id="neckCap" aria-live="polite"></p>
-  </section>
-
-  <section class="sheets">
-    <article class="sheet" aria-label="Chord changes"><div class="sheet-body" id="changes"></div></article>
-    <article class="sheet" aria-label="Melodic ideas"><div class="sheet-body" id="lines"></div></article>
-  </section>
-
-</main>
+<h1 class="sr-only">MoodalBoard</h1>
+<main class="lk" id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".62" stop-color="#8d9299"/><stop offset="1" stop-color="#4a4e55"/></linearGradient>
+  <linearGradient id="plugG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b3f"/><stop offset=".45" stop-color="#1b1c1f"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
+  <radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#6b5320"/></radialGradient>
+</defs></svg>
 
 <script>
 /*DATA-START*/
@@ -1105,79 +1570,50 @@ function masterShape(keyPc, mode){
 
 /* ---------- app ---------- */
 const $ = id => document.getElementById(id);
-const state = {mode:MODES[1], keyPc:9, key:'A', feel:null, bars:null, prog:null, licks:[], chord:null, labels:'notes', neckView:'all', queues:{}, keyTurn:9, lastMsg:0};
-let KEYS = keysFor(state.mode);
+
+/* The 18 feel pedals in two channels of nine. A feel is "live" when STYLES has content for it; the rest are on the board
+   but not written yet: the LED in their number space stays dark and stomping one says so. */
+const FEELS = [
+  {id:'blues', name:'Blues', bank:'A'}, {id:'rock', name:'Rock', bank:'A'}, {id:'country', name:'Country', bank:'A'}, {id:'metal', name:'Metal', bank:'A'}, {id:'jazz', name:'Jazz', bank:'A'},
+  {id:'funk', name:'Funk', bank:'A'}, {id:'soul', name:'Soul', bank:'A'}, {id:'jamband', name:'Jam Band', bank:'A'}, {id:'jamaica', name:'Reggae', bank:'A'},
+  {id:'fingerstyle', name:'Fingerstyle', bank:'B'}, {id:'classical', name:'Classical', bank:'B'}, {id:'flamenco', name:'Flamenco', bank:'B'}, {id:'latin', name:'Latin', bank:'B'}, {id:'gypsy', name:'Gypsy Jazz', bank:'B'},
+  {id:'bluegrass', name:'Bluegrass', bank:'B'}, {id:'slide', name:'Slide', bank:'B'}, {id:'pop', name:'Pop', bank:'B'}, {id:'worship', name:'Worship', bank:'B'}
+];
+FEELS.forEach(f => { f.style = STYLES.find(s => s.id === f.id) || null; });
+const PAINTED = ['blues','rock','country','metal','jazz','funk','soul','jamband','jamaica','gypsy','bluegrass'];   // the rest wear primer until Ryan rules on their paint
+const TRY_FONTS = ['MB Sunday Blues','MB Thrash Burn','MB Funky Mirage','MB Funky Signature','MB Funk Jive'];
+const VIEWS = [['rig','Rig'],['sheet','Sheet'],['neck','Neck']];
+const PANES = [['licks','Licks'],['backing','Backing'],['mode','Mode']];
 const COUNTS = {8:['1','&','2','&','3','&','4','&'], 16:['1','e','&','a','2','e','&','a','3','e','&','a','4','e','&','a']};
 const SYM = {B:'B', D:'↓', U:'↑', X:'×', '.':'·'};
+const SW = '<span class="fx-sw"><span class="washer"></span><span class="nut"></span><span class="cap"></span></span>';
+const SCREWS = '<span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>';
+
+const state = {mode:MODES[1], keyPc:9, key:'A', feel:'funk', bars:null, prog:null, licks:[], chord:null, lick:null, labels:'notes', neckView:'all',
+  view:'rig', pane:'licks', chip:null, bank:'A', queues:{}, keyTurn:9, litUntil:0, angles:{}};
+let KEYS = keysFor(state.mode);
+let C = null;   // what the current state works out to; rebuilt at the top of every render
+let lastInput = 'mouse';   // 'key' once the keyboard is in use; decides whether a redraw puts focus back
 
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function style(){ return STYLES.find(s=>s.id===state.feel); }
-
-function buildPedals(){
-  $('modeRot').insertAdjacentHTML('beforeend', MODES.map((m,i)=>
-    `<button class="rot-label" style="--a:${-120+i*40}deg" data-mode="${m.id}" title="${m.name}: ${m.mood.toLowerCase()}" aria-label="${m.name}, ${m.mood.toLowerCase()}">${m.short}</button>`).join(''));
-  $('keyRot').insertAdjacentHTML('beforeend', KEYS.map((k,i)=>`<button class="rot-label" style="--a:${i*30}deg" data-pc="${i}"></button>`).join(''));
-  $('feels').innerHTML = STYLES.map((s,i)=>
-    `<button class="pedal stomp feel-${s.id}" data-feel="${s.id}" aria-pressed="false">
-      <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
-      <span class="art"></span><span class="led"></span>
-      <span class="stomp-name">${s.name}</span><span class="stomp-sub">${s.sub}</span>
-      <span class="switch"><i></i></span><span class="stomp-num">${i+1}</span>
-    </button>`).join('');
+function feel(){ return FEELS.find(f=>f.id===state.feel); }
+function current(){
+  const m=state.mode, s=style(), mi=modeInfo(state.key,m), toks=state.bars.flat(), vmap={};
+  progVoicings(s,m,state.key,state.bars).forEach(x=>{ if(x.v) vmap[x.tok]=x.v; });
+  return {m, s, mi, toks, vmap, keyP:pretty(state.key), capo:toks.length&&vmap[toks[0]]?vmap[toks[0]].capo:0};
 }
+const formula = m => m.degrees.map(d=>d===m.char?`<span class="six">${pretty(d)}</span>`:pretty(d)).join(' ');
+function fretText(v){ return v.frets.map(f=>f==null?'x':f).join(v.frets.some(f=>f>9)?' ':''); }
 
-function renderControls(){
-  const m=state.mode, mi=modeInfo(state.key,m), keyP=pretty(state.key);
-  $('modeRot').querySelector('.knob').style.setProperty('--angle', (-120+MODES.indexOf(m)*40)+'deg');
-  $('modeRot').querySelectorAll('.rot-label').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m.id));
-  $('modeName').textContent=m.name;
-  $('modeMood').textContent=m.mood;
-  if(Date.now()>state.lastMsg) $('modeSub').innerHTML=m.degrees.map(d=>d===m.char?`<span class="six">${pretty(d)}</span>`:pretty(d)).join(' ');
-  $('keyRot').querySelector('.knob').style.setProperty('--angle', (state.keyTurn*30)+'deg');
-  $('keyRot').querySelectorAll('.rot-label').forEach(b=>{ const pc=+b.dataset.pc; b.textContent=pretty(KEYS[pc]); b.setAttribute('aria-label','Key of '+pretty(KEYS[pc])); b.setAttribute('aria-pressed', pc===state.keyPc); });
-  $('keyName').textContent=keyP+' '+m.name;
-  $('keySub').textContent=mi.parent?'notes of '+mi.parent+' major':'the major scale';
-  $('feels').querySelectorAll('.stomp').forEach(b=>b.setAttribute('aria-pressed', b.dataset.feel===state.feel));
-  $('status').innerHTML = `<b>${keyP} ${m.name}</b> · ${m.mood.toLowerCase()} → ` + (state.feel ? `<b>${style().name}</b> → ${state.prog.name}` : 'pick a feel');
-  $('charLegend').textContent=m.charName;
-}
-
-function renderNeck(){
-  const mi=modeInfo(state.key,state.mode), W=1000, H=200, nut=56, right=990, FR=15;
-  const K=(right-nut)/(1-Math.pow(2,-FR/12)), fx=n=>nut+K*(1-Math.pow(2,-n/12)), sy=s=>26+(s-1)*27;
-  const chord=state.chord, chordPcs=chord?chord.tones.map(t=>t.pc):null;
-  const shape=state.neckView==='shape'?masterShape(state.keyPc,state.mode):null;
-  let o=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${pretty(state.key)} ${state.mode.name} on the fretboard, frets 0 to 15">`;
-  o+=`<rect class="nk-wood" x="${nut}" y="12" width="${right-nut}" height="163" rx="3"/>`;
-  for(let f=1;f<=FR;f+=2) o+=`<rect class="nk-wood2" x="${fx(f-1)}" y="12" width="${fx(f)-fx(f-1)}" height="163" opacity=".35"/>`;
-  [3,5,7,9,15].forEach(f=>{ o+=`<circle class="nk-inlay" cx="${(fx(f-1)+fx(f))/2}" cy="93.5" r="5"/>`; });
-  o+=`<circle class="nk-inlay" cx="${(fx(11)+fx(12))/2}" cy="39.5" r="5"/><circle class="nk-inlay" cx="${(fx(11)+fx(12))/2}" cy="147.5" r="5"/>`;
-  for(let f=1;f<=FR;f++) o+=`<line class="nk-fret" x1="${fx(f)}" x2="${fx(f)}" y1="12" y2="175"/>`;
-  o+=`<rect class="nk-nut" x="${nut-5}" y="10" width="7" height="167" rx="2"/>`;
-  for(let s=1;s<=6;s++) o+=`<line class="nk-string" x1="${nut}" x2="${right}" y1="${sy(s)}" y2="${sy(s)}" stroke-width="${1+(s-1)*0.42}"/>`;
-  [3,5,7,9,12,15].forEach(f=>{ o+=`<text class="nk-num" x="${(fx(f-1)+fx(f))/2}" y="193">${f}</text>`; });
-  for(let s=1;s<=6;s++) for(let f=0;f<=FR;f++){
-    const pc=(TUNING[s]+f)%12, t=mi.byPc[pc], inChord=chordPcs&&chordPcs.includes(pc);
-    if(!t && !inChord) continue;
-    const x=f===0?nut-28:(fx(f-1)+fx(f))/2;
-    const cls=t?t.role:'out', dim=(chordPcs&&!inChord)||(shape&&!shape.frets[s].includes(f))?' dim':'';
-    const label=t?(state.labels==='notes'?t.name:t.deg):(state.labels==='notes'?pcName(state.key,mi,pc):pretty(CHROMA_DEG[(pc-mi.rootPc+12)%12]));
-    o+=`<g class="nk-dot ${cls}${dim}"><circle cx="${x}" cy="${sy(s)}" r="11.5"/><text x="${x}" y="${sy(s)+0.5}">${label}</text></g>`;
-  }
-  $('neck').innerHTML=o+'</svg>';
-  $('neckCap').innerHTML = chord
-    ? `Showing <b>${chord.name}</b>: ${chord.tones.map(t=>t.name+(t.inMode?'':' (outside)')).join(' · ')}. Click the chord again to show the whole mode.`
-    : shape ? `One shape: ${mi.byPc[shape.parentPc].name} major at frets ${shape.lo}–${shape.hi}, fingered 2–4, 1–2–4, 1–3–4, 1–3–4, 2–4, 1–2 from the low E. ${pretty(state.key)} ${state.mode.name} is the same shape with <b>${mi.byPc[mi.rootPc].name}</b> as home.`
-    : `${pretty(state.key)} ${state.mode.name}: ${state.mode.degrees.map(d=>mi.byPc[degNote(state.key,d).pc].name).join(' · ')}`;
-}
-
+/* ---------- drawings ---------- */
 function diagramSVG(v, mi){
   const fr=v.frets, fretted=fr.filter(f=>f>0), max=fretted.length?Math.max(...fretted):1, min=fretted.length?Math.min(...fretted):1;
-  const base=(max<=5&&(min<=2||fr.includes(0)))?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SW=12.8, RH=17, W=116, H=T+rows*RH+6, sx=i=>L+i*SW;
+  const base=(max<=5&&(min<=2||fr.includes(0)))?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SWD=12.8, RH=17, W=116, H=T+rows*RH+6, sx=i=>L+i*SWD;
   let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   for(let r=0;r<=rows;r++) o+=`<line class="cd-line" x1="${L}" x2="${sx(5)}" y1="${T+r*RH}" y2="${T+r*RH}"/>`;
   for(let i=0;i<6;i++) o+=`<line class="cd-line" x1="${sx(i)}" x2="${sx(i)}" y1="${T}" y2="${T+rows*RH}"/>`;
-  if(base===1) o+=`<rect class="cd-nut" x="${L-1}" y="${T-4.5}" width="${5*SW+2}" height="5"/>`;
+  if(base===1) o+=`<rect class="cd-nut" x="${L-1}" y="${T-4.5}" width="${5*SWD+2}" height="5"/>`;
   else o+=`<text class="cd-pos" x="${sx(5)+11}" y="${T+RH/2+3.5}">${base}fr</text>`;
   fr.forEach((f,i)=>{
     const x=sx(i);
@@ -1187,69 +1623,301 @@ function diagramSVG(v, mi){
   });
   return o+'</svg>';
 }
-function fretText(v){ return v.frets.map(f=>f==null?'x':f).join(v.frets.some(f=>f>9)?' ':''); }
-
-function renderChanges(){
-  const el=$('changes'), keyP=pretty(state.key), m=state.mode;
-  const mood=`<p class="mood"><b>${m.mood}</b><span>${m.feel3}</span></p><p class="mood-line">${m.moodLine}</p>`;
-  const listen=`<h3>Listen for it</h3><ul class="listen">${m.listen.map(x=>`<li><b>${x[0]}</b> ${x[1]}</li>`).join('')}</ul>`;
-  if(!state.feel){ el.innerHTML=`<h2>${keyP} ${m.name}</h2>${mood}<p class="empty">Stomp a feel pedal and the chart lands here: chord changes, chord shapes, and what the rhythm hand does.</p>${listen}`; return; }
-  const s=style(); let anyOut=false, ci=0;
-  const bars=state.bars.map(bar=>{
-    const chords=bar.map(tok=>{ const c=chordInfo(state.key,m,tok); if(c.outside) anyOut=true; const id=ci++;
-      return `<button class="chord" data-ci="${id}" data-tok="${tok}" aria-pressed="${!!(state.chord&&state.chord.id===id)}"><span class="chord-name">${c.name}</span><span class="chord-rn">${c.rn}</span>${c.outside?'<span class="chord-out">outside</span>':''}</button>`; }).join('');
-    return `<div class="bar${bar.length>1?' split':''}">${chords}</div>`; }).join('');
-  const mi=modeInfo(state.key,m), voiced=progVoicings(s,m,state.key,state.bars), capo=voiced.length&&voiced[0].v?voiced[0].v.capo:0;
-  const shapes=voiced.filter(x=>x.v).map(x=>{ const c=chordInfo(state.key,m,x.tok), bassOff=c.bassName&&x.v.fam!=='open';
-    const cap=(x.v.shapeName?x.v.shapeName.split('/')[0]+' shape':fretText(x.v))+(bassOff?' + '+c.bassName+' bass':'');
-    return `<figure class="shape" aria-label="${c.name}: frets ${fretText(x.v)}${capo?' from the capo':''}"><figcaption class="shape-name">${c.name}</figcaption>${diagramSVG(x.v,mi)}<span class="shape-cap">${cap}</span></figure>`; }).join('');
-  const pat=s.pat.split(' ');
-  const grid=pat.map((p,i)=>{ const acc=p.endsWith('>'), sym=p[0]; return `<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${acc?'acc':''}${sym==='.'?' rest':''}">${SYM[sym]}</b></div>`; }).join('');
-  el.innerHTML=`<h2>${state.prog.name}</h2>
-    <p class="meta">${keyP} ${m.name} · ${s.name} · ${state.bars.length} bars, loop</p>
-    ${mood}
-    <p class="prog-note">${state.prog.note}</p>
-    <div class="bars">${bars}</div>
-    <p class="hint">Click a chord to light its notes on the neck.${anyOut?' Chords marked “outside” use a note that is not in the mode.':''}</p>
-    <h3>Chord shapes</h3>
-    ${capo?`<p class="meta">Capo ${capo}. Shapes are drawn from the capo.</p>`:''}
-    <div class="shapes">${shapes}</div>
-    <p class="key-line">gold = tonic · red = ${m.charLabel} · dashed = outside the mode · × muted · ○ open</p>
-    <h3>Backing part</h3>
-    <p class="meta">${s.tempo}</p>
-    <div class="rhythm" style="--n:${s.count}">${grid}</div>
-    <p class="key-line">↓ down · ↑ up · × muted scratch · B bass note · · rest · red = accent</p>
-    <dl class="part">
-      <dt>Rhythm hand</dt><dd>${s.hand}</dd>
-      <dt>Voicings</dt><dd>${m.own?s.voicing:(s.voicingAny||s.voicing)}</dd>
-      <dt>The ${m.charLabel}</dt><dd>${m.own?s.sixth:m.charTip}</dd>
-      ${s.capo?`<dt>Capo</dt><dd>${capoTip(state.keyPc,m)}</dd>`:''}
-    </dl>
-    ${listen}`;
+/* the mode as a shape on the circle of twelve notes */
+function polySVG(mode, key, size){
+  const mi=modeInfo(key,mode), c=size/2, R=c-24, semis=mode.degrees.map(degSemis);
+  const pt=(semi,r)=>{ const a=(semi*30-90)*Math.PI/180; return [c+r*Math.cos(a), c+r*Math.sin(a)]; };
+  let s=`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" class="poly" role="img" aria-label="${pretty(key)} ${mode.name} drawn on the circle of twelve notes"><circle class="poly-ring" cx="${c}" cy="${c}" r="${R}"/>`;
+  for(let i=0;i<12;i++){ const p=pt(i,R); s+=`<circle class="poly-tick" cx="${p[0]}" cy="${p[1]}" r="1.5"/>`; }
+  s+=`<polygon class="poly-shape" points="${semis.map(x=>pt(x,R).join(',')).join(' ')}"/>`;
+  semis.forEach((x,i)=>{
+    const p=pt(x,R), d=mode.degrees[i], cls=d==='1'?'root':d===mode.char?'char':'tone', l=pt(x,R+14);
+    s+=`<circle class="poly-dot ${cls}" cx="${p[0]}" cy="${p[1]}" r="4.6"/><text class="poly-lab ${cls}" x="${l[0]}" y="${l[1]+4}">${mi.byPc[(mi.rootPc+x)%12].name}</text>`;
+  });
+  return s+'</svg>';
+}
+/* Reggae pedal: one knob in the manner of a tape echo unit's knob, with five positions for the five feels inside the pedal
+   (ska, rocksteady, reggae, dub, jazz). Our own drawing. */
+function reggaeKnob(){
+  const c=17, P=(r,deg)=>{ const a=deg*Math.PI/180; return [(c+r*Math.sin(a)).toFixed(2),(c-r*Math.cos(a)).toFixed(2)]; };
+  const dots=[-130,-65,0,65,130].map(a=>{ const d=P(15.6,a); return `<circle cx="${d[0]}" cy="${d[1]}" r="1" class="k-dot"/>`; }).join('');
+  return `<svg class="jm-k" width="44" height="44" viewBox="0 0 34 34" aria-hidden="true">${dots}<circle cx="${c}" cy="${c}" r="12" class="k-skirt"/><circle cx="${c}" cy="${c}" r="9.2" class="k-body"/><circle cx="${c}" cy="${c}" r="6.4" class="k-cap"/><path d="M${P(7.2,0)} L${P(11.4,0)}" class="k-line"/></svg>`;
+}
+/* Fretboard. Shows, in this order of priority: the selected chord fingered where its shape sits, the selected lick traced in
+   playing order, the one moveable shape, or the whole mode. */
+function neckSVG(o={}){
+  const mi=C.mi, gap=o.gap||27, r=o.r||11.5, W=1000, nut=56, right=990, y0=26, top=y0-14, bodyH=5*gap+28, H=top+bodyH+25;
+  const chordTok=state.chord!=null?C.toks[state.chord]:null, v=chordTok?C.vmap[chordTok]:null;
+  const tonePcs=chordTok&&!v?chordInfo(state.key,C.m,chordTok).tones.map(t=>t.pc):null;
+  const lick=!chordTok&&state.lick!=null?state.licks[state.lick]:null, shift=lick?lickShift(lick.ev,state.keyPc):0;
+  const pts=[]; if(lick) lick.ev.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>pts.push([n.s,n.f+shift])));
+  const FR=Math.max(15,...pts.map(p=>p[1]+1));
+  const shape=!chordTok&&!lick&&state.neckView==='shape'?masterShape(state.keyPc,C.m):null;
+  const K=(right-nut)/(1-Math.pow(2,-FR/12)), fx=n=>nut+K*(1-Math.pow(2,-n/12)), sy=s=>y0+(s-1)*gap, px=f=>f===0?nut-28:(fx(f-1)+fx(f))/2;
+  const lab=(t,pc)=>state.labels==='notes'?(t?t.name:pcName(state.key,mi,pc)):(t?t.deg:pretty(CHROMA_DEG[(pc-mi.rootPc+12)%12]));
+  const dot=(st,f,cls,label)=>`<g class="nk-dot ${cls}${o.big?' big':''}"><circle cx="${px(f)}" cy="${sy(st)}" r="${r}"/><text x="${px(f)}" y="${sy(st)+0.5}">${label}</text></g>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${C.keyP} ${C.m.name} on the fretboard, frets 0 to ${FR}">`;
+  s+=`<rect class="nk-wood" x="${nut}" y="${top}" width="${right-nut}" height="${bodyH}" rx="3"/>`;
+  for(let f=1;f<=FR;f+=2) s+=`<rect class="nk-wood2" x="${fx(f-1)}" y="${top}" width="${fx(f)-fx(f-1)}" height="${bodyH}" opacity=".35"/>`;
+  [3,5,7,9,15,17,19,21].filter(f=>f<=FR).forEach(f=>{ s+=`<circle class="nk-inlay" cx="${px(f)}" cy="${y0+2.5*gap}" r="5"/>`; });
+  s+=`<circle class="nk-inlay" cx="${px(12)}" cy="${y0+0.5*gap}" r="5"/><circle class="nk-inlay" cx="${px(12)}" cy="${y0+4.5*gap}" r="5"/>`;
+  for(let f=1;f<=FR;f++) s+=`<line class="nk-fret" x1="${fx(f)}" x2="${fx(f)}" y1="${top}" y2="${top+bodyH}"/>`;
+  s+=`<rect class="nk-nut" x="${nut-5}" y="${top-2}" width="7" height="${bodyH+4}" rx="2"/>`;
+  for(let i=1;i<=6;i++) s+=`<line class="nk-string" x1="${nut}" x2="${right}" y1="${sy(i)}" y2="${sy(i)}" stroke-width="${1+(i-1)*0.42}"/>`;
+  [3,5,7,9,12,15,17,19,21].filter(f=>f<=FR).forEach(f=>{ s+=`<text class="nk-num" x="${px(f)}" y="${top+bodyH+18}">${f}</text>`; });
+  for(let st=1;st<=6;st++) for(let f=0;f<=FR;f++){
+    if(v && f===0) continue;                      // the nut column is kept clear for the open and muted marks of the chord
+    const pc=(TUNING[st]+f)%12, t=mi.byPc[pc], inTones=tonePcs&&tonePcs.includes(pc);
+    if(!t && !inTones) continue;
+    const dim=v||lick||(tonePcs&&!inTones)||(shape&&!shape.frets[st].includes(f));
+    s+=dot(st,f,(t?t.role:'out')+(dim?' dim':''),lab(t,pc));
+  }
+  if(v){
+    if(v.capo>0) s+=`<rect class="nk-capo" x="${px(v.capo)-6}" y="${top+3}" width="12" height="${bodyH-6}" rx="6"/>`;
+    v.frets.forEach((f,i)=>{
+      const st=6-i;
+      if(f==null){ s+=`<text class="nk-mute" x="${nut-28}" y="${sy(st)+4.5}">×</text>`; return; }
+      const nf=f+v.capo, pc=(OPEN_PC[i]+nf)%12, t=mi.byPc[pc];
+      s+=dot(st,nf,(t?t.role:'out')+' hit',lab(t,pc));
+    });
+  }
+  if(lick){
+    s+=`<polyline class="nk-path" points="${pts.map(p=>px(p[1])+','+sy(p[0])).join(' ')}"/>`;
+    const seen={}; let order=0;   // each place on the neck is numbered once, in the order it is first played
+    pts.forEach(p=>{ const k=p.join('.'); if(k in seen) return; seen[k]=1; const t=mi.byPc[(TUNING[p[0]]+p[1])%12]; s+=dot(p[0],p[1],(t?t.role:'out')+' hit',++order); });
+  }
+  return s+'</svg>';
+}
+function neckCaption(){
+  const {m,mi,keyP}=C, tok=state.chord!=null?C.toks[state.chord]:null;
+  if(tok){ const c=chordInfo(state.key,m,tok), v=C.vmap[tok];
+    return v ? `<b>${c.name}</b> fingered on the neck (${fretText(v)}${v.capo?', from a capo at fret '+v.capo:''}).${c.bassName&&v.fam!=='open'?' The '+c.bassName+' in the bass is not part of this shape.':''} Click the chord again for the whole mode.`
+             : `Showing <b>${c.name}</b>: ${c.tones.map(t=>t.name+(t.inMode?'':' (outside)')).join(' · ')}. Click the chord again for the whole mode.`; }
+  if(state.lick!=null && state.licks[state.lick]) return `<b>${state.licks[state.lick].name}</b>: follow the numbers along the line. Click the lick again for the whole mode.`;
+  if(state.neckView==='shape'){ const sh=masterShape(state.keyPc,m);
+    return `One shape: ${mi.byPc[sh.parentPc].name} major at frets ${sh.lo}–${sh.hi}, fingered 2–4, 1–2–4, 1–3–4, 1–3–4, 2–4, 1–2 from the low E. ${keyP} ${m.name} is the same shape with <b>${mi.byPc[mi.rootPc].name}</b> as home.`; }
+  return `${keyP} ${m.name}: ${m.degrees.map(d=>mi.byPc[degNote(state.key,d).pc].name).join(' · ')}`;
+}
+function neckBlock(o){
+  const seg=(attr,cur,items,label)=>`<div class="seg" role="group" aria-label="${label}">${items.map(x=>`<button data-${attr}="${x[0]}" data-fk="${attr}:${x[0]}" aria-pressed="${cur===x[0]}">${x[1]}</button>`).join('')}</div>`;
+  return `<div class="neckbox"><div class="neck-scroll">${neckSVG(o)}</div>
+    <div class="neck-foot"><p class="neck-cap">${neckCaption()}</p>
+      <div class="neck-opts"><span class="nk-leg"><i class="swatch root"></i>home<i class="swatch char"></i>the ${C.m.charLabel}<i class="swatch tone"></i>mode notes</span>
+        ${seg('neck',state.neckView,[['all','Whole neck'],['shape','One shape']],'Neck view')}${seg('lbl',state.labels,[['notes','Notes'],['degs','Degrees']],'Dot labels')}</div></div></div>`;
 }
 
-function renderLines(){
-  const el=$('lines');
-  if(!state.feel){ el.innerHTML=`<h2>Melodic ideas</h2><p class="empty">Three short licks in tab for the mode and feel you pick, with at least one built on the note that gives the mode its mood.</p>`; return; }
-  el.innerHTML=`<h2>Melodic ideas</h2>
-    <p class="meta">h hammer-on · p pull-off · / slide · b bend to next scale note · ~ ring</p>`+
-    state.licks.map(l=>{ const segs=renderTab(l.ev, lickShift(l.ev,state.keyPc));
-      return `<div class="lick"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>
-        <div class="tab">${segs.map(x=>`<pre>${x}</pre>`).join('')}</div>${l.note?`<p class="lick-note">${l.note}</p>`:''}</div>`; }).join('');
+/* ---------- shared pieces ---------- */
+function frame(){
+  return `${state.view==='rig'?'':'<div class="brandtab" aria-hidden="true">Moodal<span>board</span></div>'}
+    <div class="viewsw" role="group" aria-label="View">View${VIEWS.map(x=>`<button data-view="${x[0]}" data-fk="view:${x[0]}" aria-pressed="${state.view===x[0]}" title="Switch view (V)">${x[1]}</button>`).join('')}</div>`;
+}
+function ctlFull(){
+  const m=C.m;
+  return `<div class="lk-ctl"><div class="pedal ctl"><span class="legend ctl-title">Mood</span>
+      <div class="rotary rot-mode"><div class="knob" data-knob="mode" data-angle="${-120+MODES.indexOf(m)*40}" style="--angle:${-120+MODES.indexOf(m)*40}deg" aria-hidden="true"></div>${MODES.map((x,i)=>`<button class="rot-label" style="--a:${-120+i*40}deg" data-mode="${x.id}" data-fk="mode:${x.id}" title="${x.name}: ${x.mood} (M for the next one)" aria-label="${x.name}, ${x.mood}" aria-pressed="${x===m}">${x.short}</button>`).join('')}</div>
+      <div class="readout"><div class="readout-main">${m.name}</div><div class="readout-mood">${m.mood}</div><div class="readout-sub">${formula(m)}</div></div></div>
+    <div class="pedal ctl"><span class="legend ctl-title">Key</span>
+      <div class="rotary rot-key"><div class="knob" data-knob="key" data-angle="${state.keyTurn*30}" style="--angle:${state.keyTurn*30}deg" aria-hidden="true"></div>${KEYS.map((k,i)=>`<button class="rot-label" style="--a:${i*30}deg" data-pc="${i}" data-fk="pc:${i}" aria-label="Key of ${pretty(k)}" aria-pressed="${i===state.keyPc}">${pretty(k)}</button>`).join('')}</div>
+      <div class="key-row"><button class="step" data-step="-1" data-fk="step:-1" aria-label="Key down a half step" title="Key down (left arrow)">‹</button><div class="readout"><div class="readout-main">${C.keyP} ${m.name}</div><div class="readout-sub">${C.mi.parent?'notes of '+C.mi.parent+' major':'the major scale'}</div></div><button class="step" data-step="1" data-fk="step:1" aria-label="Key up a half step" title="Key up (right arrow)">›</button></div></div></div>`;
+}
+function ctlMini(){
+  const m=C.m, mini=(label,main,sub,attr,what)=>`<div class="pedal ctl mini"><span class="legend ctl-title">${label}</span>
+    <div class="key-row"><button class="step" data-${attr}="-1" data-fk="${attr}:-1" aria-label="Previous ${what}">‹</button><div class="readout"><div class="readout-main">${main}</div><div class="readout-mood">${sub}</div></div><button class="step" data-${attr}="1" data-fk="${attr}:1" aria-label="Next ${what}">›</button></div></div>`;
+  return `<div class="b2-ctl">${mini('Mood',m.mood,m.name,'mstep','mood')}${mini('Key',C.keyP,C.mi.parent?C.mi.parent+' major':'major scale','step','key')}</div>`;
+}
+function underHTML(){
+  const lit=Date.now()<state.litUntil, other=state.bank==='A'?'B':'A';
+  return `<div class="lk-under"><button class="pedal gen2${lit?' lit':''}" data-gen="1" data-fk="gen" aria-label="Generate new changes" title="Generate new changes (space or G)">${SW}<span class="gen-name">Generate</span></button>
+    <button class="pedal chan2" data-chan="1" data-fk="chan" aria-label="Channel ${state.bank} is showing. Switch to channel ${other}" title="Switch pedal channel (C)"><span class="legend">Channel</span>
+      <span class="chan2-row"><span class="bz${state.bank==='A'?' on':''}"><i></i></span>A<span class="tog${state.bank==='B'?' b':''}"></span>B<span class="bz${state.bank==='B'?' on':''}"><i></i></span></span></button></div>`;
+}
+function slotHTML(f, n){
+  const live=!!f.style, isOn=state.feel===f.id, paint=PAINTED.includes(f.id)?f.id:'new';
+  const name = f.id==='jamband' ? '<span class="stomp-name jb-mirage">Jam<br>Band</span>'
+             : f.id==='rock' ? '<span class="stomp-name">RO<span class="tb-c">O</span>K</span>'       // the C is an O cut open: Ryan liked Thrash Burn except its C
+             : `<span class="stomp-name">${f.name}</span>`;
+  const extra = f.id==='jamaica' ? `<span class="stomp-sub">ska · rocksteady<br>reggae · dub · jazz</span>${reggaeKnob()}` : '';
+  return `<div class="slot${isOn?' is-on':''}${live?'':' soon'}" style="--glow:var(--glow-${paint})">
+    <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
+    <button class="pedal stomp feel-${paint}" data-feel="${f.id}" data-fk="feel:${f.id}" aria-pressed="${isOn}" aria-label="${f.name}${live?'':', not written yet'}"${live?'':' aria-disabled="true"'} title="${f.name}${live?'':': not written yet'} (${n})">
+      <span class="art"></span><span class="bz${isOn?' on':''}"><i></i></span>${name}${extra}${f.id==='country'?'<img class="bronc" src="assets/bronc.png" alt="">':''}${SW}${f.id==='jamaica'?'<span class="jm-sig">Jamaica Edition</span>':''}
+    </button><span class="fx-key${live?'':' off'}" aria-hidden="true"><i></i>${n}</span></div>`;
+}
+function pedalRow(cols){   // cols given = a compact row for the Sheet and Neck views; none = the full row with cables
+  return `<div class="clip${cols?' mini-row':''}"${cols?` data-cols="${cols}"`:''}><div class="prow" role="group" aria-label="Feel pedals, channel ${state.bank}">${FEELS.filter(f=>f.bank===state.bank).map((f,i)=>slotHTML(f,i+1)).join('')}</div></div>`;
+}
+function chordBtn(tok, id, cls, withDiagram){
+  const c=chordInfo(state.key,C.m,tok), v=C.vmap[tok];
+  return `<button class="${cls}" data-ci="${id}" data-fk="ci:${id}" aria-pressed="${state.chord===id}" aria-label="${c.name}${c.outside?', uses a note outside the mode':''}${v?', frets '+fretText(v):''}"><b>${c.name}</b><small>${c.rn}${c.outside?' · outside':''}${!withDiagram&&v?'<i> · '+fretText(v)+'</i>':''}</small>${withDiagram&&v?diagramSVG(v,C.mi):''}</button>`;
+}
+function barsHTML(barCls, chordCls, withDiagram){
+  let id=0;
+  return state.bars.map(bar=>`<div class="${barCls}${bar.length>1?' split':''}">${bar.map(t=>chordBtn(t,id++,chordCls,withDiagram)).join('')}</div>`).join('');
+}
+function shapesHTML(){   // one diagram per different chord, for charts too long to carry a diagram in every bar
+  const seen={};
+  return C.toks.filter(t=>C.vmap[t]&&!(t in seen)&&(seen[t]=1)).map(t=>`<figure><figcaption>${chordInfo(state.key,C.m,t).name}</figcaption>${diagramSVG(C.vmap[t],C.mi)}</figure>`).join('');
+}
+function tabHTML(l){ return `<div class="tab">${renderTab(l.ev, lickShift(l.ev,state.keyPc)).map(x=>`<pre>${x}</pre>`).join('')}</div>`; }
+function rhythmHTML(){
+  const s=C.s;
+  return `<div class="rhythm" style="--n:${s.count}">${s.pat.split(' ').map((p,i)=>`<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${p.endsWith('>')?'acc':''}${p[0]==='.'?' rest':''}">${SYM[p[0]]}</b></div>`).join('')}</div>`;
+}
+function listenHTML(cls){ return `<ul class="${cls}">${C.m.listen.map(x=>`<li><b>${x[0]}</b> ${x[1]}</li>`).join('')}</ul>`; }
+function chipSet(){
+  const {m,s}=C, set={backing:'Backing part', voicing:'Voicings', char:'The '+m.charLabel, listen:'Listen for it'};
+  if(s.capo) set.capo='Capo';
+  if(state.chip && !(state.chip in set)) state.chip=null;
+  return set;
+}
+function chipText(k){
+  const {m,s}=C;
+  if(k==='backing') return `<p class="meta">${s.tempo}</p>${rhythmHTML()}<p class="key-line">↓ down · ↑ up · × muted scratch · B bass note · · rest · red = accent</p><p>${s.hand}</p>`;
+  if(k==='voicing') return `<p>${m.own?s.voicing:(s.voicingAny||s.voicing)}</p>`;
+  if(k==='char') return `<p>${m.own?s.sixth:m.charTip}</p>`;
+  if(k==='capo') return `<p>${capoTip(state.keyPc,m)}</p>`;
+  return listenHTML('listen');
+}
+const chipsHTML = (set, keys, cls) => `<div class="chips${cls||''}">${keys.map(k=>`<button data-chip="${k}" data-fk="chip:${k}" aria-pressed="${state.chip===k}">${set[k]}</button>`).join('')}</div>`;
+
+/* ---------- the three views ---------- */
+function displayHTML(){
+  const {m,s,keyP}=C, many=state.bars.length>4;
+  const chords=`<div class="scr-head"><span><b>${keyP} ${m.name}</b> · ${m.mood} · ${feel().name}</span><span>${state.prog.name} · ${state.bars.length} bars${C.capo?' · capo '+C.capo:''}</span></div>
+    <div class="scr-bars${many?' many':''}">${barsHTML('scr-bar','scr-chord',!many)}</div>${many?`<div class="scr-shapes">${shapesHTML()}</div>`:''}`;
+  let side='';
+  if(state.pane==='licks'){
+    const i=state.lick==null?0:state.lick, l=state.licks[i];
+    side = l ? `<div class="lick-nums">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}" aria-label="Lick ${j+1}: ${x.name}" title="${x.name}">${j+1}</button>`).join('')}<span class="scr-dim">${state.lick==null?'tap a number to trace it on the neck':'traced on the neck'}</span></div>
+      <div class="scr-lname">${l.name}<span class="scr-dim">· ${l.feel}</span></div>${tabHTML(l)}${l.note?`<p class="scr-dim">${l.note}</p>`:''}` : '<p class="scr-dim">No licks for this pairing yet.</p>';
+  } else if(state.pane==='backing'){
+    side=`<div class="scr-dim">${s.tempo}</div>${rhythmHTML()}<div class="scr-dim">↓ down · ↑ up · × scratch · B bass · bright = accent</div><dl class="scr-dl"><dt>Rhythm hand</dt><dd>${s.hand}</dd></dl>`;
+  } else {
+    side=`<div class="pm">${polySVG(m,state.key,158)}<div class="pm-mood">${m.mood}</div><div class="scr-dim">${m.feel3}</div></div>`;
+  }
+  return `<div class="lx-unit">${SCREWS}
+    <div class="lx-glass"><div class="screen a2-screen"><div class="scr-pane">${chords}</div><div class="scr-pane">${side}</div></div></div>
+    <div class="lx-keys"><span class="lbl">Pane</span>${PANES.map(p=>`<button class="lx-key" data-pane="${p[0]}" data-fk="pane:${p[0]}" aria-pressed="${state.pane===p[0]}">${p[1]}</button>`).join('')}<span class="lx-badge" aria-hidden="true">Moodal<span>board</span></span></div></div>`;
+}
+function viewRig(){
+  return `<section class="board v-rig" aria-label="Pedalboard">${frame()}
+    <div class="lk-top">${displayHTML()}<div class="lk-right">${ctlFull()}${underHTML()}</div></div>
+    ${neckBlock({gap:20, r:10})}${pedalRow()}</section>`;
+}
+function viewSheet(){
+  const {m,s,keyP}=C, set=chipSet();
+  const sheet=`<div class="b-head">
+      <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo+', shapes drawn from the capo':''}</p><p class="mood"><b>${m.mood}</b><span>${m.feel3}</span></p></div>
+      ${chipsHTML(set,Object.keys(set))}
+    </div>
+    ${state.chip?`<div class="panel">${chipText(state.chip)}</div>`:''}
+    <p class="prog-note">${state.prog.note||''}</p>
+    <div class="b-bars">${barsHTML('b-bar','p-chord',true)}</div>
+    <p class="key-line">colour = home · white with a heavy ring = ${m.charLabel} · dashed = outside the mode · × muted · ○ open. Click a chord to finger it on the neck.</p>
+    <h3>Melodic ideas · click one to trace it on the neck</h3>
+    <div class="b-licks">${state.licks.map((l,j)=>`<button class="p-lick" data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(l)}${l.note?`<p class="lick-note">${l.note}</p>`:''}</button>`).join('')}</div>
+    <p class="key-line">h hammer-on · p pull-off · / slide · b bend to the next scale note · ~ ring</p>`;
+  return `<section class="board v-sheet" aria-label="Pedalboard and lead sheet">${frame()}
+    <div class="b2-left">${ctlMini()}${pedalRow(5)}${underHTML()}</div>
+    <article class="sheet b-sheet" aria-label="Lead sheet">${sheet}</article>
+    <div class="b2-neck">${neckBlock({gap:24})}</div></section>`;
+}
+function viewNeck(){
+  const {m,s,keyP}=C, set=chipSet(), li=state.lick==null?0:state.lick, l=state.licks[li], side=Object.keys(set).filter(k=>k!=='backing');
+  return `<section class="board v-neck" aria-label="Pedalboard">${frame()}<div class="c-strip">${ctlMini()}${pedalRow(9)}${underHTML()}</div></section>
+    <article class="sheet c-chart" aria-label="Chord changes">
+      <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo:''}</p><p class="mood"><b>${m.mood}</b></p></div>
+      <div class="c-bars">${barsHTML('c-bar','c-chordbtn',false)}</div></article>
+    <section class="neck" aria-label="Fretboard">${neckBlock({gap:30, r:13, big:true})}</section>
+    <div class="c-under">
+      <article class="sheet c-card" aria-label="Melodic ideas"><h3>Melodic ideas · pick one to trace it on the neck</h3>
+        ${l?`<div class="chips left">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}">${x.name}</button>`).join('')}</div>
+        <div class="lick-feel" style="margin-top:8px">${l.name} · ${l.feel}</div>${tabHTML(l)}${l.note?`<p class="lick-note">${l.note}</p>`:''}`:'<p class="empty">No licks for this pairing yet.</p>'}</article>
+      <article class="sheet c-card" aria-label="Backing part"><h3>Backing part</h3><p class="meta">${s.tempo}</p>${rhythmHTML()}
+        ${chipsHTML(set,side,' left')}${state.chip&&state.chip!=='backing'?`<div class="panel">${chipText(state.chip)}</div>`:`<div class="panel"><p>${s.hand}</p></div>`}</article>
+    </div>`;
 }
 
-function render(){ renderControls(); renderNeck(); renderChanges(); renderLines(); }
-
-function swapSheets(fn){
-  const els=[$('changes'),$('lines')];
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ fn(); return; }
-  els.forEach(e=>e.classList.add('swap'));
-  setTimeout(()=>{ fn(); els.forEach(e=>e.classList.remove('swap')); }, 120);
+/* ---------- render ---------- */
+function render(){
+  C=current();
+  const root=$('app'), a=document.activeElement, fk=a&&a.getAttribute?a.getAttribute('data-fk'):null, sc=root.querySelector('.neck-scroll'), left=sc?sc.scrollLeft:0;
+  root.style.setProperty('--mood',`var(--mood-${C.m.id})`); root.style.setProperty('--mood-ink',`var(--mood-${C.m.id}-ink)`);
+  root.dataset.view=state.view;
+  root.innerHTML = state.view==='sheet'?viewSheet():state.view==='neck'?viewNeck():viewRig();
+  if(fk && lastInput==='key'){   // The whole view is redrawn, so a keyboard user gets focus back where it was, or on a control that is always there.
+    const n=root.querySelector(`[data-fk="${fk}"]`)||root.querySelector(fk.startsWith('feel:')?'[data-fk="chan"]':`[data-fk="view:${state.view}"]`);
+    if(n) n.focus({preventScroll:true});
+  }                                // After a mouse click focus is left alone, so the space bar still means Generate.
+  const sc2=root.querySelector('.neck-scroll'); if(sc2&&left) sc2.scrollLeft=left;
+  root.querySelectorAll('[data-knob]').forEach(k=>{   // let the knobs turn from where they were instead of jumping
+    const id=k.dataset.knob, now=+k.dataset.angle, was=state.angles[id];
+    if(was!=null && was!==now){ k.style.setProperty('--angle',was+'deg'); k.getBoundingClientRect(); k.style.setProperty('--angle',now+'deg'); }
+    state.angles[id]=now;
+  });
+  layoutRows();
+}
+/* Size every feel name to its pedal: measure it at a known size, then scale the type to a set share of the pedal's width. [share, largest size] */
+const FIT = {jamband:[.8,37], country:[.74,44], blues:[.82,44], rock:[.84,44], jamaica:[.8,24], soul:[1.14,55], jazz:[.74,44], gypsy:[.68,44]};
+function fitNames(row){
+  row.querySelectorAll('.stomp').forEach(p=>{
+    const n=p.querySelector('.stomp-name'), f=FIT[p.dataset.feel]||[.84,40]; if(!n) return;
+    if(p.classList.contains('feel-new')){ n.style.fontSize='16px'; return; }   // unpainted pedals all carry the same plain lettering
+    n.style.fontSize='20px';
+    const w=n.getBoundingClientRect().width; if(!w) return;
+    n.style.fontSize=Math.min(20*f[0]*p.getBoundingClientRect().width/w, f[1])+'px';
+  });
+}
+/* Cables are measured from where the jacks actually sit. z = how much the row is really scaled on screen (measured, because
+   browsers differ on whether a zoomed element reports zoomed sizes), so the drawing lands on the pedals at any size. */
+function drawCables(row){
+  const u=16, r0=row.getBoundingClientRect(), z=row.offsetWidth?r0.width/row.offsetWidth:1, slots=[...row.querySelectorAll('.slot')], n=slots.length;
+  const R=el=>{ const r=el.getBoundingClientRect(); return {l:(r.left-r0.left)/z, r:(r.right-r0.left)/z, t:(r.top-r0.top)/z, cx:((r.left+r.right)/2-r0.left)/z, cy:((r.top+r.bottom)/2-r0.top)/z}; };
+  const cw=.44*u, hw=.78*u, hh=1.2*u, far=2400;
+  let under='', over='';
+  const cable=(d,w)=>{ under+=`<path class="cb-shadow" d="${d}" stroke-width="${w}" transform="translate(${.12*u},${.24*u})"/>`; over+=`<path class="cb-body" d="${d}" stroke-width="${w}"/><path class="cb-sheen" d="${d}" stroke-width="${w*.55}" transform="translate(${-w*.1},${-w*.1})"/><path class="cb-hi" d="${d}" stroke-width="${w*.16}" transform="translate(${-w*.24},${-w*.24})"/>`; };
+  const plug=(edge,y,side)=>{
+    const sx=side>0?edge:edge-.2*u, hx=side>0?edge+.2*u:edge-.2*u-hw, cx=hx+hw/2, top=y-hh/2;
+    over+=`<rect class="plug-ring" x="${sx}" y="${y-.34*u}" width="${.2*u}" height="${.68*u}"/><path class="plug-relief" d="M${cx},${top+.06*u} L${cx},${top-.4*u}" stroke-width="${cw*1.3}"/>`;
+    over+=`<rect class="plug" x="${hx}" y="${top}" width="${hw}" height="${hh}" rx="${.26*u}"/><rect class="plug-hi" x="${hx+.1*u}" y="${top+.1*u}" width="${.13*u}" height="${hh-.2*u}" rx="${.06*u}"/><circle class="plug-screw" cx="${cx}" cy="${y}" r="${.17*u}"/>`;
+    return [cx, top-.38*u];
+  };
+  for(let i=0;i<n-1;i++){
+    const a=R(slots[i].querySelector('.fx-jack.r')), b=R(slots[i+1].querySelector('.fx-jack.l')), A=plug(a.r,a.cy,1), B=plug(b.l,b.cy,-1), k=1.75*u;
+    cable(`M${A[0]},${A[1]} C${A[0]},${A[1]-k} ${B[0]},${B[1]-k} ${B[0]},${B[1]}`, cw);
+  }
+  const first=R(slots[0].querySelector('.fx-jack.l')), last=R(slots[n-1].querySelector('.fx-jack.r'));
+  const F=plug(first.l,first.cy,-1), L=plug(last.r,last.cy,1), dw=.12*u, step=dw*1.25, by=R(slots[0]).t-.95*u, lane=by-(n-1)*step-1.05*u, q=.8*u;
+  cable(`M${F[0]},${F[1]} L${F[0]},${lane+q} Q${F[0]},${lane} ${F[0]-q},${lane} L${-far},${lane}`, cw);
+  cable(`M${L[0]},${L[1]} L${L[0]},${lane+q} Q${L[0]},${lane} ${L[0]+q},${lane} L${far},${lane}`, cw);
+  // power: a thin lead up from each socket into a bundle that thickens as it runs left, tied at intervals
+  slots.forEach((sl,i)=>{ const d=R(sl.querySelector('.fx-dc')), y=by-(n-1-i)*step, c=.4*u; cable(`M${d.cx},${d.t+.1*u} L${d.cx},${y+c} Q${d.cx},${y} ${d.cx-c},${y} L${-far},${y}`, dw); });
+  slots.forEach((sl,i)=>{ if(n>4&&i%2) return; const x=R(sl).l+1.3*u, yt=by-(n-1-i)*step; over+=`<path class="cb-tie" d="M${x},${yt-dw*1.1} L${x},${by+dw*1.1}" stroke-width="${.2*u}"/>`; });
+  row.insertAdjacentHTML('beforeend', `<svg class="cables" width="${r0.width/z}" height="${r0.height/z}" aria-hidden="true">${under}${over}</svg>`);
+}
+/* Every pedal row is laid out at natural size and zoomed to the room it has. When nine across would be too small it wraps to five or three, without cables. */
+function layoutRows(){
+  document.querySelectorAll('.prow').forEach(row=>{
+    const clip=row.parentNode, compact=clip.classList.contains('mini-row'), cs=getComputedStyle(clip), g=compact?13:26, minZ=compact?.5:.62;
+    const avail=clip.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); if(avail<=0) return;
+    const natural=c=>c*124+(c-1)*g;
+    let cols=compact?+clip.dataset.cols:9;
+    while(cols>3 && avail/natural(cols)<minZ) cols=cols===9?5:3;
+    const z=Math.min(1, avail/natural(cols)), cab=!compact&&cols===9;
+    row.style.setProperty('--cols',cols); row.style.zoom=z; row.classList.toggle('nocab',!cab);
+    fitNames(row);
+    const old=row.querySelector('svg.cables'); if(old) old.remove();
+    if(cab) drawCables(row);
+  });
 }
 
+/* ---------- actions ---------- */
+let toastTimer=0;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
+function announce(){ $('live').textContent=`${pretty(state.key)} ${state.mode.name}, ${state.mode.mood}, ${feel().name}: ${state.prog.name}`; }
 function generate(){
-  if(!state.feel){ note('Pick a feel first'); return; }
   const s=style(), m=state.mode, qk=m.id+'/'+s.id, pool=progsFor(m,s);
+  if(!pool.length){ toast(`No ${feel().name} changes for ${m.name} yet`); return false; }
   if(!state.queues[qk] || !state.queues[qk].length){
     let q=shuffle(pool.map((_,i)=>i));
     if(state.prog && pool[q[0]]===state.prog && q.length>1) q.push(q.shift());
@@ -1258,51 +1926,72 @@ function generate(){
   state.prog=pool[state.queues[qk].shift()];
   state.bars=dressProg(s, m, parseProg(state.prog.bars), Math.random);
   state.licks=pickLicks(m, s, Math.random);
-  state.chord=null;
-  const led=$('genLed'); led.classList.add('on'); setTimeout(()=>led.classList.remove('on'), 260);
-  renderControls(); renderNeck(); swapSheets(()=>{ renderChanges(); renderLines(); });
+  state.chord=null; state.lick=null;
+  state.litUntil=Date.now()+700;
+  setTimeout(()=>{ if(Date.now()>=state.litUntil){ const g=document.querySelector('.gen2'); if(g) g.classList.remove('lit'); } }, 720);
+  render(); announce();
+  return true;
 }
-function note(msg){ state.lastMsg=Date.now()+1800; $('modeSub').textContent=msg; setTimeout(()=>{ if(Date.now()>=state.lastMsg) renderControls(); }, 1850); }
-function setFeel(id){ state.feel=id; generate(); }
+function setFeel(id){
+  const f=FEELS.find(x=>x.id===id); if(!f) return;
+  if(!f.style){ toast(`${f.name}: the changes for this pedal are not written yet`); return; }
+  const was=state.feel; state.feel=id;
+  if(!generate()) state.feel=was;
+}
 function setMode(id){
   const m=MODES.find(x=>x.id===id); if(!m||m===state.mode) return;
-  state.mode=m; KEYS=keysFor(m); state.key=KEYS[state.keyPc]; state.chord=null; state.lastMsg=0;
-  if(state.feel) generate(); else render();
+  const was=state.mode; state.mode=m;
+  if(!progsFor(m,style()).length){ state.mode=was; toast(`No ${feel().name} changes for ${m.name} yet`); return; }
+  KEYS=keysFor(m); state.key=KEYS[state.keyPc];
+  generate();
 }
+function stepMode(d){ setMode(MODES[(MODES.indexOf(state.mode)+d+7)%7].id); }
 function setKey(pc){
   let d=(pc-state.keyPc+12)%12; if(d>6) d-=12;
-  state.keyTurn+=d; state.keyPc=pc; state.key=KEYS[pc]; state.chord=null; render();
+  state.keyTurn+=d; state.keyPc=pc; state.key=KEYS[pc]; render(); announce();
 }
 function stepKey(d){ setKey((state.keyPc+d+12)%12); }
+function setBank(b){ state.bank=b; render(); }
+function setView(v){ state.view=v; render(); }
 
+document.addEventListener('pointerdown', ()=>{ lastInput='mouse'; }, true);
 document.addEventListener('click', e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.feel) setFeel(b.dataset.feel);
-  else if(b.id==='gen') generate();
-  else if(b.dataset.pc) setKey(+b.dataset.pc);
-  else if(b.dataset.mode) setMode(b.dataset.mode);
-  else if(b.id==='keyUp') stepKey(1);
-  else if(b.id==='keyDown') stepKey(-1);
-  else if(b.id==='lblNotes'||b.id==='lblDegs'){ state.labels=b.id==='lblNotes'?'notes':'degs';
-    $('lblNotes').setAttribute('aria-pressed',state.labels==='notes'); $('lblDegs').setAttribute('aria-pressed',state.labels==='degs'); renderNeck(); }
-  else if(b.id==='viewAll'||b.id==='viewShape'){ state.neckView=b.id==='viewShape'?'shape':'all';
-    $('viewAll').setAttribute('aria-pressed',state.neckView==='all'); $('viewShape').setAttribute('aria-pressed',state.neckView==='shape'); renderNeck(); }
-  else if(b.dataset.tok){ const id=+b.dataset.ci;
-    state.chord = state.chord&&state.chord.id===id ? null : Object.assign(chordInfo(state.key,state.mode,b.dataset.tok),{id});
-    $('changes').querySelectorAll('.chord').forEach(c=>c.setAttribute('aria-pressed', !!state.chord && +c.dataset.ci===state.chord.id));
-    renderNeck(); }
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(d.feel) setFeel(d.feel);
+  else if(d.gen) generate();
+  else if(d.chan) setBank(state.bank==='A'?'B':'A');
+  else if(d.pc!=null) setKey(+d.pc);
+  else if(d.mode) setMode(d.mode);
+  else if(d.step) stepKey(+d.step);
+  else if(d.mstep) stepMode(+d.mstep);
+  else if(d.view) setView(d.view);
+  else if(d.pane){ state.pane=d.pane; render(); }
+  else if(d.chip){ state.chip=state.chip===d.chip?null:d.chip; render(); }
+  else if(d.neck){ state.neckView=d.neck; state.chord=null; state.lick=null; render(); }
+  else if(d.lbl){ state.labels=d.lbl; render(); }
+  else if(d.ci!=null){ const i=+d.ci; state.chord=state.chord===i?null:i; if(state.chord!=null) state.lick=null; render(); }
+  else if(d.li!=null){ const i=+d.li; state.lick=state.lick===i?null:i; if(state.lick!=null) state.chord=null; render(); }
 });
 document.addEventListener('keydown', e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  const onButton=document.activeElement && document.activeElement.tagName==='BUTTON';
-  if(e.key>='1' && e.key<='8'){ setFeel(STYLES[+e.key-1].id); }
-  else if((e.key===' ' && !onButton) || e.key==='g' || e.key==='G'){ e.preventDefault(); const g=$('gen'); g.classList.add('is-active'); setTimeout(()=>g.classList.remove('is-active'),120); generate(); }
-  else if(e.key==='m' || e.key==='M'){ const i=MODES.indexOf(state.mode); setMode(MODES[(i+(e.shiftKey?6:1))%7].id); }
-  else if(e.key==='ArrowRight'){ e.preventDefault(); stepKey(1); }
-  else if(e.key==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }
+  const t=e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
+  const onButton=document.activeElement && document.activeElement.tagName==='BUTTON', k=e.key;
+  lastInput='key';
+  if(e.repeat && !k.startsWith('Arrow')) return;
+  if(k.length===1 && k>='1' && k<='9'){ const f=FEELS.filter(x=>x.bank===state.bank)[+k-1]; if(f) setFeel(f.id); }
+  else if((k===' ' && !onButton) || k==='g' || k==='G'){ e.preventDefault(); generate(); }
+  else if(k==='m' || k==='M') stepMode(e.shiftKey?-1:1);
+  else if(k==='c' || k==='C') setBank(state.bank==='A'?'B':'A');
+  else if(k==='v' || k==='V') setView(VIEWS[(VIEWS.findIndex(x=>x[0]===state.view)+1)%VIEWS.length][0]);
+  else if(k==='ArrowRight'){ e.preventDefault(); stepKey(1); }
+  else if(k==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }
 });
+let resizeTimer=0;
+addEventListener('resize', ()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(layoutRows,80); });
 
-buildPedals(); render();
+generate();
+/* the pedal names are sized by measuring them, so measure again once the lettering fonts have arrived */
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>Promise.all(TRY_FONTS.map(f=>document.fonts.load('20px "'+f+'"').catch(()=>0)))).then(layoutRows);
 </script>
 </body>
 </html>
