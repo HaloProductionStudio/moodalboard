@@ -80,6 +80,32 @@ Source: NI End User License Agreement, version 2026-07-01, section 3.7, and NI's
 - Firefox and Safari are untested. Firefox may refuse the microphone when its sample rate differs from the output's.
 - A four-minute stereo take uses a few hundred MB of memory while it is being cut. Fine on this PC; a phone may not manage it.
 
+## Sound (started 2026-12-04)
+
+Ryan's direction, in his words: "be creative, let's unleash the full power of what we have here". Two lanes, both wanted:
+
+1. **NI lane, tailored to the lessons.** Our own code writes the band's parts as MIDI from the same chord chart the app shows; Kontakt plays them; a finished mix is bounced. Sound test 1 is Funk (his favourite feel).
+2. **Suno lane, raw backing tracks.** Prompted in Suno on his Pro plan, which he says covers all commercial use. Not started. Read Suno's current terms before anything public.
+
+**Sound test 1 result (2026-12-04):** the five A Dorian Funk charts are bounced (`sound/tracks/`, 9.6 s loops at 100 bpm, Abbey Road 70s Tight Kit, Scarbee MM-Bass, Scarbee Clavinet). In the app, on A Dorian + Funk, a **Band** key appears in the display header (key B) and plays the loop for the chart on screen; it stops when the chart changes. Rig view only, local address or website only. Measured: seamless join, parts on the written steps, mix about -15 dB average. NOT YET HEARD BY RYAN: his ear decides the parts, the sounds and the balance.
+
+How the NI lane works (all in `sound/`):
+
+- `make/band.py` writes drums, bass and keys for a chart. `python band.py` also drops a `.mid` in `sound/midi/` for opening in Studio One.
+- `make/kload.py "<instrument .nki>" <name>` loads an instrument into Kontakt with nobody at the mouse and saves it as `patches/<name>.kstate`. Run once per instrument.
+- `make/render.py <feel> "<chart>" <key> <name>` bounces `tracks/<feel>_<key>_<name>.wav` and `.ogg`: one seamless loop, full mix only.
+- `RESEARCH-funk.md` holds the rules the Funk parts are written from (James Brown's drummers, Bootsy, Stevie Wonder, Prince and the rest of his list) and which free material we may use.
+- The renderer is the free tool `pedalboard` (Spotify), installed 2026-12-04 inside Claude's own Python only. Scripts must be run from a Claude session; they will not import from a normal terminal.
+- Traps, each one cost time: Kontakt plays silence until the script has let it finish starting (`kload.pump`); a render with `reset=True` silences it again; the file drop must go to Kontakt's own inner panel; each Kontakt takes about 90 seconds to start.
+- Licence rule built into `render.py`: only the full mix is kept, never single instruments.
+
+Queued by Ryan during the test, not started (each is its own piece of work):
+
+- Lessons on Django Reinhardt for the Gypsy Jazz feel.
+- Go back through all the free Marbin lessons for anything else that fits the board.
+- "Get those tabs then translate into NI": turn lesson material into parts played by the NI instruments. Method only: other people's tabs and transcriptions are not copied into the product.
+- He offered to answer any question about instrumentation: ask him.
+
 ## Open, for Ryan to rule
 
 - Should the logo mark follow the mood colour (it does now), or stay one colour?

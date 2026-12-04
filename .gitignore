@@ -1,2 +1,5 @@
 # personal-use font files are not redistributable: keep them local
 lab/fonts/*/
+sound/.work/
+sound/tracks/*.wav
+sound/make/__pycache__/

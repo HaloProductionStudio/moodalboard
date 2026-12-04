@@ -860,6 +860,9 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .lg-shape{fill:color-mix(in oklch, var(--color-root) 16%, transparent); stroke:var(--color-root); stroke-width:6; stroke-linejoin:round}
 .lg-dot{fill:var(--lx-ice)} .lg-home{fill:var(--color-root)} .lg-hot{fill:var(--lx-white-hot)}
 .lx-badge{margin-right:16px}   /* clear of the corner screw */
+.band-key{margin-left:10px; border:0; border-radius:5px; padding:2px 9px 3px; font:600 11px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--lx-ice); background:oklch(22% 0.03 350); box-shadow:inset 0 0 0 1px color-mix(in oklch, var(--lx-ice) 45%, transparent)}
+.band-key[aria-pressed="true"]{background:var(--lx-ice); color:oklch(16% 0.02 350)}
+.band-key.wait{opacity:.6}
 .lx-badge .logo{height:20px}
 .scr-bar.split .scr-chord small i{display:none}
 .brandtab{padding:5px 12px}
@@ -2017,7 +2020,7 @@ const chipsHTML = (set, keys, cls) => `<div class="chips${cls||''}">${keys.map(k
 /* ---------- the three views ---------- */
 function displayHTML(){
   const {m,s,keyP}=C, many=state.bars.length>4||state.bars.some(b=>b.length>1);
-  const chords=`<div class="scr-head"><span><b>${keyP} ${m.name}</b> · ${m.mood} · ${feel().name}</span><span>${state.prog.name} · ${state.bars.length} bars${C.capo?' · capo '+C.capo:''}${C.area?' · '+C.area.form+' area':''}</span></div>
+  const chords=`<div class="scr-head"><span><b>${keyP} ${m.name}</b> · ${m.mood} · ${feel().name}</span><span>${state.prog.name} · ${state.bars.length} bars${C.capo?' · capo '+C.capo:''}${C.area?' · '+C.area.form+' area':''}${bandKeyHTML()}</span></div>
     <div class="scr-bars${many?' many':''}">${barsHTML('scr-bar','scr-chord',!many)}</div>${many?`<div class="scr-shapes">${shapesHTML()}</div>`:''}`;
   let side='';
   if(state.pane==='licks'){
@@ -2075,6 +2078,7 @@ function viewNeck(){
 /* ---------- render ---------- */
 function render(){
   C=current();
+  if(band.src && (!bandTrack() || bandTrack().file!==band.file)) bandStop();   // the band stops when the chart under it changes
   const root=$('app'), a=document.activeElement, fk=a&&a.getAttribute?a.getAttribute('data-fk'):null, sc=root.querySelector('.neck-scroll'), left=sc?sc.scrollLeft:0;
   root.style.setProperty('--mood',`var(--mood-${C.m.id})`); root.style.setProperty('--mood-ink',`var(--mood-${C.m.id}-ink)`);
   root.dataset.view=state.view;
@@ -2390,6 +2394,35 @@ function loopClear(){
   loop.buf=null; loop.raw=null; loop.state='empty'; loopPaint();
 }
 
+/* ---------- band (sound test 1, 2026-12-04) ----------
+   A backing track bounced from our own MIDI through real instruments (see sound/). The app plays the file as a seamless loop
+   when one exists for exactly this feel, mood, key and chart; sound/tracks/index.json lists them. The list is only read from
+   the local address or a website: a page opened as a file is not allowed to fetch it. */
+const band = {list:[], bufs:{}, src:null, file:null, gain:null, loading:null};
+function bandTrack(){ return state.prog ? band.list.find(t=>t.feel===state.feel && t.mode===state.mode.id && t.key===state.key && t.prog===state.prog.name) || null : null; }
+function bandKeyHTML(){ const t=bandTrack(); if(!t) return ''; const on=!!band.src&&band.file===t.file;
+  return `<button class="band-key${band.loading===t.file?' wait':''}" data-band="1" data-fk="band" aria-pressed="${on}" title="${on?'Stop the band (B)':'Play the band on this chart: drums, bass and clavinet at '+t.bpm+' bpm (B)'}">${on?'■':'▶'} Band</button>`; }
+function bandStop(){ if(band.src){ try{ band.src.stop(); }catch(e){} try{ band.src.disconnect(); }catch(e){} } band.src=null; band.file=null; }
+async function bandToggle(){
+  const t=bandTrack(); if(!t){ toast('No band track for this chart yet.'); return; }
+  if(band.src && band.file===t.file){ bandStop(); render(); return; }
+  bandStop();
+  try{
+    if(!loop.ctx){ loop.ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); loop.out=loop.ctx.createGain(); loop.out.connect(loop.ctx.destination); }
+    if(loop.ctx.state!=='running') await loop.ctx.resume();
+    band.loading=t.file; render();
+    let buf=band.bufs[t.file];
+    if(!buf){ const r=await fetch('sound/tracks/'+t.file); if(!r.ok) throw new Error('missing'); buf=band.bufs[t.file]=await loop.ctx.decodeAudioData(await r.arrayBuffer()); }
+    const now=bandTrack();
+    if(band.loading!==t.file || !now || now.file!==t.file){ if(band.loading===t.file) band.loading=null; render(); return; }   // the chart changed while it loaded
+    band.loading=null;
+    if(!band.gain){ band.gain=loop.ctx.createGain(); band.gain.gain.value=0.9; band.gain.connect(loop.ctx.destination); }
+    const src=loop.ctx.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(band.gain); src.start();
+    band.src=src; band.file=t.file; render();
+  }catch(err){ band.loading=null; toast('The band track could not be played.'); render(); }
+}
+if(location.protocol!=='file:') fetch('sound/tracks/index.json').then(r=>r.ok?r.json():[]).then(l=>{ if(Array.isArray(l)){ band.list=l; if(state.prog) render(); } }).catch(()=>{});
+
 /* ---------- actions ---------- */
 let toastTimer=0;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
@@ -2453,6 +2486,7 @@ document.addEventListener('click', e=>{
   else if(d.step) stepKey(+d.step);
   else if(d.mstep) stepMode(+d.mstep);
   else if(d.view) setView(d.view);
+  else if(d.band) bandToggle();
   else if(d.loop){ if(b.getAttribute('aria-disabled')==='true'){ if(d.loop==='play') loopToggle(); } else if(d.loop==='rec') loopRec(); else if(d.loop==='play') loopToggle(); else if(d.loop==='snap') loopSnap(); else loopClear(); }
   else if(d.pane){ state.pane=d.pane; render(); }
   else if(d.chip){ state.chip=state.chip===d.chip?null:d.chip; render(); }
@@ -2478,6 +2512,7 @@ document.addEventListener('keydown', e=>{
   else if(k==='r' || k==='R') loopRec();
   else if(k==='p' || k==='P') loopToggle();
   else if(k==='e' || k==='E') loopSnap();
+  else if(k==='b' || k==='B') bandToggle();
   else if(k==='v' || k==='V') setView(VIEWS[(VIEWS.findIndex(x=>x[0]===state.view)+1)%VIEWS.length][0]);
   else if(k==='ArrowRight'){ e.preventDefault(); stepKey(1); }
   else if(k==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }
