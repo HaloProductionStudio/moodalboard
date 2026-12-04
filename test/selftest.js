@@ -5,7 +5,7 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = /\/\*DATA-START\*\/([\s\S]*?)\/\*DATA-END\*\//.exec(html);
 if (!m) { console.error('DATA block not found'); process.exit(1); }
-const api = new Function(m[1] + '; return {MODES, QUAL, STYLES, PALETTE, TUNING, OPEN_PC, keysFor, modeInfo, chordInfo, parseProg, parseTok, lickShift, renderTab, lickOutside, lickPitches, allLicks, pickLicks, capoTip, capoInfo, keyParts, degNote, degSemis, dressProg, dressOptions, progsFor, baseType, chordVoicing, progVoicings};')();
+const api = new Function(m[1] + '; return {MODES, QUAL, STYLES, PALETTE, TUNING, OPEN_PC, keysFor, modeInfo, chordInfo, parseProg, parseTok, lickShift, renderTab, lickOutside, lickPitches, allLicks, pickLicks, capoTip, capoInfo, keyParts, degNote, degSemis, dressProg, dressOptions, progsFor, baseType, chordVoicing, progVoicings, masterShape};')();
 const { MODES, QUAL, STYLES } = api;
 const verbose = process.argv.includes('--verbose');
 let fails = 0;
@@ -138,6 +138,19 @@ console.log('\n--- Sample tab: Lydian "Sharp-four hang" in A, then Phrygian "Hal
   const mode = MODES.find(x => x.id === mid), l = api.allLicks(mode, STYLES[0])[li];
   console.log(api.renderTab(l.ev, api.lickShift(l.ev, pc)).join('\n\n') + '\n');
 });
+
+// 9. The one master shape: in every mode and key it sits on the neck, holds only notes of the mode, and
+//    holds all seven of them.
+let shapeChecks = 0;
+MODES.forEach(mode => api.keysFor(mode).forEach((k, pc) => {
+  shapeChecks++;
+  const sh = api.masterShape(pc, mode), mi = api.modeInfo(k, mode), got = new Set();
+  if (sh.lo < 0 || sh.hi > 15) fail(`${mode.id} ${k}: master shape at frets ${sh.lo}-${sh.hi}`);
+  for (let s = 1; s <= 6; s++) sh.frets[s].forEach(f => { const p = (api.TUNING[s] + f) % 12; got.add(p); if (!mi.byPc[p]) fail(`${mode.id} ${k}: master shape has a note outside the mode`); });
+  if (got.size !== 7) fail(`${mode.id} ${k}: master shape holds ${got.size} different notes`);
+  if (!mode.listen || mode.listen.length < 2 || !mode.feel3) fail(`${mode.id}: missing feel words or listening list`);
+}));
+console.log(shapeChecks + ' master shapes checked');
 
 console.log(fails ? `\n${fails} FAILURE(S)` : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);
