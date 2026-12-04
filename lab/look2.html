@@ -20,6 +20,7 @@
   --color-bl-1:oklch(46% 0.14 255); --color-bl-2:oklch(34% 0.12 258); --color-bl-ink:oklch(93% 0.04 92);
   --color-ct-1:oklch(72% 0.09 70);  --color-ct-2:oklch(56% 0.1 58);   --color-ct-3:oklch(40% 0.08 50); --color-ct-ink:oklch(26% 0.05 45); --color-ct-stitch:oklch(92% 0.04 88);
   --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
+  --color-rk2-1:oklch(72% 0.19 52); --color-rk2-2:oklch(60% 0.2 40); --color-rk2-ink:oklch(15% 0.02 50);
   --color-jm-1:oklch(55% 0.15 150); --color-jm-2:oklch(84% 0.16 95);  --color-jm-3:oklch(55% 0.2 27);   --color-jm-ink:oklch(18% 0.02 95);
   /* one colour per mood, spread round the wheel; -ink is the text colour that reads on top of it */
   --mood-ionian:oklch(88% 0.17 100);     --mood-ionian-ink:oklch(22% 0.04 100);
@@ -32,7 +33,7 @@
   --lx-ice:oklch(92% 0.045 195); --lx-ice-dim:oklch(92% 0.045 195 / .55); --lx-ice-line:oklch(92% 0.045 195 / .26);
   --lx-tone:oklch(70% 0.025 200); --lx-white-hot:oklch(100% 0 0);
   --lx-gen-off:oklch(40% 0.05 240); --lx-gen-on:oklch(90% 0.1 230); --lx-gen-glow:oklch(72% 0.17 240);
-  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(84% 0.15 92); --glow-country:oklch(80% 0.12 70); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
+  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(76% 0.18 50); --glow-country:oklch(80% 0.12 70); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
   --glow-funk:oklch(70% 0.2 312); --glow-soul:oklch(68% 0.2 28); --glow-jamband:oklch(80% 0.14 190); --glow-jamaica:oklch(82% 0.17 135);
 }
 .lk{max-width:1400px; margin:0 auto; padding:14px 20px 60px; display:grid; gap:16px;
@@ -43,11 +44,11 @@
 
 /* new paints, in the same hand as the original eight */
 .feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.05em; background:linear-gradient(165deg, var(--color-bl-1), var(--color-bl-2))}
-.feel-blues .art{left:13px; top:0; bottom:0; width:13px; background:linear-gradient(90deg, var(--color-bl-ink) 0 4px, transparent 4px 9px, var(--color-bl-ink) 9px 13px); opacity:.85}
+.feel-blues .art{display:none}
 .feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Rockwell Extra Bold","Rockwell",Georgia,serif; --name-scale:.9; --name-track:.01em; background:radial-gradient(ellipse 95% 80% at 50% 38%, var(--color-ct-1) 0 30%, var(--color-ct-2) 78%, var(--color-ct-3) 100%)}
 .feel-country .art{inset:8px 8px 12px; border:2px dashed var(--color-ct-stitch); border-radius:9px; opacity:.9}
 .feel-metal{--enc-ink:var(--color-mt-ink); --name-font:"Old English Text MT","Stencil",serif; --name-scale:1.42; --name-case:none; --name-track:0; background:linear-gradient(160deg, var(--color-mt-1), var(--color-mt-2) 62%)}
-.feel-metal .art{inset:0; border-radius:inherit; background:linear-gradient(118deg, transparent 0 60%, var(--color-mt-3) 60% 65%, transparent 65% 70%, var(--color-mt-3) 70% 72.5%, transparent 72.5%)}
+.feel-metal .art{display:none}
 .feel-jamaica{--enc-ink:var(--color-jm-ink); --name-font:"Showcard Gothic","Cooper Black",sans-serif; --name-scale:.95; --name-track:.02em; background:linear-gradient(180deg, var(--color-jm-1) 0 21%, var(--color-jm-2) 21% 56%, var(--color-jm-3) 56%)}
 
 /* dialed-in details on every stompbox */
@@ -56,7 +57,8 @@
 .slot .stomp-num{bottom:20px; right:11px}
 .slot .stomp-name{margin-top:12px; line-height:1}
 .slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
-/* Rock: no caution stripe. Plain black, big white name. */
+/* Rock: no caution stripe. Hot orange with heavy black poster lettering, so it stands apart from Metal. */
+.slot .feel-rock{--enc-ink:var(--color-rk2-ink); --name-font:"Haettenschweiler",Impact,"Arial Narrow",sans-serif; --name-track:.04em; background:linear-gradient(165deg, var(--color-rk2-1), var(--color-rk2-2))}
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
 /* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
@@ -288,7 +290,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .84 : p.classList.contains('feel-country') ? .66 : p.classList.contains('feel-blues') ? .68 : p.classList.contains('feel-jamaica') ? .8 : .86;
+    const share = p.classList.contains('feel-jamband') ? .84 : p.classList.contains('feel-country') ? .66 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .62 : p.classList.contains('feel-jamaica') ? .8 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
