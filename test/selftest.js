@@ -152,5 +152,72 @@ MODES.forEach(mode => api.keysFor(mode).forEach((k, pc) => {
 }));
 console.log(shapeChecks + ' master shapes checked');
 
+// 10. CAGED, after Dani Rabin (Marbin). Grips hold exactly their triad; every mode and key has five areas in
+//     C-A-G-E-D order up the neck, each holding the home grip and all seven notes of the mode and nothing else;
+//     the forms a progression takes in each area match the tables he gives in his lessons; licks moved into an
+//     area keep their notes.
+const cg = new Function(m[1] + '; return {CAGED_ORDER, CAGED_GRIPS, CAGED_SCALE, triadKind, modeKind, cagedGrips, cagedAreas, cagedVoicing, lickInArea};')();
+const TRIAD = { maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], pow: [0, 7] };
+Object.keys(cg.CAGED_GRIPS).forEach(kind => cg.CAGED_ORDER.forEach(form => {
+  const [ref, offs] = cg.CAGED_GRIPS[kind][form], got = new Set(), pl = offs.filter(x => x != null);
+  offs.forEach((o, i) => { if (o == null) return; const rel = ((api.TUNING[6 - i] + o - api.TUNING[ref]) % 12 + 12) % 12; got.add(rel); if (!TRIAD[kind].includes(rel)) fail(`CAGED ${kind} ${form} grip: string ${6 - i} is not a chord tone`); });
+  if (got.size !== TRIAD[kind].length) fail(`CAGED ${kind} ${form} grip holds ${got.size} different tones`);
+  if (Math.max(...pl) - Math.min(...pl) > 3) fail(`CAGED ${kind} ${form} grip spans more than four frets`);
+  if (pl.length < (kind === 'pow' ? 3 : 4)) fail(`CAGED ${kind} ${form} grip has too few strings`);
+}));
+let areaChecks = 0;
+MODES.forEach(mode => api.keysFor(mode).forEach((k, pc) => {
+  const areas = cg.cagedAreas(pc, mode), mi = api.modeInfo(k, mode), where = `${mode.id} ${k}`;
+  if (areas.length !== 5) { fail(`${where}: ${areas.length} CAGED areas`); return; }
+  const order = areas.map(a => a.form).join(''), cyc = 'CAGEDCAGED';
+  if (!cyc.includes(order)) fail(`${where}: areas run ${order}, not in C-A-G-E-D order`);
+  areas.forEach(a => {
+    areaChecks++;
+    const got = new Set();
+    if (a.lo < 0 || a.hi > 15 || a.hi - a.lo > 4) fail(`${where} ${a.form} area: frets ${a.lo}-${a.hi}`);
+    for (let st = 1; st <= 6; st++) { if (a.frets[st].length < 2) fail(`${where} ${a.form} area: string ${st} has ${a.frets[st].length} note(s)`);
+      a.frets[st].forEach(f => { const p2 = (api.TUNING[st] + f) % 12; got.add(p2); if (!mi.byPc[p2]) fail(`${where} ${a.form} area has a note outside the mode`); }); }
+    if (got.size !== 7) fail(`${where} ${a.form} area holds ${got.size} different notes`);
+    a.grip.forEach((f, i) => { if (f != null && !a.frets[6 - i].includes(f)) fail(`${where} ${a.form} area: the grip is not inside the area`); });
+    const tones = new Set(a.grip.map((f, i) => f == null ? null : ((api.TUNING[6 - i] + f - pc) % 12 + 12) % 12).filter(x => x != null));
+    if ([...tones].sort().join() !== TRIAD[a.kind].slice().sort().join()) fail(`${where} ${a.form} area: grip tones ${[...tones]}`);
+  });
+}));
+// His tables, key of C: the form each chord takes in the area named by the I chord's form.
+const MARBIN = { A: { '4:': 'D', '5:': 'E', '6:m': 'G', '2:m': 'C', '3:m': 'D' }, G: { '4:': 'C', '5:': 'D', '6:m': 'E', '2:m': 'A', '3:m': 'C' },
+  E: { '4:': 'A', '5:': 'C', '6:m': 'D', '2:m': 'G', '3:m': 'A' }, D: { '4:': 'G', '5:': 'A', '6:m': 'C', '2:m': 'E', '3:m': 'G' }, C: { '4:': 'E', '5:': 'G', '6:m': 'A', '2:m': 'D', '3:m': 'E' } };
+const ion = MODES.find(x => x.id === 'ionian');
+cg.cagedAreas(0, ion).forEach(a => Object.keys(MARBIN[a.form]).forEach(tok => {
+  const v = cg.cagedVoicing('C', ion, tok, a);
+  if (!v || v.form !== MARBIN[a.form][tok]) fail(`C major, ${a.form} area: ${tok} came out as the ${v && v.form} form, his table says ${MARBIN[a.form][tok]}`);
+}));
+// Every chord of every progression finds a grip in every area, mostly inside it, and built on the right triad.
+let gripChecks = 0, lickMoves = 0, lickStay = 0;
+MODES.forEach(mode => STYLES.forEach(st => api.progsFor(mode, st).forEach(pr => [0, 4, 9].forEach(pc => {
+  const k = api.keysFor(mode)[pc], bars = api.dressProg(st, mode, api.parseProg(pr.bars), () => 0.5);
+  cg.cagedAreas(pc, mode).forEach(a => new Set(bars.flat()).forEach(tok => {
+    gripChecks++;
+    const v = cg.cagedVoicing(k, mode, tok, a), t = api.parseTok(tok), root = api.degNote(k, t.deg).pc;
+    if (!v) { fail(`${mode.id} ${k} ${st.id} ${tok}: no CAGED grip in the ${a.form} area`); return; }
+    const pl = v.frets.filter(f => f != null), off = pl.filter(f => f < a.lo - 2 || f > a.hi + 2).length;
+    if (off) fail(`${mode.id} ${k} ${st.id} ${tok}: ${v.form} grip at ${shapeText(v)} sits away from the ${a.form} area (frets ${a.lo}-${a.hi})`);
+    v.frets.forEach((f, i) => { if (f == null) return; const rel = ((api.TUNING[6 - i] + f - root) % 12 + 12) % 12; if (!TRIAD[v.kind].includes(rel)) fail(`${mode.id} ${k} ${tok}: CAGED grip has a wrong note`); });
+  }));
+}))));
+MODES.forEach(mode => STYLES.forEach(st => api.allLicks(mode, st).forEach(l => [0, 4, 9].forEach(pc => {
+  const sh = api.lickShift(l.ev, pc), want = l.ev.filter(e => !e.bar).map(e => e.notes.map(n => (api.TUNING[n.s] + n.f + sh) % 12).sort().join('.')).join(' ');
+  cg.cagedAreas(pc, mode).forEach(a => {
+    const ev = cg.lickInArea(l.ev, sh, a);
+    if (!ev) { lickStay++; return; }
+    lickMoves++;
+    const got = ev.filter(e => !e.bar).map(e => e.notes.map(n => (api.TUNING[n.s] + n.f) % 12).sort().join('.')).join(' ');
+    if (got !== want) fail(`${mode.id} ${st.id} "${l.name}" key ${pc}: moved into the ${a.form} area it plays different notes`);
+    if (ev.length !== l.ev.length) fail(`${mode.id} ${st.id} "${l.name}": moved lick lost events`);
+    ev.forEach(e => { if (e.bar) return; const ss = e.notes.map(n => n.s); if (new Set(ss).size !== ss.length) fail(`"${l.name}": two notes on one string`);
+      e.notes.forEach(n => { if (n.f < 0 || n.f > 16 || n.f < a.lo - 1 || n.f > a.hi + 1) fail(`"${l.name}" in the ${a.form} area: fret ${n.f}`); }); });
+  });
+}))));
+console.log(`${areaChecks} CAGED areas, ${gripChecks} chord grips in areas checked; licks moved into an area ${lickMoves} times, ${lickStay} did not fit`);
+
 console.log(fails ? `\n${fails} FAILURE(S)` : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);

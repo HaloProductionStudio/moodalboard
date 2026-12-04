@@ -764,7 +764,11 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .poly-lab{font:11px var(--font-mono); fill:var(--color-screen-dim); text-anchor:middle} .poly-lab.root{fill:var(--color-root)} .poly-lab.char{fill:var(--color-char)}
 .pm{display:grid; justify-items:center; gap:4px; text-align:center}
 .pm-mood{font:700 25px/1 var(--font-display); font-stretch:80%; color:var(--color-root); text-shadow:0 0 12px color-mix(in oklch, var(--color-root) 55%, transparent)}
-.lk .screen .cd-dot{fill:var(--lx-tone)} .lk .screen .cd-dot.root{fill:var(--color-root)} .lk .screen .cd-dot.char{fill:var(--lx-white-hot); filter:drop-shadow(0 0 3px var(--lx-white-hot))}
+.lk .screen .cd-dot{fill:var(--lx-ice)} .lk .screen .cd-open{stroke:var(--lx-ice); stroke-width:1.6} .lk .screen .cd-open.root{fill:var(--color-root); stroke:var(--color-root)}
+.cd-ring{fill:none; stroke:var(--color-ink); stroke-width:1.5}
+.lk .screen .cd-ring{stroke:var(--lx-white-hot); stroke-width:1.3; opacity:.9}
+.lk .screen .cd-line{stroke:color-mix(in oklch, var(--lx-ice) 38%, transparent)}
+.lk .screen .cd-dot.root{fill:var(--color-root)} .lk .screen .cd-dot.char{fill:var(--lx-white-hot); filter:drop-shadow(0 0 3px var(--lx-white-hot))}
 .lk .readout-sub .six{color:var(--lx-white-hot); text-shadow:0 0 6px var(--lx-white-hot)}
 .lk .readout-main, .lk .readout-mood{transition:color var(--dur-2) var(--ease-out)}
 .lk .rot-label[aria-pressed="true"]{box-shadow:0 0 10px color-mix(in oklch, var(--color-root) 60%, transparent)}
@@ -823,11 +827,16 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .pm .poly{display:block}
 .neckbox{display:grid; gap:4px; min-width:0}
 .neck-foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px}
-.neck-foot .neck-cap{margin:0; font-size:12px; min-height:0}
+.neck-foot .neck-cap{margin:0; font-size:12px; min-height:0; flex:1 1 320px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .neck-foot .neck-opts{align-items:center; gap:8px}
 .nk-leg{display:inline-flex; align-items:center; gap:5px; font:11px var(--font-mono); color:var(--color-legend-dim)}
 .nk-leg .swatch{width:10px; height:10px; margin-left:7px}
-.neck-foot .seg button{padding:3px 9px; min-height:24px; font-size:10.5px}
+.neck-foot .seg button{padding:3px 8px; min-height:24px; font-size:10.5px}
+.neck-foot .neck-opts{flex:none}
+.nk-dot.soft{opacity:.62}
+.scr-chord small u, .p-chord small u, .c-chordbtn small u{text-decoration:none}
+.scr-bars.many .scr-chord small u span, .split small u span{display:none}
+.nk-area{fill:color-mix(in oklch, var(--color-root) 9%, transparent); stroke:color-mix(in oklch, var(--color-root) 55%, transparent); stroke-width:1.5; stroke-dasharray:5 4}
 .swatch.tone{background:var(--lx-tone)}
 .swatch.char{background:var(--lx-white-hot); box-shadow:0 0 5px var(--lx-white-hot)}
 /* neck notes: home in the mood colour, the mode's own note white-hot, the rest a quiet grey-blue */
@@ -838,6 +847,23 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .lk .nk-dot.char circle{fill:var(--lx-white-hot); filter:drop-shadow(0 0 4px var(--lx-white-hot))}
 .lk .nk-dot.out circle{fill:var(--color-out)}
 .nk-capo{fill:var(--color-metal-2); stroke:var(--color-metal-3); stroke-width:1}
+
+/* looper */
+.lx-key{padding:8px 13px 9px 23px}
+.lx-key::before{left:9px}
+.lx-key[aria-disabled="true"]{opacity:.42; cursor:not-allowed}
+.looper{display:flex; align-items:center; gap:8px; margin-left:6px; padding-left:14px; border-left:1px solid var(--color-board-edge)}
+.lp-rec[aria-pressed="true"]::before, .lp-rec.wait::before{background:var(--lx-led); box-shadow:0 0 6px 1px var(--lx-led)}
+.lp-rec.wait::before{animation:lp-blink .5s steps(2,jump-none) infinite}
+@keyframes lp-blink{from{opacity:1} to{opacity:.15}}
+.lp-meter{flex:none; width:62px; height:8px; border-radius:4px; overflow:hidden; background:oklch(10% 0.004 260); box-shadow:inset 0 1px 2px var(--lx-black-70), 0 1px 0 var(--lx-white-12)}
+.lp-meter i{display:block; width:0; height:100%; background:var(--color-led-go)}
+.looper.rec .lp-meter i{background:var(--lx-led)}
+.lp-time{flex:none; min-width:74px; font:11px var(--font-mono); color:var(--color-legend-dim); white-space:nowrap}
+.loopbar{flex-wrap:wrap}
+.loopbar .looper{margin-left:0; padding-left:0; border-left:0}
+.v-neck .loopbar{justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){ .lp-rec.wait::before{animation:none} }
 
 /* Sheet view */
 .lk .board.v-sheet{display:grid; grid-template-columns:420px minmax(0,1fr); gap:14px 18px; align-items:start; padding-top:24px}
@@ -1566,6 +1592,112 @@ function masterShape(keyPc, mode){
   const parentPc=(keyPc+mode.parentOffset)%12; let p=(parentPc-4+12)%12; if(p<1) p+=12;
   return {parentPc, lo:p-1, hi:p+2, frets:{6:[p-1,p,p+2], 5:[p-1,p,p+2], 4:[p-1,p+1,p+2], 3:[p-1,p+1,p+2], 2:[p,p+2], 1:[p-1,p]}};
 }
+
+/* ---------- CAGED ----------
+   The foundation, after the approach Dani Rabin of Marbin teaches in his free lessons ("CAGED for Adults",
+   "Everyone Teaches Modes WRONG Except Me", "The BEST Arpeggio System" and others). His ideas, our own code and drawings:
+   - Five chord forms, C A G E D, always in that order up the neck. A form is an area of the neck, not only a grip.
+   - Minor forms are the major forms with the third lowered; diminished forms are the minor forms with the fifth lowered.
+   - Build order inside an area: the root octaves, then the chord, then the chord as an arpeggio, then the scale around it.
+   - A mode is a scale heard against a tonal centre, so each area shows the home chord with the mode around it.
+   - A whole progression can be played in one area: every chord takes whichever of its five forms falls there.
+   Grips: [string the root is on, fret offsets from the root's fret, low E to high e]. x = not played. */
+const CAGED_ORDER = ['C','A','G','E','D'];
+const CAGED_GRIP_SRC = {
+  maj:{C:[5,'x 0 -1 -3 -2 -3'], A:[5,'x 0 2 2 2 0'], G:[6,'0 -1 -3 -3 -3 0'], E:[6,'0 2 2 1 0 0'], D:[4,'x x 0 2 3 2']},
+  min:{C:[5,'x 0 -2 -3 -2 x'],  A:[5,'x 0 2 2 1 0'], G:[6,'0 -2 -3 -3 0 0'],  E:[6,'0 2 2 0 0 0'], D:[4,'x x 0 2 3 1']},
+  dim:{C:[5,'x 0 -2 x -2 -1'],  A:[5,'x 0 1 2 1 x'], G:[6,'0 -2 x -3 -1 0'],  E:[6,'0 1 2 0 x 0'], D:[4,'x x 0 1 3 1']},
+  pow:{C:[5,'x 0 x -3 -2 x'],   A:[5,'x 0 2 2 x 0'], G:[6,'0 x -3 -3 x 0'],   E:[6,'0 2 2 x 0 0'], D:[4,'x x 0 2 3 x']}
+};
+const CAGED_GRIPS = {};
+Object.keys(CAGED_GRIP_SRC).forEach(k=>{ CAGED_GRIPS[k]={}; Object.keys(CAGED_GRIP_SRC[k]).forEach(f=>{ const g=CAGED_GRIP_SRC[k][f]; CAGED_GRIPS[k][f]=[g[0], g[1].split(' ').map(x=>x==='x'?null:+x)]; }); });
+/* The major scale in the five areas, as fret offsets from the scale's root on the low E string, named by the major form each sits around. */
+const CAGED_SCALE = {
+  E:{6:[-1,0,2], 5:[-1,0,2], 4:[-1,1,2], 3:[-1,1,2], 2:[0,2],    1:[-1,0,2]},
+  D:{6:[2,4,5],  5:[2,4],    4:[1,2,4],  3:[1,2,4],  2:[2,4,5],  1:[2,4,5]},
+  C:{6:[4,5,7],  5:[4,6,7],  4:[4,6,7],  3:[4,6],    2:[4,5,7],  1:[4,5,7]},
+  A:{6:[7,9],    5:[6,7,9],  4:[6,7,9],  3:[6,8,9],  2:[7,9,10], 1:[7,9]},
+  G:{6:[9,11,12],5:[9,11,12],4:[9,11],   3:[8,9,11], 2:[9,10,12],1:[9,11,12]}
+};
+/* The triad a chord is built on: major, minor, diminished, or neither (power and sus chords: root and fifth). */
+function triadKind(q){ const iv=QUAL[q].iv; return iv.includes(4)?'maj':iv.includes(3)?(iv.includes(6)&&!iv.includes(7)?'dim':'min'):'pow'; }
+function modeKind(mode){ const s=mode.degrees.map(degSemis); return s.includes(4)?'maj':s.includes(7)?'min':'dim'; }
+function formName(form, kind){ return form+(kind==='min'?'m':kind==='dim'?'dim':'')+' form'; }
+/* Every place on the neck (frets 0 to 15) where one chord's five grips sit. */
+function cagedGrips(rootPc, kind){
+  const out=[];
+  CAGED_ORDER.forEach(form=>{
+    const g=CAGED_GRIPS[kind][form], r0=(rootPc-OPEN_PC[6-g[0]]+12)%12;
+    [r0,r0+12].forEach(r=>{ const frets=g[1].map(o=>o==null?null:o+r), pl=frets.filter(f=>f!=null), lo=Math.min(...pl), hi=Math.max(...pl);
+      if(lo>=0 && hi<=15) out.push({form, kind, frets, lo, hi}); });
+  });
+  return out;
+}
+/* The five areas of a mode, lowest on the neck first. Each has the home chord's form and grip there, the frets it spans,
+   and the mode's notes string by string. The scale pattern is the one that holds the whole grip. */
+function cagedAreas(keyPc, mode){
+  const kind=modeKind(mode), parent=(keyPc+mode.parentOffset)%12, r6=(parent-4+12)%12, areas=[];
+  CAGED_ORDER.forEach(form=>{
+    let best=null;
+    cagedGrips(keyPc,kind).filter(g=>g.form===form).forEach(g=>{
+      if(best) return;
+      CAGED_ORDER.forEach(pk=>[r6-12,r6,r6+12].forEach(base=>{
+        if(best) return;
+        const P=CAGED_SCALE[pk], all=[1,2,3,4,5,6].flatMap(st=>P[st].map(o=>o+base)), lo=Math.min(...all), hi=Math.max(...all);
+        if(lo<0 || hi>15) return;
+        if(!g.frets.every((f,i)=>f==null||P[6-i].includes(f-base))) return;
+        const frets={}; for(let st=1;st<=6;st++) frets[st]=P[st].map(o=>o+base);
+        best={form, kind, grip:g.frets, lo, hi, frets};
+      }));
+    });
+    if(best) areas.push(best);
+  });
+  return areas.sort((a,b)=>a.lo-b.lo);
+}
+/* One chord of a progression seen in an area: whichever of its five grips sits there. */
+function cagedVoicing(key, mode, tok, area){
+  const t=parseTok(tok), rootPc=degNote(key,t.deg).pc, kind=triadKind(t.q), mid=(area.lo+area.hi)/2;
+  let best=null;
+  cagedGrips(rootPc,kind).forEach(g=>{
+    const played=g.frets.filter(f=>f!=null), inside=played.filter(f=>f>=area.lo&&f<=area.hi).length/played.length;
+    const score=inside*100-Math.abs((g.lo+g.hi)/2-mid);
+    if(!best||score>best.score) best={score, g};
+  });
+  return best ? {frets:best.g.frets, capo:0, shapeName:'', low:best.g.lo, fam:'caged', form:best.g.form, kind} : null;
+}
+/* A lick moved into an area: the same notes, an octave up or down if need be, on the strings that area offers.
+   Returns null when it does not fit there. Frets in the result are final (no key shift left to add). */
+function lickInArea(events, shift, area){
+  const lo=Math.max(0,area.lo-1), hi=area.hi+1;
+  for(const oct of [0,12,-12,24,-24]){
+    const out=[]; let ok=true, prev=null;
+    for(const e of events){
+      if(e.bar){ out.push({bar:true}); continue; }
+      const used=new Set(), ns=[];
+      for(const n of e.notes.slice().sort((a,b)=>(TUNING[b.s]+b.f)-(TUNING[a.s]+a.f))){
+        const p=TUNING[n.s]+n.f+shift+oct; let pick=null;
+        for(let st=1;st<=6;st++){
+          const f=p-TUNING[st]; if(f<lo||f>hi||used.has(st)) continue;
+          const cost=(f>=area.lo&&f<=area.hi?0:10)+(prev==null?0:Math.abs(st-prev));
+          if(!pick||cost<pick.cost) pick={s:st, f, cost};
+        }
+        if(!pick){ ok=false; break; }
+        used.add(pick.s); ns.push({s:pick.s, f:pick.f, t:n.t, p:n.p, bend:n.bend});
+      }
+      if(!ok) break;
+      prev=ns[0].s; out.push({notes:ns.sort((a,b)=>(TUNING[a.s]+a.f)-(TUNING[b.s]+b.f)), t:e.t});
+    }
+    if(!ok) continue;
+    out.forEach((e,i)=>{            // a hammer-on, pull-off or slide only survives when the next note is still on the same string
+      if(e.bar||e.notes.length!==1) return;
+      const n=e.notes[0], nx=out[i+1]; if(n.t!=='h'&&n.t!=='p'&&n.t!=='/') return;
+      const same=nx&&!nx.bar&&nx.notes.length===1&&nx.notes[0].s===n.s&&nx.notes[0].f!==n.f;
+      if(!same) n.t=''; else if(n.t!=='/') n.t=nx.notes[0].f<n.f?'p':'h';
+    });
+    return out;
+  }
+  return null;
+}
 /*DATA-END*/
 
 /* ---------- app ---------- */
@@ -1589,7 +1721,7 @@ const SYM = {B:'B', D:'↓', U:'↑', X:'×', '.':'·'};
 const SW = '<span class="fx-sw"><span class="washer"></span><span class="nut"></span><span class="cap"></span></span>';
 const SCREWS = '<span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>';
 
-const state = {mode:MODES[1], keyPc:9, key:'A', feel:'funk', bars:null, prog:null, licks:[], chord:null, lick:null, labels:'notes', neckView:'all',
+const state = {mode:MODES[1], keyPc:9, key:'A', feel:'funk', bars:null, prog:null, licks:[], chord:null, lick:null, labels:'notes', area:null, layer:'scale',
   view:'rig', pane:'licks', chip:null, bank:'A', queues:{}, keyTurn:9, litUntil:0, angles:{}};
 let KEYS = keysFor(state.mode);
 let C = null;   // what the current state works out to; rebuilt at the top of every render
@@ -1600,14 +1732,17 @@ function style(){ return STYLES.find(s=>s.id===state.feel); }
 function feel(){ return FEELS.find(f=>f.id===state.feel); }
 function current(){
   const m=state.mode, s=style(), mi=modeInfo(state.key,m), toks=state.bars.flat(), vmap={};
-  progVoicings(s,m,state.key,state.bars).forEach(x=>{ if(x.v) vmap[x.tok]=x.v; });
-  return {m, s, mi, toks, vmap, keyP:pretty(state.key), capo:toks.length&&vmap[toks[0]]?vmap[toks[0]].capo:0};
+  const areas=cagedAreas(state.keyPc,m), area=areas.find(a=>a.form===state.area)||null;
+  if(area) toks.forEach(t=>{ if(!(t in vmap)){ const v=cagedVoicing(state.key,m,t,area); if(v) vmap[t]=v; } });   // in an area every chord is seen as its CAGED form
+  else progVoicings(s,m,state.key,state.bars).forEach(x=>{ if(x.v) vmap[x.tok]=x.v; });
+  const licks=state.licks.map(l=>{ const shift=lickShift(l.ev,state.keyPc), moved=area?lickInArea(l.ev,shift,area):null; return {ev:moved||l.ev, shift:moved?0:shift, stays:!!area&&!moved}; });
+  return {m, s, mi, toks, vmap, areas, area, licks, keyP:pretty(state.key), capo:!area&&toks.length&&vmap[toks[0]]?vmap[toks[0]].capo:0};
 }
 const formula = m => m.degrees.map(d=>d===m.char?`<span class="six">${pretty(d)}</span>`:pretty(d)).join(' ');
 function fretText(v){ return v.frets.map(f=>f==null?'x':f).join(v.frets.some(f=>f>9)?' ':''); }
 
 /* ---------- drawings ---------- */
-function diagramSVG(v, mi){
+function diagramSVG(v, mi, rootPc){   // rootPc = the chord's own root, which gets a ring round it
   const fr=v.frets, fretted=fr.filter(f=>f>0), max=fretted.length?Math.max(...fretted):1, min=fretted.length?Math.min(...fretted):1;
   const base=(max<=5&&(min<=2||fr.includes(0)))?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SWD=12.8, RH=17, W=116, H=T+rows*RH+6, sx=i=>L+i*SWD;
   let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
@@ -1618,8 +1753,9 @@ function diagramSVG(v, mi){
   fr.forEach((f,i)=>{
     const x=sx(i);
     if(f==null){ o+=`<text class="cd-x" x="${x}" y="${T-8}">×</text>`; return; }
-    const t=mi.byPc[(OPEN_PC[i]+f+v.capo)%12], cls=t?t.role:'out';
-    o+= f===0 ? `<circle class="cd-open ${cls}" cx="${x}" cy="${T-11.5}" r="4"/>` : `<circle class="cd-dot ${cls}" cx="${x}" cy="${T+(f-base+0.5)*RH}" r="5.6"/>`;
+    const pc=(OPEN_PC[i]+f+v.capo)%12, t=mi.byPc[pc], cls=t?t.role:'out', cy=f===0?T-11.5:T+(f-base+0.5)*RH;
+    if(pc===rootPc) o+=`<circle class="cd-ring" cx="${x}" cy="${cy}" r="${f===0?6.6:8.1}"/>`;
+    o+= f===0 ? `<circle class="cd-open ${cls}" cx="${x}" cy="${cy}" r="4"/>` : `<circle class="cd-dot ${cls}" cx="${x}" cy="${cy}" r="5.6"/>`;
   });
   return o+'</svg>';
 }
@@ -1643,20 +1779,30 @@ function reggaeKnob(){
   const dots=[-130,-65,0,65,130].map(a=>{ const d=P(15.6,a); return `<circle cx="${d[0]}" cy="${d[1]}" r="1" class="k-dot"/>`; }).join('');
   return `<svg class="jm-k" width="44" height="44" viewBox="0 0 34 34" aria-hidden="true">${dots}<circle cx="${c}" cy="${c}" r="12" class="k-skirt"/><circle cx="${c}" cy="${c}" r="9.2" class="k-body"/><circle cx="${c}" cy="${c}" r="6.4" class="k-cap"/><path d="M${P(7.2,0)} L${P(11.4,0)}" class="k-line"/></svg>`;
 }
-/* Fretboard. Shows, in this order of priority: the selected chord fingered where its shape sits, the selected lick traced in
-   playing order, the one moveable shape, or the whole mode. */
+const TRIAD_IV = {maj:[0,4,7], min:[0,3,7], dim:[0,3,6], pow:[0,7]};
+const TRIAD_WORD = {maj:'major', min:'minor', dim:'diminished', pow:''};
+const LAYERS = [['roots','Roots'],['chord','Chord'],['arp','Arpeggio'],['scale','Scale']];
+/* The chord an area is being looked at through: the chord that was clicked, or else the mode's home chord. */
+function areaSubject(){
+  const area=C.area, tok=state.chord!=null?C.toks[state.chord]:null;
+  if(tok){ const t=parseTok(tok), c=chordInfo(state.key,C.m,tok), v=C.vmap[tok], root=degNote(state.key,t.deg).pc;
+    return {root, kind:triadKind(t.q), tones:c.tones.map(x=>x.pc), grip:v?v.frets:null, form:v?v.form:area.form, name:c.name, rootName:c.tones[0].name, home:false}; }
+  const root=C.mi.rootPc;
+  return {root, kind:area.kind, tones:TRIAD_IV[area.kind].map(i=>(root+i)%12), grip:area.grip, form:area.form, name:C.mi.byPc[root].name+(area.kind==='min'?'m':area.kind==='dim'?'dim':''), rootName:C.mi.byPc[root].name, home:true};
+}
+/* Fretboard. A lick, when one is selected, is traced in playing order. Otherwise:
+   whole neck = every note of the mode, or the clicked chord fingered where the feel plays it;
+   an area    = one of the five CAGED areas, shown in build order: root octaves, the chord, its arpeggio, the scale around it. */
 function neckSVG(o={}){
-  const mi=C.mi, gap=o.gap||27, r=o.r||11.5, W=1000, nut=56, right=990, y0=26, top=y0-14, bodyH=5*gap+28, H=top+bodyH+25;
+  const mi=C.mi, area=C.area, gap=o.gap||27, r=o.r||11.5, W=1000, nut=56, right=990, y0=26, top=y0-14, bodyH=5*gap+28, H=top+bodyH+25;
   const chordTok=state.chord!=null?C.toks[state.chord]:null, v=chordTok?C.vmap[chordTok]:null;
-  const tonePcs=chordTok&&!v?chordInfo(state.key,C.m,chordTok).tones.map(t=>t.pc):null;
-  const lick=!chordTok&&state.lick!=null?state.licks[state.lick]:null, shift=lick?lickShift(lick.ev,state.keyPc):0;
-  const pts=[]; if(lick) lick.ev.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>pts.push([n.s,n.f+shift])));
+  const L=state.lick!=null&&!chordTok?C.licks[state.lick]:null, pts=[];
+  if(L) L.ev.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>pts.push([n.s,n.f+L.shift])));
   const FR=Math.max(15,...pts.map(p=>p[1]+1));
-  const shape=!chordTok&&!lick&&state.neckView==='shape'?masterShape(state.keyPc,C.m):null;
   const K=(right-nut)/(1-Math.pow(2,-FR/12)), fx=n=>nut+K*(1-Math.pow(2,-n/12)), sy=s=>y0+(s-1)*gap, px=f=>f===0?nut-28:(fx(f-1)+fx(f))/2;
   const lab=(t,pc)=>state.labels==='notes'?(t?t.name:pcName(state.key,mi,pc)):(t?t.deg:pretty(CHROMA_DEG[(pc-mi.rootPc+12)%12]));
   const dot=(st,f,cls,label)=>`<g class="nk-dot ${cls}${o.big?' big':''}"><circle cx="${px(f)}" cy="${sy(st)}" r="${r}"/><text x="${px(f)}" y="${sy(st)+0.5}">${label}</text></g>`;
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${C.keyP} ${C.m.name} on the fretboard, frets 0 to ${FR}">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${C.keyP} ${C.m.name} on the fretboard, frets 0 to ${FR}${area?', '+area.form+' area':''}">`;
   s+=`<rect class="nk-wood" x="${nut}" y="${top}" width="${right-nut}" height="${bodyH}" rx="3"/>`;
   for(let f=1;f<=FR;f+=2) s+=`<rect class="nk-wood2" x="${fx(f-1)}" y="${top}" width="${fx(f)-fx(f-1)}" height="${bodyH}" opacity=".35"/>`;
   [3,5,7,9,15,17,19,21].filter(f=>f<=FR).forEach(f=>{ s+=`<circle class="nk-inlay" cx="${px(f)}" cy="${y0+2.5*gap}" r="5"/>`; });
@@ -1665,23 +1811,40 @@ function neckSVG(o={}){
   s+=`<rect class="nk-nut" x="${nut-5}" y="${top-2}" width="7" height="${bodyH+4}" rx="2"/>`;
   for(let i=1;i<=6;i++) s+=`<line class="nk-string" x1="${nut}" x2="${right}" y1="${sy(i)}" y2="${sy(i)}" stroke-width="${1+(i-1)*0.42}"/>`;
   [3,5,7,9,12,15,17,19,21].filter(f=>f<=FR).forEach(f=>{ s+=`<text class="nk-num" x="${px(f)}" y="${top+bodyH+18}">${f}</text>`; });
-  for(let st=1;st<=6;st++) for(let f=0;f<=FR;f++){
-    if(v && f===0) continue;                      // the nut column is kept clear for the open and muted marks of the chord
-    const pc=(TUNING[st]+f)%12, t=mi.byPc[pc], inTones=tonePcs&&tonePcs.includes(pc);
-    if(!t && !inTones) continue;
-    const dim=v||lick||(tonePcs&&!inTones)||(shape&&!shape.frets[st].includes(f));
-    s+=dot(st,f,(t?t.role:'out')+(dim?' dim':''),lab(t,pc));
+  if(area && !L){
+    /* an area, in the layer chosen */
+    const sub=areaSubject(), layer=state.layer, hit={};
+    if(layer==='chord'||layer==='scale'){ if(sub.grip) sub.grip.forEach((f,i)=>{ if(f!=null) hit[(6-i)+'.'+f]=1; }); }
+    else for(let st=1;st<=6;st++) for(let f=area.lo;f<=area.hi;f++){ const pc=(TUNING[st]+f)%12; if(layer==='roots'?pc===sub.root:sub.tones.includes(pc)) hit[st+'.'+f]=1; }
+    const hf=Object.keys(hit).map(k=>+k.split('.')[1]), bl=Math.min(area.lo,...hf), bh=Math.max(area.hi,...hf), bx=bl===0?nut-46:fx(bl-1)+2;
+    s+=`<rect class="nk-area" x="${bx}" y="${top-5}" width="${fx(bh)-bx-2}" height="${bodyH+10}" rx="7"/>`;
+    for(let st=1;st<=6;st++) for(let f=0;f<=FR;f++){
+      const pc=(TUNING[st]+f)%12, t=mi.byPc[pc], isHit=hit[st+'.'+f];
+      if(!t && !isHit) continue;
+      const lit=isHit||(layer==='scale'&&area.frets[st].includes(f));
+      s+=dot(st,f,(t?t.role:'out')+(isHit?' hit':'')+(lit?(layer==='scale'&&!isHit?' soft':''):' dim'),lab(t,pc));
+    }
+    if(layer==='chord'&&sub.grip) sub.grip.forEach((f,i)=>{ if(f==null) s+=`<text class="nk-mute" x="${area.lo===0?nut-44:fx(area.lo-1)-9}" y="${sy(6-i)+4.5}">×</text>`; });
+  } else {
+    const tonePcs=chordTok&&!v?chordInfo(state.key,C.m,chordTok).tones.map(t=>t.pc):null;
+    for(let st=1;st<=6;st++) for(let f=0;f<=FR;f++){
+      if(v && f===0) continue;                    // the nut column is kept clear for the open and muted marks of the chord
+      const pc=(TUNING[st]+f)%12, t=mi.byPc[pc], inTones=tonePcs&&tonePcs.includes(pc);
+      if(!t && !inTones) continue;
+      s+=dot(st,f,(t?t.role:'out')+(v||L||(tonePcs&&!inTones)?' dim':''),lab(t,pc));
+    }
+    if(v && !L){
+      if(v.capo>0) s+=`<rect class="nk-capo" x="${px(v.capo)-6}" y="${top+3}" width="12" height="${bodyH-6}" rx="6"/>`;
+      v.frets.forEach((f,i)=>{
+        const st=6-i;
+        if(f==null){ s+=`<text class="nk-mute" x="${nut-28}" y="${sy(st)+4.5}">×</text>`; return; }
+        const nf=f+v.capo, pc=(OPEN_PC[i]+nf)%12, t=mi.byPc[pc];
+        s+=dot(st,nf,(t?t.role:'out')+' hit',lab(t,pc));
+      });
+    }
   }
-  if(v){
-    if(v.capo>0) s+=`<rect class="nk-capo" x="${px(v.capo)-6}" y="${top+3}" width="12" height="${bodyH-6}" rx="6"/>`;
-    v.frets.forEach((f,i)=>{
-      const st=6-i;
-      if(f==null){ s+=`<text class="nk-mute" x="${nut-28}" y="${sy(st)+4.5}">×</text>`; return; }
-      const nf=f+v.capo, pc=(OPEN_PC[i]+nf)%12, t=mi.byPc[pc];
-      s+=dot(st,nf,(t?t.role:'out')+' hit',lab(t,pc));
-    });
-  }
-  if(lick){
+  if(L){
+    if(area) s+=`<rect class="nk-area" x="${area.lo===0?nut-46:fx(area.lo-1)+2}" y="${top-5}" width="${fx(area.hi)-(area.lo===0?nut-46:fx(area.lo-1)+2)-2}" height="${bodyH+10}" rx="7"/>`;
     s+=`<polyline class="nk-path" points="${pts.map(p=>px(p[1])+','+sy(p[0])).join(' ')}"/>`;
     const seen={}; let order=0;   // each place on the neck is numbered once, in the order it is first played
     pts.forEach(p=>{ const k=p.join('.'); if(k in seen) return; seen[k]=1; const t=mi.byPc[(TUNING[p[0]]+p[1])%12]; s+=dot(p[0],p[1],(t?t.role:'out')+' hit',++order); });
@@ -1689,21 +1852,27 @@ function neckSVG(o={}){
   return s+'</svg>';
 }
 function neckCaption(){
-  const {m,mi,keyP}=C, tok=state.chord!=null?C.toks[state.chord]:null;
+  const {m,mi,keyP,area}=C, tok=state.chord!=null?C.toks[state.chord]:null;
+  if(state.lick!=null && !tok && state.licks[state.lick]){ const l=state.licks[state.lick], x=C.licks[state.lick];
+    return `<b>${l.name}</b>: follow the numbers along the line.${area?(x.stays?' It does not fit the '+area.form+' area, so it is shown where it was written.':' Moved into the '+area.form+' area.'):''} Click the lick again to clear it.`; }
+  if(area){ const sub=areaSubject(), chord=`${sub.rootName} ${TRIAD_WORD[sub.kind]}`.trim()+(sub.kind==='pow'?' (root and fifth)':''), form=formName(sub.form,sub.kind==='pow'?'maj':sub.kind);
+    const lead=`${sub.home?'':'<b>'+sub.name+'</b> · '}<b>${area.form} area</b> · frets ${area.lo}–${area.hi}`;
+    if(state.layer==='roots') return `${lead} · Step 1, roots: every ${sub.rootName} here.`;
+    if(state.layer==='chord') return `${lead} · Step 2, chord: ${chord}, ${form}${sub.grip?' ('+fretText({frets:sub.grip})+')':''}.`;
+    if(state.layer==='arp') return `${lead} · Step 3, arpeggio: every note of ${sub.home?chord:sub.name} here.`;
+    return `${lead} · Step 4, scale: ${keyP} ${m.name} around ${sub.home?'the':'its'} ${form} (bright).`; }
   if(tok){ const c=chordInfo(state.key,m,tok), v=C.vmap[tok];
     return v ? `<b>${c.name}</b> fingered on the neck (${fretText(v)}${v.capo?', from a capo at fret '+v.capo:''}).${c.bassName&&v.fam!=='open'?' The '+c.bassName+' in the bass is not part of this shape.':''} Click the chord again for the whole mode.`
              : `Showing <b>${c.name}</b>: ${c.tones.map(t=>t.name+(t.inMode?'':' (outside)')).join(' · ')}. Click the chord again for the whole mode.`; }
-  if(state.lick!=null && state.licks[state.lick]) return `<b>${state.licks[state.lick].name}</b>: follow the numbers along the line. Click the lick again for the whole mode.`;
-  if(state.neckView==='shape'){ const sh=masterShape(state.keyPc,m);
-    return `One shape: ${mi.byPc[sh.parentPc].name} major at frets ${sh.lo}–${sh.hi}, fingered 2–4, 1–2–4, 1–3–4, 1–3–4, 2–4, 1–2 from the low E. ${keyP} ${m.name} is the same shape with <b>${mi.byPc[mi.rootPc].name}</b> as home.`; }
   return `${keyP} ${m.name}: ${m.degrees.map(d=>mi.byPc[degNote(state.key,d).pc].name).join(' · ')}`;
 }
 function neckBlock(o){
-  const seg=(attr,cur,items,label)=>`<div class="seg" role="group" aria-label="${label}">${items.map(x=>`<button data-${attr}="${x[0]}" data-fk="${attr}:${x[0]}" aria-pressed="${cur===x[0]}">${x[1]}</button>`).join('')}</div>`;
+  const seg=(attr,cur,items,label)=>`<div class="seg" role="group" aria-label="${label}">${items.map(x=>`<button data-${attr}="${x[0]}" data-fk="${attr}:${x[0]}" aria-pressed="${cur===x[0]}"${x[2]?` title="${x[2]}" aria-label="${x[2]}"`:''}>${x[1]}</button>`).join('')}</div>`;
+  const areas=[['','Whole neck','Whole neck']].concat(C.areas.map(a=>[a.form,a.form,`${a.form} area: frets ${a.lo} to ${a.hi}, home chord in its ${formName(a.form,a.kind)}`])), cap=neckCaption();
   return `<div class="neckbox"><div class="neck-scroll">${neckSVG(o)}</div>
-    <div class="neck-foot"><p class="neck-cap">${neckCaption()}</p>
+    <div class="neck-foot"><p class="neck-cap" title="${cap.replace(/<[^>]+>/g,'')}">${cap}</p>
       <div class="neck-opts"><span class="nk-leg"><i class="swatch root"></i>home<i class="swatch char"></i>the ${C.m.charLabel}<i class="swatch tone"></i>mode notes</span>
-        ${seg('neck',state.neckView,[['all','Whole neck'],['shape','One shape']],'Neck view')}${seg('lbl',state.labels,[['notes','Notes'],['degs','Degrees']],'Dot labels')}</div></div></div>`;
+        ${seg('area',state.area&&C.area?state.area:'',areas,'CAGED area')}${C.area?seg('layer',state.layer,LAYERS,'What to show in the area'):''}${seg('lbl',state.labels,[['notes','Notes'],['degs','Degrees']],'Dot labels')}</div></div></div>`;
 }
 
 /* ---------- shared pieces ---------- */
@@ -1748,7 +1917,7 @@ function pedalRow(cols){   // cols given = a compact row for the Sheet and Neck 
 }
 function chordBtn(tok, id, cls, withDiagram){
   const c=chordInfo(state.key,C.m,tok), v=C.vmap[tok];
-  return `<button class="${cls}" data-ci="${id}" data-fk="ci:${id}" aria-pressed="${state.chord===id}" aria-label="${c.name}${c.outside?', uses a note outside the mode':''}${v?', frets '+fretText(v):''}"><b>${c.name}</b><small>${c.rn}${c.outside?' · outside':''}${!withDiagram&&v?'<i> · '+fretText(v)+'</i>':''}</small>${withDiagram&&v?diagramSVG(v,C.mi):''}</button>`;
+  return `<button class="${cls}" data-ci="${id}" data-fk="ci:${id}" aria-pressed="${state.chord===id}" aria-label="${c.name}${c.outside?', uses a note outside the mode':''}${C.area&&v?', '+formName(v.form,v.kind==='pow'?'maj':v.kind):''}${v?', frets '+fretText(v):''}"><b>${c.name}</b><small>${c.rn}${c.outside?' · outside':''}${C.area&&v?` · <u>${formName(v.form,v.kind==='pow'?'maj':v.kind).replace(' form','<span> form</span>')}</u>`:''}${!withDiagram&&v&&!C.area?'<i> · '+fretText(v)+'</i>':''}</small>${withDiagram&&v?diagramSVG(v,C.mi,degNote(state.key,parseTok(tok).deg).pc):''}</button>`;
 }
 function barsHTML(barCls, chordCls, withDiagram){
   let id=0;
@@ -1756,9 +1925,9 @@ function barsHTML(barCls, chordCls, withDiagram){
 }
 function shapesHTML(){   // one diagram per different chord, for charts too long to carry a diagram in every bar
   const seen={};
-  return C.toks.filter(t=>C.vmap[t]&&!(t in seen)&&(seen[t]=1)).map(t=>`<figure><figcaption>${chordInfo(state.key,C.m,t).name}</figcaption>${diagramSVG(C.vmap[t],C.mi)}</figure>`).join('');
+  return C.toks.filter(t=>C.vmap[t]&&!(t in seen)&&(seen[t]=1)).map(t=>`<figure><figcaption>${chordInfo(state.key,C.m,t).name}${C.area?' · '+C.vmap[t].form+(C.vmap[t].kind==='min'?'m':C.vmap[t].kind==='dim'?'dim':''):''}</figcaption>${diagramSVG(C.vmap[t],C.mi,degNote(state.key,parseTok(t).deg).pc)}</figure>`).join('');
 }
-function tabHTML(l){ return `<div class="tab">${renderTab(l.ev, lickShift(l.ev,state.keyPc)).map(x=>`<pre>${x}</pre>`).join('')}</div>`; }
+function tabHTML(i){ const x=C.licks[i]; return `<div class="tab">${renderTab(x.ev, x.shift).map(t=>`<pre>${t}</pre>`).join('')}</div>`; }   // the lick where the current area puts it
 function rhythmHTML(){
   const s=C.s;
   return `<div class="rhythm" style="--n:${s.count}">${s.pat.split(' ').map((p,i)=>`<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${p.endsWith('>')?'acc':''}${p[0]==='.'?' rest':''}">${SYM[p[0]]}</b></div>`).join('')}</div>`;
@@ -1782,14 +1951,14 @@ const chipsHTML = (set, keys, cls) => `<div class="chips${cls||''}">${keys.map(k
 
 /* ---------- the three views ---------- */
 function displayHTML(){
-  const {m,s,keyP}=C, many=state.bars.length>4;
-  const chords=`<div class="scr-head"><span><b>${keyP} ${m.name}</b> · ${m.mood} · ${feel().name}</span><span>${state.prog.name} · ${state.bars.length} bars${C.capo?' · capo '+C.capo:''}</span></div>
+  const {m,s,keyP}=C, many=state.bars.length>4||state.bars.some(b=>b.length>1);
+  const chords=`<div class="scr-head"><span><b>${keyP} ${m.name}</b> · ${m.mood} · ${feel().name}</span><span>${state.prog.name} · ${state.bars.length} bars${C.capo?' · capo '+C.capo:''}${C.area?' · '+C.area.form+' area':''}</span></div>
     <div class="scr-bars${many?' many':''}">${barsHTML('scr-bar','scr-chord',!many)}</div>${many?`<div class="scr-shapes">${shapesHTML()}</div>`:''}`;
   let side='';
   if(state.pane==='licks'){
     const i=state.lick==null?0:state.lick, l=state.licks[i];
     side = l ? `<div class="lick-nums">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}" aria-label="Lick ${j+1}: ${x.name}" title="${x.name}">${j+1}</button>`).join('')}<span class="scr-dim">${state.lick==null?'tap a number to trace it on the neck':'traced on the neck'}</span></div>
-      <div class="scr-lname">${l.name}<span class="scr-dim">· ${l.feel}</span></div>${tabHTML(l)}${l.note?`<p class="scr-dim">${l.note}</p>`:''}` : '<p class="scr-dim">No licks for this pairing yet.</p>';
+      <div class="scr-lname">${l.name}<span class="scr-dim">· ${l.feel}</span></div>${tabHTML(i)}${l.note?`<p class="scr-dim">${l.note}</p>`:''}` : '<p class="scr-dim">No licks for this pairing yet.</p>';
   } else if(state.pane==='backing'){
     side=`<div class="scr-dim">${s.tempo}</div>${rhythmHTML()}<div class="scr-dim">↓ down · ↑ up · × scratch · B bass · bright = accent</div><dl class="scr-dl"><dt>Rhythm hand</dt><dd>${s.hand}</dd></dl>`;
   } else {
@@ -1797,7 +1966,7 @@ function displayHTML(){
   }
   return `<div class="lx-unit">${SCREWS}
     <div class="lx-glass"><div class="screen a2-screen"><div class="scr-pane">${chords}</div><div class="scr-pane">${side}</div></div></div>
-    <div class="lx-keys"><span class="lbl">Pane</span>${PANES.map(p=>`<button class="lx-key" data-pane="${p[0]}" data-fk="pane:${p[0]}" aria-pressed="${state.pane===p[0]}">${p[1]}</button>`).join('')}<span class="lx-badge" aria-hidden="true">Moodal<span>board</span></span></div></div>`;
+    <div class="lx-keys"><span class="lbl">Pane</span>${PANES.map(p=>`<button class="lx-key" data-pane="${p[0]}" data-fk="pane:${p[0]}" aria-pressed="${state.pane===p[0]}">${p[1]}</button>`).join('')}${looperHTML()}<span class="lx-badge" aria-hidden="true">Moodal<span>board</span></span></div></div>`;
 }
 function viewRig(){
   return `<section class="board v-rig" aria-label="Pedalboard">${frame()}
@@ -1813,18 +1982,18 @@ function viewSheet(){
     ${state.chip?`<div class="panel">${chipText(state.chip)}</div>`:''}
     <p class="prog-note">${state.prog.note||''}</p>
     <div class="b-bars">${barsHTML('b-bar','p-chord',true)}</div>
-    <p class="key-line">colour = home · white with a heavy ring = ${m.charLabel} · dashed = outside the mode · × muted · ○ open. Click a chord to finger it on the neck.</p>
+    <p class="key-line">colour = home · white with a heavy ring = ${m.charLabel} · thin ring round a dot = that chord's root · dashed = outside the mode · × muted · ○ open. Click a chord to finger it on the neck.${C.area?' With the '+C.area.form+' area chosen, every chord is drawn as its CAGED form there: the triad it is built on.':''}</p>
     <h3>Melodic ideas · click one to trace it on the neck</h3>
-    <div class="b-licks">${state.licks.map((l,j)=>`<button class="p-lick" data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(l)}${l.note?`<p class="lick-note">${l.note}</p>`:''}</button>`).join('')}</div>
+    <div class="b-licks">${state.licks.map((l,j)=>`<button class="p-lick" data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(j)}${l.note?`<p class="lick-note">${l.note}</p>`:''}</button>`).join('')}</div>
     <p class="key-line">h hammer-on · p pull-off · / slide · b bend to the next scale note · ~ ring</p>`;
   return `<section class="board v-sheet" aria-label="Pedalboard and lead sheet">${frame()}
-    <div class="b2-left">${ctlMini()}${pedalRow(5)}${underHTML()}</div>
+    <div class="b2-left">${ctlMini()}${pedalRow(5)}${underHTML()}<div class="lx-keys loopbar">${looperHTML()}</div></div>
     <article class="sheet b-sheet" aria-label="Lead sheet">${sheet}</article>
     <div class="b2-neck">${neckBlock({gap:24})}</div></section>`;
 }
 function viewNeck(){
   const {m,s,keyP}=C, set=chipSet(), li=state.lick==null?0:state.lick, l=state.licks[li], side=Object.keys(set).filter(k=>k!=='backing');
-  return `<section class="board v-neck" aria-label="Pedalboard">${frame()}<div class="c-strip">${ctlMini()}${pedalRow(9)}${underHTML()}</div></section>
+  return `<section class="board v-neck" aria-label="Pedalboard">${frame()}<div class="c-strip">${ctlMini()}${pedalRow(9)}${underHTML()}</div><div class="lx-keys loopbar">${looperHTML()}</div></section>
     <article class="sheet c-chart" aria-label="Chord changes">
       <div><h2>${state.prog.name}</h2><p class="meta">${keyP} ${m.name} · ${feel().name} · ${state.bars.length} bars, loop${C.capo?' · capo '+C.capo:''}</p><p class="mood"><b>${m.mood}</b></p></div>
       <div class="c-bars">${barsHTML('c-bar','c-chordbtn',false)}</div></article>
@@ -1832,7 +2001,7 @@ function viewNeck(){
     <div class="c-under">
       <article class="sheet c-card" aria-label="Melodic ideas"><h3>Melodic ideas · pick one to trace it on the neck</h3>
         ${l?`<div class="chips left">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}">${x.name}</button>`).join('')}</div>
-        <div class="lick-feel" style="margin-top:8px">${l.name} · ${l.feel}</div>${tabHTML(l)}${l.note?`<p class="lick-note">${l.note}</p>`:''}`:'<p class="empty">No licks for this pairing yet.</p>'}</article>
+        <div class="lick-feel" style="margin-top:8px">${l.name} · ${l.feel}</div>${tabHTML(li)}${l.note?`<p class="lick-note">${l.note}</p>`:''}`:'<p class="empty">No licks for this pairing yet.</p>'}</article>
       <article class="sheet c-card" aria-label="Backing part"><h3>Backing part</h3><p class="meta">${s.tempo}</p>${rhythmHTML()}
         ${chipsHTML(set,side,' left')}${state.chip&&state.chip!=='backing'?`<div class="panel">${chipText(state.chip)}</div>`:`<div class="panel"><p>${s.hand}</p></div>`}</article>
     </div>`;
@@ -1856,6 +2025,7 @@ function render(){
     state.angles[id]=now;
   });
   layoutRows();
+  loopTick();
 }
 /* Size every feel name to its pedal: measure it at a known size, then scale the type to a set share of the pedal's width. [share, largest size] */
 const FIT = {jamband:[.8,37], country:[.74,44], blues:[.82,44], rock:[.84,44], jamaica:[.8,24], soul:[1.14,55], jazz:[.74,44], gypsy:[.68,44]};
@@ -1911,6 +2081,144 @@ function layoutRows(){
   });
 }
 
+
+/* ---------- looper ----------
+   Record the player's own backing from the microphone, loop it without a gap, solo over it. Nothing leaves the browser.
+   The sound is captured as raw samples (not a compressed recording), so the loop is exactly as long as the take.
+   States: empty -> asking (waiting for the microphone) -> recording -> playing <-> stopped.
+   Rec during a take ends it and starts the loop; Rec while waiting for the microphone cancels. Clear first cancels a take
+   in progress, otherwise throws the loop away. A take that fails or is too short never replaces the loop already there.
+   Once allowed, the microphone is kept ready so the next take starts the instant Rec is pressed; it is let go on Clear,
+   when the page is hidden, and after three minutes without a take. loop.take numbers the takes so that anything still
+   waiting on the microphone knows when it has been overtaken. */
+const LOOP_MAX = 240, LOOP_IDLE = 180000;     // longest take in seconds; how long the microphone is kept ready, in ms
+const loop = {state:'empty', ctx:null, stream:null, mic:null, node:null, nodeP:null, out:null, src:null, buf:null, chunks:[], chans:1, frames:0, level:0, playStart:0, raf:0, take:0, idle:0, said:''};
+function loopTime(sec){ sec=Math.max(0,sec); return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0'); }
+function looperHTML(){
+  const st=loop.state, has=!!loop.buf, busy=st==='recording'||st==='asking';
+  return `<div class="looper${st==='recording'?' rec':''}" role="group" aria-label="Looper">
+    <button class="lx-key lp-rec${st==='asking'?' wait':''}" data-loop="rec" data-fk="loop:rec" aria-pressed="${st==='recording'}" title="${st==='recording'?'Stop recording and start the loop (R)':st==='asking'?'Waiting for the microphone. Press again to cancel (R)':'Record a loop from the microphone (R). Press again on the beat to close the loop.'}">Rec</button>
+    <button class="lx-key" data-loop="play" data-fk="loop:play" aria-pressed="${st==='playing'}"${has&&!busy?'':' aria-disabled="true"'} title="Play or stop the loop (P)">Loop</button>
+    <button class="lx-key" data-loop="clear" data-fk="loop:clear"${has||busy?'':' aria-disabled="true"'} title="${busy?'Cancel this take':'Throw the loop away'}">Clear</button>
+    <span class="lp-meter" aria-hidden="true"><i></i></span><span class="lp-time">${st==='asking'?'mic…':st==='recording'?'0:00':has?loopTime(loop.buf.duration):'no loop'}</span></div>`;
+}
+/* Redraw only the looper (it changes from audio events, not from clicks on the board) and say the new state for screen readers. */
+function loopPaint(){
+  const say={asking:'Waiting for the microphone', recording:'Recording', playing:'Loop playing', stopped:'Loop stopped', empty:'No loop'}[loop.state];
+  if(say!==loop.said){ loop.said=say; $('live').textContent=say; }
+  const el=document.querySelector('.looper'); if(!el) return;
+  const a=document.activeElement, fk=lastInput==='key'&&a&&el.contains(a)?a.getAttribute('data-fk'):null;   // focus goes back only for keyboard users, as in render()
+  el.outerHTML=looperHTML();
+  if(fk){ const n=document.querySelector(`[data-fk="${fk}"]`); if(n) n.focus({preventScroll:true}); }
+  loopTick();
+}
+function loopTick(){
+  cancelAnimationFrame(loop.raf);
+  const step=()=>{
+    const el=document.querySelector('.looper'), live=loop.state==='recording'||loop.state==='playing';
+    if(el){ const bar=el.querySelector('.lp-meter i'), t=el.querySelector('.lp-time');
+      if(loop.state==='recording'){ bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%'; t.textContent=loopTime(loop.frames/loop.ctx.sampleRate); }
+      else if(loop.state==='playing'){ const d=loop.buf.duration, pos=(loop.ctx.currentTime-loop.playStart)%d; bar.style.width=(pos/d*100).toFixed(1)+'%'; t.textContent=loopTime(pos)+' / '+loopTime(d); } }
+    if(live) loop.raf=requestAnimationFrame(step);
+  };
+  step();
+}
+function loopReleaseMic(){
+  clearTimeout(loop.idle);
+  if(loop.mic){ try{ loop.mic.disconnect(); }catch(e){} loop.mic=null; }
+  if(loop.stream){ loop.stream.getTracks().forEach(t=>{ t.onended=null; t.stop(); }); loop.stream=null; }
+  loop.level=0;
+}
+function loopKeepWarm(){ clearTimeout(loop.idle); loop.idle=setTimeout(()=>{ if(loop.state!=='recording'&&loop.state!=='asking') loopReleaseMic(); }, LOOP_IDLE); }
+/* Every block of samples from the microphone. */
+function loopData(chs, peak){
+  loop.level=peak; if(loop.state!=='recording') return;
+  loop.chunks.push(chs); loop.frames+=chs[0].length; if(chs.length>loop.chans) loop.chans=chs.length;
+  if(loop.frames>=loop.ctx.sampleRate*LOOP_MAX){ toast('That is the longest loop this can hold ('+LOOP_MAX/60+' minutes).'); loopFinish(); }
+}
+/* The tap node, made once: an AudioWorklet where the browser has one, the older ScriptProcessor otherwise. */
+async function loopNode(){
+  const mute=loop.ctx.createGain(); mute.gain.value=0; mute.connect(loop.ctx.destination);
+  try{
+    const code='class T extends AudioWorkletProcessor{process(i){const a=i[0];if(a&&a[0]&&a[0].length){let p=0;const c=a.map(x=>x.slice(0));for(const x of c)for(let k=0;k<x.length;k++){const v=x[k]<0?-x[k]:x[k];if(v>p)p=v;}this.port.postMessage({c,p});}return true;}}registerProcessor("mb-tap",T);';
+    try{ await loop.ctx.audioWorklet.addModule('data:application/javascript;charset=utf-8,'+encodeURIComponent(code)); }   // a data address loads even when the app is opened as a file
+    catch(e1){ const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'})); try{ await loop.ctx.audioWorklet.addModule(url); } finally{ URL.revokeObjectURL(url); } }
+    const n=new AudioWorkletNode(loop.ctx,'mb-tap',{numberOfInputs:1, numberOfOutputs:1, channelCountMode:'max', channelCount:2});
+    n.port.onmessage=e=>loopData(e.data.c,e.data.p); n.connect(mute); loop.node=n;
+  }catch(err){
+    const n=loop.ctx.createScriptProcessor(1024,2,1);
+    n.onaudioprocess=ev=>{ const bf=ev.inputBuffer, c=[]; let p=0; for(let ch=0;ch<bf.numberOfChannels;ch++){ const x=new Float32Array(bf.getChannelData(ch)); for(let k=0;k<x.length;k++){ const v=Math.abs(x[k]); if(v>p) p=v; } c.push(x); } loopData(c,p); };
+    n.connect(mute); loop.node=n;
+  }
+}
+function loopBack(){ loop.state=loop.buf?'stopped':'empty'; loopPaint(); }   // out of a take, back to whatever was there before it
+async function loopRec(){
+  if(loop.state==='recording'){ loopFinish(); return; }
+  if(loop.state==='asking'){ loop.take++; loopBack(); return; }           // pressed again while waiting for the microphone: cancel
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('This browser cannot record from a microphone here.'); return; }
+  loopStopPlay();
+  const take=++loop.take; loop.state='asking'; loopPaint();
+  let stream=null;
+  try{
+    if(!loop.ctx){ loop.ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); loop.out=loop.ctx.createGain(); loop.out.connect(loop.ctx.destination); }
+    if(loop.ctx.state!=='running') await loop.ctx.resume();
+    stream=loop.stream&&loop.stream.active?loop.stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});   // music, not speech: no processing
+    if(take!==loop.take){ if(stream!==loop.stream) stream.getTracks().forEach(t=>t.stop()); return; }   // cancelled or cleared while the permission box was open
+    if(stream!==loop.stream){ loopReleaseMic(); loop.stream=stream; stream.getTracks().forEach(t=>{ t.onended=()=>{ if(loop.stream!==stream) return; const rec=loop.state==='recording'; if(rec) loopFinish(); else if(loop.state==='asking'){ loop.take++; loopBack(); } loopReleaseMic(); toast('The microphone went away'+(rec?'; the take ends here.':'.')); }; }); }
+    await (loop.nodeP||(loop.nodeP=loopNode()));
+    if(take!==loop.take) return;                                           // a newer press owns the microphone now
+    if(!loop.mic){ loop.mic=loop.ctx.createMediaStreamSource(loop.stream); loop.mic.connect(loop.node); }
+  }catch(err){
+    if(take!==loop.take) return;
+    loopReleaseMic(); loopBack();
+    toast(err&&err.name==='NotAllowedError'?'The microphone is blocked for this page. Allow it in the browser to record a loop.':err&&err.name==='NotFoundError'?'No microphone was found.':'The microphone could not be opened.');
+    return;
+  }
+  loop.chunks=[]; loop.frames=0; loop.chans=1; loop.state='recording'; loopPaint();
+}
+/* End the take: build the loop from the samples, soften its two ends by a few milliseconds so the seam does not click, and start it.
+   A guitar plugged into one side of a stereo interface would loop on one speaker only, so a take with one silent side becomes mono. */
+function loopFinish(){
+  if(loop.state!=='recording') return;
+  const sr=loop.ctx.sampleRate, n=loop.frames, chunks=loop.chunks, chans=Math.min(2,loop.chans);
+  loop.chunks=[]; loop.frames=0; loopKeepWarm();
+  if(n<sr*0.3){ loopBack(); toast('That take was too short to loop.'); return; }
+  let buf;
+  try{
+    const data=[], peak=[];
+    for(let ch=0;ch<chans;ch++){ const d=new Float32Array(n); let o=0, pk=0; for(const c of chunks){ const x=c[ch]||c[0]; d.set(o+x.length>n?x.subarray(0,n-o):x,o); o+=x.length; if(o>=n) break; }
+      for(let k=0;k<n;k+=3){ const v=d[k]<0?-d[k]:d[k]; if(v>pk) pk=v; } data.push(d); peak.push(pk); }
+    const use=chans===2&&Math.min(peak[0],peak[1])<Math.max(peak[0],peak[1])*0.03?[data[peak[0]>=peak[1]?0:1]]:data;
+    const fade=Math.min(Math.floor(sr*0.004),Math.floor(n/4));
+    buf=loop.ctx.createBuffer(use.length,n,sr);
+    use.forEach((d,ch)=>{ for(let k=0;k<fade;k++){ const g=k/fade; d[k]*=g; d[n-1-k]*=g; } buf.copyToChannel(d,ch); });
+  }catch(err){ loopBack(); toast('That take could not be turned into a loop.'); return; }
+  loop.buf=buf; loop.state='stopped'; loopPlay();
+}
+function loopPlay(){
+  if(!loop.buf || loop.state==='recording' || loop.state==='asking') return;
+  loopStopPlay();
+  if(loop.ctx.state!=='running') loop.ctx.resume();
+  const src=loop.ctx.createBufferSource(); src.buffer=loop.buf; src.loop=true; src.connect(loop.out); src.start();
+  loop.src=src; loop.playStart=loop.ctx.currentTime; loop.state='playing'; loopPaint();
+}
+function loopStopPlay(){
+  if(loop.src){ try{ loop.src.stop(); }catch(e){} try{ loop.src.disconnect(); }catch(e){} loop.src=null; }
+  if(loop.state==='playing'){ loop.state='stopped'; loopPaint(); }
+}
+function loopToggle(){
+  if(loop.state==='recording'||loop.state==='asking'){ toast('Finish the take first: press Rec.'); return; }
+  if(!loop.buf){ toast('Record a loop first: press Rec, play, then press Rec again.'); return; }
+  if(loop.state==='playing') loopStopPlay(); else loopPlay();
+}
+function loopClear(){
+  if(loop.state==='recording'||loop.state==='asking'){ loop.take++; loop.chunks=[]; loop.frames=0; loopKeepWarm(); loopBack(); return; }   // first press cancels the take and keeps the loop
+  loop.take++;
+  loopStopPlay(); loopReleaseMic();
+  loop.buf=null; loop.state='empty'; loopPaint();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && loop.state!=='recording' && loop.state!=='asking') loopReleaseMic(); });
+
 /* ---------- actions ---------- */
 let toastTimer=0;
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
@@ -1965,9 +2273,11 @@ document.addEventListener('click', e=>{
   else if(d.step) stepKey(+d.step);
   else if(d.mstep) stepMode(+d.mstep);
   else if(d.view) setView(d.view);
+  else if(d.loop){ if(b.getAttribute('aria-disabled')==='true'){ if(d.loop==='play') loopToggle(); } else if(d.loop==='rec') loopRec(); else if(d.loop==='play') loopToggle(); else loopClear(); }
   else if(d.pane){ state.pane=d.pane; render(); }
   else if(d.chip){ state.chip=state.chip===d.chip?null:d.chip; render(); }
-  else if(d.neck){ state.neckView=d.neck; state.chord=null; state.lick=null; render(); }
+  else if(d.area!=null){ state.area=d.area||null; render(); }
+  else if(d.layer){ state.layer=d.layer; state.lick=null; render(); }
   else if(d.lbl){ state.labels=d.lbl; render(); }
   else if(d.ci!=null){ const i=+d.ci; state.chord=state.chord===i?null:i; if(state.chord!=null) state.lick=null; render(); }
   else if(d.li!=null){ const i=+d.li; state.lick=state.lick===i?null:i; if(state.lick!=null) state.chord=null; render(); }
@@ -1977,11 +2287,15 @@ document.addEventListener('keydown', e=>{
   const t=e.target; if(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
   const onButton=document.activeElement && document.activeElement.tagName==='BUTTON', k=e.key;
   lastInput='key';
+  if(e.repeat && onButton && (k==='Enter'||k===' ')){ e.preventDefault(); return; }
   if(e.repeat && !k.startsWith('Arrow')) return;
   if(k.length===1 && k>='1' && k<='9'){ const f=FEELS.filter(x=>x.bank===state.bank)[+k-1]; if(f) setFeel(f.id); }
   else if((k===' ' && !onButton) || k==='g' || k==='G'){ e.preventDefault(); generate(); }
   else if(k==='m' || k==='M') stepMode(e.shiftKey?-1:1);
   else if(k==='c' || k==='C') setBank(state.bank==='A'?'B':'A');
+  else if(k==='a' || k==='A'){ const order=[null].concat(C.areas.map(x=>x.form)); state.area=order[(order.indexOf(C.area?state.area:null)+(e.shiftKey?order.length-1:1))%order.length]; render(); }
+  else if(k==='r' || k==='R') loopRec();
+  else if(k==='p' || k==='P') loopToggle();
   else if(k==='v' || k==='V') setView(VIEWS[(VIEWS.findIndex(x=>x[0]===state.view)+1)%VIEWS.length][0]);
   else if(k==='ArrowRight'){ e.preventDefault(); stepKey(1); }
   else if(k==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }

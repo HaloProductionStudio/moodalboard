@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoodalBoard logo look test 1</title>
+<style>
+/* Logo look test. Every letter here is our own drawing (single-line strokes on a 100-high box), so nothing depends on a font licence. */
+:root{
+  --floor:oklch(15% 0.012 55); --board:oklch(25% 0.006 260); --slat:oklch(19% 0.006 260); --edge:oklch(36% 0.008 260);
+  --pink:oklch(87% 0.11 352); --dim:oklch(93% 0.02 88 / .42); --legend:oklch(93% 0.02 88); --turq:oklch(85% 0.125 203); --hot:oklch(100% 0 0);
+  --unit:oklch(27% 0.008 260); --unit2:oklch(21% 0.008 260); --key:oklch(28% 0.006 260);
+  --m1:oklch(88% 0.17 100); --m2:oklch(85% 0.125 203); --m3:oklch(63% 0.23 28); --m4:oklch(79% 0.15 320); --m5:oklch(79% 0.15 65); --m6:oklch(62% 0.16 280); --m7:oklch(83% 0.2 135);
+}
+*{box-sizing:border-box}
+body{margin:0; background:var(--floor); color:var(--legend); font:14px/1.4 "Cascadia Mono","Consolas",monospace}
+main{max-width:1380px; margin:0 auto; padding:20px 20px 40px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+.opt{border-radius:16px; padding:16px 20px 18px; display:grid; gap:14px; background:repeating-linear-gradient(180deg,var(--board) 0 54px,var(--slat) 54px 62px); box-shadow:inset 0 0 0 2px var(--edge), inset 0 0 0 7px var(--slat)}
+.opt h2{margin:0; font:700 15px/1 "Cascadia Mono","Consolas",monospace; letter-spacing:.06em; color:var(--legend)}
+.opt h2 span{color:var(--dim); font-weight:400; margin-left:10px}
+.big{height:112px; display:flex; align-items:center; justify-content:center}
+.big svg{height:100%; width:auto; max-width:100%; overflow:visible}
+/* the real spot: the display unit's key row, at real size */
+.spot{display:flex; align-items:center; gap:10px; padding:11px 16px; border-radius:12px; background:linear-gradient(175deg,var(--unit),var(--unit2)); box-shadow:inset 0 1px 0 oklch(100% 0 0 / .2), inset 0 -4px 0 oklch(0% 0 0 / .38)}
+.spot i{font:600 10.5px "Cascadia Mono",monospace; font-style:normal; letter-spacing:.14em; color:var(--dim); padding:8px 13px; border-radius:6px; background:linear-gradient(180deg,oklch(33% 0.006 260),oklch(22% 0.006 260)); box-shadow:0 2px 0 oklch(9% 0.004 260)}
+.spot svg{margin-left:auto; height:var(--h,20px); width:auto; overflow:visible}
+.tab{justify-self:start; display:inline-flex; align-items:center; padding:6px 13px; border-radius:7px; background:oklch(17% 0.006 260); box-shadow:0 0 0 1px var(--edge)}
+.tab svg{height:16px; width:auto; overflow:visible}
+.row2{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.cap{color:var(--dim); font-size:12px}
+.st{fill:none; stroke-linejoin:round; stroke-linecap:butt}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+/* Our alphabet: each letter is one or two stroked paths on a box 100 high. [width, path]. */
+const G = {
+  M:[86,'M0,100 V0 L43,58 L86,0 V100'],
+  O:[76,'M38,0 A38,38 0 0 1 76,38 V62 A38,38 0 0 1 0,62 V38 A38,38 0 0 1 38,0 Z'],
+  D:[76,'M0,0 H32 A44,44 0 0 1 76,44 V56 A44,44 0 0 1 32,100 H0 Z'],
+  A:[88,'M0,100 L44,0 L88,100 M17,64 H71'],
+  L:[60,'M0,0 V100 H60'],
+  B:[72,'M0,0 H44 A26,26 0 0 1 44,52 H0 M44,52 H48 A24,24 0 0 1 48,100 H0 V0'],
+  R:[74,'M0,100 V0 H44 A27,27 0 0 1 44,54 H0 M40,54 L74,100']
+};
+/* Lay a word out. opt: w = stroke weight, gap, color, each(letter, index, x) may return extra markup drawn over that letter. Returns {svg, width}. */
+function word(text, opt){
+  const w=opt.w, gap=opt.gap==null?w*1.05+8:opt.gap; let x=opt.x||0, out='';
+  [...text].forEach((ch,i)=>{
+    const g=G[ch], skip=opt.skip&&opt.skip(ch,i);
+    if(!skip) out+=`<path class="st" transform="translate(${x},${opt.y||0})" d="${g[1]}" stroke="${opt.color}" stroke-width="${w}"/>`;
+    if(opt.each) out+=opt.each(ch,i,x)||'';
+    x+=g[0]+gap;
+  });
+  return {svg:out, width:x-gap};
+}
+const svg=(w,h,inner,pad)=>{ pad=pad==null?12:pad; return `<svg viewBox="${-pad} ${-pad} ${w+pad*2} ${h+pad*2}" role="img" aria-label="MoodalBoard">${inner}</svg>`; };
+/* a knob in place of an O: dark skirt, coloured ring, pointer */
+const knob=(x,deg,ring,ptr)=>{ const a=deg*Math.PI/180, cx=x+38, cy=50, r=38;
+  return `<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="none" stroke="${ring}" stroke-width="10"/><circle cx="${cx}" cy="${cy}" r="${r-9}" fill="oklch(12% 0.006 260)"/><path d="M${cx+9*Math.sin(a)},${cy-9*Math.cos(a)} L${cx+(r-12)*Math.sin(a)},${cy-(r-12)*Math.cos(a)}" stroke="${ptr}" stroke-width="9" stroke-linecap="round"/>`; };
+
+const P='var(--pink)', D='var(--dim)', T='var(--turq)', H='var(--hot)';
+const OPTS = [
+  ['A', 'Two dials', 'the two Os are the Mood and Key knobs, set to different places', ()=>{
+    const a=word('MOODAL',{w:17,color:P, skip:(c,i)=>c==='O'&&i<3, each:(c,i,x)=>c==='O'&&i<3?knob(x,i===1?-50:35,P,T):''});
+    const b=word('BOARD',{w:17,color:D,x:a.width+34});
+    return svg(b.width,100,a.svg+b.svg); }],
+  ['B', 'Heavy and light', 'no device: MOODAL heavy, BOARD in a thin line', ()=>{
+    const a=word('MOODAL',{w:19,color:P}); const b=word('BOARD',{w:7,color:P,x:a.width+34,gap:30});
+    return svg(b.width,100,a.svg+b.svg); }],
+  ['C', 'Seven', 'a seven-sided mark for the seven moods, one note white-hot; the mark works alone as an icon', ()=>{
+    const R=52, cx=56, cy=50, pts=[...Array(7)].map((_,i)=>{ const a=(i*360/7-90)*Math.PI/180; return [cx+R*Math.cos(a), cy+R*Math.sin(a)]; });
+    let mark=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="color-mix(in oklch, var(--turq) 16%, transparent)" stroke="${T}" stroke-width="6" stroke-linejoin="round"/>`;
+    pts.forEach((p,i)=>{ mark+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===0?12:9}" fill="${i===0?T:i===5?H:P}"/>`; });
+    const a=word('MOODAL',{w:17,color:P,x:150}); const b=word('BOARD',{w:17,color:D,x:a.width+34});
+    return svg(b.width,100,mark+a.svg+b.svg,16); }],
+  ['D', 'Seven lights', 'a row of seven lamps under the name, in the seven mood colours', ()=>{
+    const a=word('MOODAL',{w:17,color:P}); const b=word('BOARD',{w:17,color:D,x:a.width+34});
+    let dots=''; for(let i=0;i<7;i++) dots+=`<circle cx="${14+i*(a.width-28)/6}" cy="134" r="11" fill="var(--m${i+1})"/>`;
+    return svg(b.width,146,a.svg+b.svg+dots); }],
+  ['E', 'Pedal', 'the name on a stompbox face with its lamp and footswitch; the pedal alone is the icon', ()=>{
+    const a=word('MOODAL',{w:13,color:P,x:26,y:64}); const sc=a.width; const b=word('BOARD',{w:13,color:D,x:26,y:196});
+    const W=Math.max(a.width,b.width)+52, bx=26+(a.width-b.width)/2;
+    const b2=word('BOARD',{w:13,color:D,x:bx,y:196});
+    return svg(W,470,`<rect x="0" y="0" width="${W}" height="470" rx="38" fill="oklch(16% 0.02 352)" stroke="${P}" stroke-width="9"/><circle cx="${W/2}" cy="32" r="11" fill="${T}"/>${a.svg}${b2.svg}<circle cx="${W/2}" cy="388" r="46" fill="none" stroke="${D}" stroke-width="9"/><circle cx="${W/2}" cy="388" r="24" fill="${D}"/>`,10); }],
+  ['F', 'Patched', 'a patch cable runs out of the last letter and back under the name to plug in at the start', ()=>{
+    const a=word('MOODAL',{w:17,color:P,x:40}); const b=word('BOARD',{w:17,color:D,x:a.width+34});
+    const x1=b.width+8, y=142;
+    const cable=`<path d="M${x1-8},100 V${y-22} Q${x1-8},${y} ${x1-30},${y} H62 Q40,${y} 40,${y-22} V112" fill="none" stroke="oklch(8% 0.004 260)" stroke-width="13" stroke-linecap="round"/><path d="M${x1-8},100 V${y-22} Q${x1-8},${y} ${x1-30},${y} H62 Q40,${y} 40,${y-22} V112" fill="none" stroke="oklch(100% 0 0 / .28)" stroke-width="2.5" transform="translate(-3,-3)"/>`;
+    return svg(b.width,152,cable+a.svg+b.svg); }]
+];
+document.getElementById('main').innerHTML = OPTS.map(o=>{ const s=o[3](), tall=o[0]==='E';
+  return `<section class="opt"><h2>${o[0]} · ${o[1]}<span>${o[2]}</span></h2>
+    <div class="big"${tall?' style="height:220px"':''}>${s}</div>
+    <div class="spot" style="--h:${tall?'34px':o[0]==='D'||o[0]==='F'?'24px':'17px'}"><i>LICKS</i><i>BACKING</i><i>MODE</i><i>REC</i>${s}</div>
+    <div class="row2"><span class="tab">${s.replace('<svg','<svg style="height:'+(tall?'30px':'15px')+'"')}</span><span class="cap">above: in the display's key row at real size · left: as the frame tab</span></div>
+  </section>`; }).join('');
+</script>
+</body>
+</html>
