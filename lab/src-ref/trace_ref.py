@@ -21,8 +21,9 @@ for y in range(H3 // 2, ys[-1] + 1):
     else: start = None
 mask = mask.crop((0, 0, W3, cut))
 bbox = mask.getbbox(); mask = mask.crop(bbox).filter(ImageFilter.GaussianBlur(1.1))
-h = 320; mask = mask.resize((round(mask.width * h / mask.height), h), Image.LANCZOS)
+h = 420; mask = mask.resize((round(mask.width * h / mask.height), h), Image.LANCZOS)
 mask = ImageOps.mirror(mask)                          # Ryan: face the other way
-ink = Image.new('RGBA', mask.size, (52, 29, 12, 255)); ink.putalpha(mask)
+rgb = tuple(int(v) for v in sys.argv[3].split(',')) if len(sys.argv) > 3 else (52, 29, 12)   # ink colour, r,g,b
+ink = Image.new('RGBA', mask.size, rgb + (255,)); ink.putalpha(mask)
 ink.save(out, optimize=True)
 print('traced', ink.size, 'cut at row', cut // 3, 'of', H)

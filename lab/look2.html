@@ -18,7 +18,7 @@
   --lx-white-35:oklch(100% 0 0 / .35); --lx-white-12:oklch(100% 0 0 / .12); --lx-white-06:oklch(100% 0 0 / .06);
   --lx-black-45:oklch(0% 0 0 / .45); --lx-black-70:oklch(0% 0 0 / .7);
   --color-bl-1:oklch(56% 0.2 252); --color-bl-2:oklch(34% 0.16 266); --color-bl-3:oklch(17% 0.08 272); --color-bl-ice:oklch(84% 0.13 212 / .92); --color-bl-violet:oklch(48% 0.22 300 / .85); --color-bl-ink:oklch(97% 0.02 215);
-  --color-ct-1:oklch(72% 0.09 70);  --color-ct-2:oklch(56% 0.1 58);   --color-ct-3:oklch(40% 0.08 50); --color-ct-ink:oklch(26% 0.05 45); --color-ct-stitch:oklch(92% 0.04 88);
+  --color-ct-1:oklch(96% 0.02 88);  --color-ct-2:oklch(91% 0.035 84);  --color-ct-3:oklch(82% 0.05 78); --color-ct-ink:oklch(40% 0.14 33); --color-ct-stitch:oklch(52% 0.1 45);
   --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
   --color-rk2-1:oklch(72% 0.19 52); --color-rk2-2:oklch(60% 0.2 40); --color-rk2-ink:oklch(15% 0.02 50);
   --color-jb-pink:oklch(60% 0.25 355); --color-jb-orange:oklch(72% 0.19 52); --color-jb-lime:oklch(91% 0.2 122); --color-jb-ink:oklch(24% 0.13 285); --color-jb-aqua:oklch(84% 0.13 195);
@@ -34,7 +34,7 @@
   --lx-ice:oklch(92% 0.045 195); --lx-ice-dim:oklch(92% 0.045 195 / .55); --lx-ice-line:oklch(92% 0.045 195 / .26);
   --lx-tone:oklch(70% 0.025 200); --lx-white-hot:oklch(100% 0 0);
   --lx-gen-off:oklch(40% 0.05 240); --lx-gen-on:oklch(90% 0.1 230); --lx-gen-glow:oklch(72% 0.17 240);
-  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(76% 0.18 50); --glow-country:oklch(80% 0.12 70); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
+  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(76% 0.18 50); --glow-country:oklch(88% 0.08 80); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
   --glow-funk:oklch(70% 0.2 312); --glow-soul:oklch(68% 0.2 28); --glow-jamband:oklch(80% 0.14 190); --glow-jamaica:oklch(82% 0.17 135);
 }
 .lk{max-width:1400px; margin:0 auto; padding:14px 20px 60px; display:grid; gap:16px;
@@ -47,7 +47,7 @@
 .feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.05em;
   background:radial-gradient(120% 62% at 14% 4%, var(--color-bl-ice) 0, transparent 56%), radial-gradient(95% 60% at 100% 100%, var(--color-bl-violet) 0, transparent 62%), linear-gradient(168deg, var(--color-bl-1) 8%, var(--color-bl-2) 58%, var(--color-bl-3))}
 .feel-blues .art{display:none}
-.feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Rockwell Extra Bold","Rockwell",Georgia,serif; --name-scale:.9; --name-track:.01em; background:radial-gradient(ellipse 95% 80% at 50% 38%, var(--color-ct-1) 0 30%, var(--color-ct-2) 78%, var(--color-ct-3) 100%)}
+.feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Algerian","Wide Latin","Rockwell Extra Bold",Georgia,serif; --name-track:.02em; background:radial-gradient(ellipse 100% 85% at 50% 36%, var(--color-ct-1) 0 34%, var(--color-ct-2) 82%, var(--color-ct-3) 100%)}
 .feel-country .art{inset:8px 8px 12px; border:2px dashed var(--color-ct-stitch); border-radius:9px; opacity:.9}
 .feel-metal{--enc-ink:var(--color-mt-ink); --name-font:"Old English Text MT","Stencil",serif; --name-scale:1.42; --name-case:none; --name-track:0; background:linear-gradient(160deg, var(--color-mt-1), var(--color-mt-2) 62%)}
 .feel-metal .art{display:none}
@@ -64,9 +64,9 @@
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
 /* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
-.bronc{position:relative; z-index:1; height:62px; width:auto; margin-top:0; flex:none}
-.slot .feel-country .stomp-name{margin-top:7px}
-.slot .feel-country .fx-sw{width:46px; height:46px}
+.bronc{position:absolute; z-index:0; left:50%; top:68px; height:122px; width:auto; transform:translateX(-52%); pointer-events:none}
+.slot .feel-country .stomp-name{position:relative; z-index:1; margin-top:7px}
+.slot .feel-country .fx-sw{width:50px; height:50px}
 .slot .feel-jamaica .stomp-name{margin-top:8px}
 .slot .stomp::before{display:none}
 .slot .screw, .lk-right .screw{display:none}
@@ -304,7 +304,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .66 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .62 : p.classList.contains('feel-jamaica') ? .8 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .62 : p.classList.contains('feel-jamaica') ? .8 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
