@@ -18,7 +18,10 @@
           <div class="scr-pane" id="paneSide"></div>
         </div>
       </div>
-      <div class="a2-ctl" id="ctl"></div>
+      <div class="a2-right">
+        <div class="a2-ctl" id="ctl"></div>
+        <div class="a2-under" id="under"></div>
+      </div>
     </div>
     <div class="a2-neck">
       <div class="neck-scroll" id="neck"></div>
@@ -33,7 +36,21 @@
 labBar('a');
 $('board').insertAdjacentHTML('afterbegin', viewSwitch('a'));
 $('ctl').innerHTML = modePedal() + keyPedal();
-$('feels').innerHTML = feelPedals() + genPedal();
+/* Round 3: nine feel pedals along the bottom, generate and the channel switch under the mode and key units.
+   The channel switch flips between two banks of nine. Pedals without artwork yet are shown in primer grey. */
+const NEW = { blues: 'Blues', fingerstyle: 'Fingerstyle', country: 'Country', metal: 'Metal', classical: 'Classical', slide: 'Slide', pop: 'Pop', worship: 'Worship', latin: 'Latin', flamenco: 'Flamenco', jamaica: 'Jamaica' };
+const BANKS = { A: ['blues', 'rock', 'country', 'metal', 'jazz', 'funk', 'soul', 'jamband', 'jamaica'], B: ['fingerstyle', 'classical', 'flamenco', 'latin', 'gypsy', 'bluegrass', 'slide', 'pop', 'worship'] };
+let bank = 'A';
+function drawBoard() {
+  $('feels').innerHTML = BANKS[bank].map((id, i) => {
+    const s = STYLES.find(x => x.id === id), tag = id === 'jamaica' ? '<span class="stomp-tag multi">ska · rocksteady<br>reggae · dub · jazz</span>' : s ? '' : '<span class="stomp-tag">paint to come</span>';
+    return `<button class="pedal stomp ${s ? 'feel-' + id : 'feel-new'}" aria-pressed="${s === S}">${screws}<span class="art"></span><span class="led"></span><span class="stomp-name">${s ? s.name : NEW[id]}</span>${tag}<span class="switch"><i></i></span><span class="stomp-num">${i + 1}</span></button>`;
+  }).join('');
+  $('under').innerHTML = genPedal().replace('pedal gen', 'pedal gen genbar') +
+    `<button class="pedal chan" data-chan="1" aria-label="Switch to the other bank of pedals">${screws}<span class="legend">Channel</span><span class="chan-row"><span class="chan-l"><span class="led${bank === 'A' ? ' on' : ''}"></span>A</span><span class="chan-l"><span class="led${bank === 'B' ? ' on' : ''}"></span>B</span></span></button>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-chan]')) { bank = bank === 'A' ? 'B' : 'A'; drawBoard(); } });
+drawBoard();
 view = 'licks';
 const SIDE = ['licks', 'backing', 'mode'];
 function redraw() {

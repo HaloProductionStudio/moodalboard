@@ -206,3 +206,21 @@ body.lab{position:relative}
 .b2 .b-sheet::before,.b2 .b-sheet::after{display:none}
 .b2 .p-lick .tab pre{font-size:11px}
 .b2 .b-feels .stomp{min-height:112px}
+
+/* ================= round 3: nine pedals per bank, generate + channel switch under mode and key ================= */
+.a2-right{display:grid; gap:12px; align-content:start}
+.a2-under{display:grid; grid-template-columns:minmax(0,1fr) 122px; gap:10px}
+.genbar{flex-direction:row; justify-content:center; gap:14px; padding:7px 12px 11px; width:100%}
+.genbar .switch{width:40px; height:40px} .genbar .switch i{width:26px; height:26px}
+.genbar .gen-name{font-size:18px} .genbar .gen-sub{display:none}
+.genbar .led{width:10px; height:10px}
+.chan{--led:var(--color-led-go); display:grid; justify-items:center; align-content:center; gap:4px; padding:7px 8px 11px; color:var(--color-legend)}
+.chan .legend{font-size:9.5px}
+.chan-row{display:flex; gap:14px}
+.chan-l{display:flex; align-items:center; gap:6px; font:700 15px var(--font-display)}
+.chan-l .led{width:10px; height:10px}
+.chan .screw{width:6px; height:6px}
+.a2 .a-feels{grid-template-columns:repeat(9,minmax(0,1fr))}
+.feel-new{--enc-ink:var(--color-legend); --name-font:var(--font-display); --name-scale:1.05; background:linear-gradient(180deg,var(--color-steel-2),var(--color-graphite))}
+.stomp-tag{position:relative; z-index:1; font:9.5px/1.25 var(--font-mono); opacity:.75; text-align:center}
+.stomp-tag.multi{opacity:1}
