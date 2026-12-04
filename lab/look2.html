@@ -53,7 +53,7 @@
 .lk .board{padding:22px 22px 24px; gap:18px}
 
 /* new paints, in the same hand as the original eight */
-.feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.05em;
+.feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"MB Rockstage","Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.02em; --name-case:none;
   background:linear-gradient(180deg, var(--color-bl-top) 0%, var(--color-bl-1) 30%, var(--color-bl-2) 66%, var(--color-bl-bottom) 100%)}   /* straight top to bottom, no diagonal (Ryan) */
 .feel-blues .art{display:none}
 .feel-country{--enc-ink:var(--color-ct-ink); --name-font:"Algerian","Wide Latin","Rockwell Extra Bold",Georgia,serif; --name-track:.02em; background:radial-gradient(ellipse 100% 85% at 50% 36%, var(--color-ct-1) 0 34%, var(--color-ct-2) 82%, var(--color-ct-3) 100%)}
@@ -64,20 +64,23 @@
 
 /* dialed-in details on every stompbox */
 .slot{position:relative; min-width:0}
-.slot .stomp{width:100%; min-height:200px; padding:20px 2px 22px; gap:5px}
-/* the numbers are the keyboard shortcuts; Ryan kept them and moved them to the bottom middle */
-.slot .stomp-num{bottom:7px; left:0; right:0; text-align:center; font-size:10.5px}
+.slot .stomp{width:100%; min-height:194px; padding:20px 2px 16px; gap:5px}
+/* The numbers are the keyboard shortcuts. Ryan: each sits under its pedal in its own little space, with a small lit LED. */
+.fx-key{position:absolute; z-index:2; left:50%; top:100%; margin-top:16px; transform:translateX(-50%); display:flex; align-items:center; gap:6px; padding:4px 9px 4px 7px; border-radius:5px;
+  font:700 11px/1 var(--font-mono); color:var(--lx-ice); background:linear-gradient(180deg, oklch(8% 0.006 250), oklch(14% 0.008 250));
+  box-shadow:inset 0 1px 2px var(--lx-black-70), inset 0 0 0 1px oklch(4% 0 0), 0 1px 0 var(--lx-white-12)}
+.fx-key i{width:6px; height:6px; border-radius:50%; background:radial-gradient(circle at 40% 35%, var(--lx-led-hot) 0 22%, var(--lx-gen-on) 68%); box-shadow:0 0 4px 1px var(--lx-gen-glow), 0 0 10px 2px color-mix(in oklch, var(--lx-gen-glow) 50%, transparent)}
 .slot .stomp-name{margin-top:12px; line-height:1}
 .slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
-/* Rock: candy cherry with white Thrash Burn lettering. The C is the font's own O with an opening cut into its right side,
-   because Ryan liked every letter but the C. */
+/* Rock: candy cherry, white Thrash Burn capitals with the C Ryan approved (an O cut open). Ryan, 12/4: use the font; he decides on paying for it later.
+   rockSVG() further down is our own drawn set, kept as the no-licence fallback. */
 .tb-c{display:inline-block; clip-path:polygon(0 0, 100% 0, 100% var(--c0,36%), 54% var(--c1,43%), 54% var(--c2,57%), 100% var(--c3,64%), 100% 100%, 0 100%)}
+.rk{position:relative; z-index:1; width:86%; height:auto; margin-top:15px; fill:var(--color-rk-ink); filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .45))}
 .slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --enc-ink:var(--color-rk-ink); --name-font:"MB Thrash Burn",var(--font-feel-rock); --name-case:uppercase; --name-track:.03em;
-  background:linear-gradient(104deg, transparent 0 15%, oklch(100% 0 0 / .26) 21%, oklch(100% 0 0 / .05) 29%, transparent 36%), radial-gradient(115% 62% at 22% 4%, var(--ca-hi) 0, transparent 58%), linear-gradient(168deg, var(--ca-mid) 10%, var(--ca-deep) 96%)}
+  background:linear-gradient(180deg, var(--ca-mid) 0%, var(--ca-deep) 100%)}   /* no painted-on highlights anywhere until the board gets a real light (Ryan) */
 /* Ryan chose candy cherry. .rock-apple keeps the brighter candy apple for reference. */
 .slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
 .slot .feel-rock .stomp-name{color:var(--color-rk-ink); filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .45))}
-.slot .feel-rock .stomp-num{color:var(--lx-chrome-1); opacity:.8}
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
 /* Soul: Ryan's ruling. The original pedal (brick red, cream brush lettering between two rules) with a caramel gradient
@@ -89,16 +92,17 @@
 .bronc{position:absolute; z-index:0; left:50%; top:68px; height:122px; width:auto; transform:translateX(-52%); pointer-events:none}
 .slot .feel-country .stomp-name{position:relative; z-index:1; margin-top:7px}
 .slot .feel-country .fx-sw{width:50px; height:50px}
-.slot .feel-jamaica .stomp-name{margin-top:8px}
+.slot .feel-jamaica .stomp-name{margin-top:3px}
 .slot .stomp::before{display:none}
+/* Ryan: no painted-on highlights on anything until a real light is put over the whole board. The sheen overlay on every unit and the glare on the display glass are off. */
+.lk .pedal::after{display:none}
 .slot .screw, .lk-right .screw{display:none}
 .slot .feel-jamband{--enc-ink:var(--color-jb-lime); background:repeating-conic-gradient(from 4deg at 50% 40%, var(--color-jb-pink) 0 9deg, var(--color-jb-orange) 9deg 18deg)}
 .slot .feel-jamband .stomp-name{background:none; padding:0; border-radius:0; margin-top:50px; font-family:"Cooper Black","Gill Sans Ultra Bold","Arial Black",serif; letter-spacing:-.05em; text-transform:uppercase;
   paint-order:stroke fill; -webkit-text-stroke:2.6px var(--color-jb-ink); text-shadow:none; filter:url(#melt)}
 .slot .feel-jamband .stomp-name span{display:inline-block; transform:scaleY(var(--k)); transform-origin:50% 100%}
 .jam{position:relative; z-index:1; width:100%; height:auto; margin-top:2px; overflow:visible}
-.jam-ink{fill:var(--color-jb-ink); stroke:var(--color-jb-ink)} .jam-aqua{fill:var(--color-jb-aqua); stroke:var(--color-jb-aqua)} .jam-face{fill:var(--color-jb-lime); stroke:none} .jam-cut{fill:none; stroke:var(--color-jb-pink)}
-.slot .feel-jamband .stomp-num{background:none; padding:0; opacity:1; color:var(--color-jb-lime); paint-order:stroke fill; -webkit-text-stroke:3px var(--color-jb-ink)}
+.jam-ink{fill:var(--color-jb-ink); stroke:var(--color-jb-ink)} .jam-aqua{fill:var(--color-jb-aqua); stroke:var(--color-jb-aqua)} .jam-face{fill:var(--color-jb-lime); stroke:none}
 .fx-glow{position:absolute; left:-22px; right:-22px; top:60px; bottom:-34px; border-radius:44%; pointer-events:none; mix-blend-mode:screen;
   background:radial-gradient(ellipse 50% 50% at 50% 58%, var(--glow) 0, color-mix(in oklch, var(--glow) 35%, transparent) 42%, transparent 70%); filter:blur(11px); opacity:.2; transition:opacity var(--dur-2) var(--ease-out)}
 .fx-under{position:absolute; left:10px; right:10px; bottom:-9px; height:9px; border-radius:50%; pointer-events:none; mix-blend-mode:screen;
@@ -122,11 +126,19 @@ button:active .fx-sw .cap{transform:translateY(1.5px); box-shadow:inset 0 0 0 1p
   background:linear-gradient(180deg, var(--lx-tape), var(--lx-tape-2)); color:var(--lx-tape-ink); font:700 8.5px var(--font-mono); letter-spacing:.1em; box-shadow:0 1px 1.5px var(--lx-black-70), inset 0 .5px 0 var(--lx-chrome-1)}
 .jm-knob{position:relative; z-index:1; width:24px; height:24px; margin-top:3px; flex:none; border-radius:50%; background:radial-gradient(circle at 35% 28%, var(--color-knob-1), var(--color-knob-2) 72%); box-shadow:0 0 0 3px var(--color-knob-3), 0 3px 3px var(--lx-black-70)}
 .jm-knob::after{content:""; position:absolute; left:50%; top:3px; width:2px; height:9px; margin-left:-1px; background:var(--color-legend); transform-origin:50% 9px; transform:rotate(-40deg)}
-.feel-jamaica .fx-sw{width:48px; height:48px}
+.feel-jamaica .fx-sw{width:40px; height:40px}
+.jm-panel{position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:0; padding:2px 6px; border-radius:5px; background:oklch(13% 0.006 150);
+  box-shadow:inset 0 0 0 1px oklch(72% 0.01 150 / .55), 0 2px 3px var(--lx-black-70)}
+.jm-vu{width:40px; height:22px; flex:none} .jm-k{flex:none}
+.vu-case{fill:oklch(9% 0 0)} .vu-face{fill:oklch(93% 0.05 92)} .vu-ink{fill:none; stroke:oklch(18% 0 0); stroke-width:.9} .vu-red{fill:none; stroke:var(--color-jm-3); stroke-width:2} .vu-needle{stroke:oklch(12% 0 0); stroke-width:.9; stroke-linecap:round}
+.k-dot{fill:oklch(92% 0.01 150)} .k-skirt{fill:oklch(6% 0 0); stroke:oklch(32% 0 0); stroke-width:.8} .k-cap{fill:url(#chrome)} .k-line{stroke:oklch(98% 0 0); stroke-width:1.5; stroke-linecap:round}
+/* Ryan: the pedal is named Reggae and signed at the bottom as the Jamaica Edition, like a signature model. */
+.slot .feel-jamaica{padding-bottom:8px; gap:2px}
+.jm-sig{position:relative; z-index:1; margin-top:4px; font:700 10.5px/1 "Segoe Script","Lucida Handwriting","Brush Script MT",cursive; color:var(--color-jm-2); white-space:nowrap; transform:rotate(-3deg); text-shadow:0 1px 0 oklch(0% 0 0 / .45)}
 
 /* rows */
-.row9{position:relative; display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:26px; padding-top:44px}
-.row3{position:relative; display:flex; gap:26px; padding-top:44px; zoom:1.75}
+.row9{position:relative; display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:26px; padding-top:44px; padding-bottom:34px}
+.row3{position:relative; display:flex; gap:26px; padding-top:44px; padding-bottom:34px; zoom:1.75}
 .row3 .slot{width:124px}
 svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
 .cb-shadow{fill:none; stroke:oklch(0% 0 0 / .55); stroke-linecap:round; filter:blur(2.5px)}
@@ -174,7 +186,6 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
   box-shadow: inset 0 1px 0 var(--color-sheen), inset 0 -5px 0 var(--color-shade), 0 14px 20px -8px var(--color-drop)}
 .lx-glass{position:relative; border-radius:7px; overflow:hidden; background:linear-gradient(180deg, oklch(15% 0.014 225), oklch(9% 0.012 225));
   box-shadow: inset 0 0 0 1px oklch(4% 0 0), inset 0 3px 12px var(--lx-black-70), 0 1px 0 var(--lx-white-12), 0 0 0 3px oklch(13% 0.004 260), 0 0 0 4px oklch(40% 0.006 260)}
-.lx-glass::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(118deg, var(--lx-white-06) 0%, transparent 22%, transparent 72%, oklch(100% 0 0 / .03) 100%)}
 .lx-glass .a2-screen{background:none; box-shadow:none; min-height:262px; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .lx-glass .scr-chord b, .lx-glass .scr-head b{text-shadow:0 0 10px color-mix(in oklch, currentColor 45%, transparent)}
 .lx-keys{display:flex; align-items:center; gap:10px}
@@ -202,7 +213,7 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 </head>
 <body class="lab">
 <main class="lk">
-  <p class="lk-note">Look test 2. The original painted pedals, with more detail: hex-nut footswitches, LED bezels, label tape, jacks, real patch cables, a power bundle, underglow. Click a mode on the Mood dial to see its colour. Click Generate to light it. Click a pedal to switch it on. The chords stay on A Dorian in this test.</p>
+  <p class="lk-note">Look test 3. The painted pedals with hex-nut footswitches, LED bezels, jacks, real patch cables, a power bundle, underglow, and a shortcut number with its own LED under each pedal. Click a mode on the Mood dial to see its colour. Click Generate to light it. Click a pedal to switch it on. The chords stay on A Dorian in this test.</p>
 
   <section class="board">
     <div class="lk-top">
@@ -275,17 +286,15 @@ function polySVG(mode, key, size) {
 function jamSVG(word) {
   const S = 20, T = 13;
   const slab = (x0, x1, y, n0 = 1, n1 = 1) => {            // heavy bar: fishtail ends, waisted long edges, a thorn on its outer edge when wide enough
-    IN.push(`M${x0 + 10},${y + S / 2} H${x1 - 10}`);
     const m = (x0 + x1) / 2, top = y === 0, wide = x1 - x0 >= 40, o = top ? y : y + S, i = top ? y + S : y, d = top ? -1 : 1;
     const outer = wide ? `L${m - 7},${o - d * 1.5} L${m},${o + d * 6} L${m + 7},${o - d * 1.5}` : `Q${m},${o - d * 2.5}`;
     return top ? `M${x0},${o} ${outer} ${wide ? 'L' : ''}${x1},${o} L${x1 - 6 * n1},${y + S / 2} L${x1},${i} Q${m},${i - 3} ${x0},${i} L${x0 + 6 * n0},${y + S / 2} Z`
                : `M${x0},${i} Q${m},${i + 3} ${x1},${i} L${x1 - 6 * n1},${y + S / 2} L${x1},${o} ${wide ? `L${m + 7},${o - d * 1.5} L${m},${o + d * 6} L${m - 7},${o - d * 1.5} L` : `Q${m},${o - d * 2.5} `}${x0},${o} L${x0 + 6 * n0},${y + S / 2} Z`;
   };
-  const IN = [];                                             // inline cuts, collected per letter as the parts are made
-  const stem = (cx, y0 = 4, y1 = 96) => { IN.push(`M${cx},${y0 + 22} V${44} M${cx},56 V${y1 - 22}`); return [`M${cx - T / 2},${y0} H${cx + T / 2} V${y1} H${cx - T / 2} Z`, `M${cx - T * 1.35},50 L${cx},38 L${cx + T * 1.35},50 L${cx},62 Z`]; };
+  const stem = (cx, y0 = 4, y1 = 96) => { return [`M${cx - T / 2},${y0} H${cx + T / 2} V${y1} H${cx - T / 2} Z`, `M${cx - T * 1.35},50 L${cx},38 L${cx + T * 1.35},50 L${cx},62 Z`]; };
   const diag = (x0, y0, x1, y1, w = 12) => `M${x0 - w / 2},${y0} L${x0 + w / 2},${y0} L${x1 + w / 2},${y1} L${x1 - w / 2},${y1} Z`;
   const ball = (x, y, r = 10) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0 Z`;
-  const G0 = {          // each letter is made on demand so its inline cuts can be collected
+  const G0 = {
     J: () => [58, [slab(16, 58, 0), ...stem(41, 4, 84), `M0,76 Q2,100 26,100 L48,100 L48,${100 - S} L30,${100 - S} Q22,${100 - S} 21,72 Z`, ball(11, 70, 11)]],
     A: () => [68, [slab(18, 50, 0), diag(30, 6, 12, 96), diag(38, 6, 56, 96), slab(0, 28, 100 - S), slab(40, 68, 100 - S), 'M18,50 H50 V61 H18 Z', 'M34,45 L42,55.5 L34,66 L26,55.5 Z']],
     M: () => [82, [slab(0, 28, 0), slab(54, 82, 0), ...stem(13), ...stem(69), diag(22, 18, 41, 72), diag(60, 18, 41, 72), slab(0, 28, 100 - S), slab(54, 82, 100 - S)]],
@@ -298,17 +307,42 @@ function jamSVG(word) {
   };
   const chars = [...word.toUpperCase()], letters = chars.filter(c => c !== ' '), gap = 4, space = 30, n = letters.length;
   const ks = letters.map((_, i) => 1.95 + 1.2 * Math.sin(Math.PI * (i + .5) / n)), H = Math.max(...ks) * 100, pad = 30;
-  let x = 0, body = '', cuts = '', i = -1;
+  let x = 0, body = '', i = -1;
   chars.forEach(ch => {
     if (ch === ' ') { x += space; return; }
-    i++; IN.length = 0; const g = G0[ch](), t = `translate(${x},${H / 2}) scale(1,${ks[i].toFixed(3)}) translate(0,-50)`;   // swell from the centre line: a lens
+    i++; const g = G0[ch](), t = `translate(${x},${H / 2}) scale(1,${ks[i].toFixed(3)}) translate(0,-50)`;   // swell from the centre line: a lens
     body += `<g transform="${t}">${g[1].map(d => `<path d="${d}" fill-rule="evenodd" vector-effect="non-scaling-stroke"/>`).join('')}</g>`;
-    cuts += `<g transform="${t}"><path d="${IN.join(' ')}" vector-effect="non-scaling-stroke"/></g>`;
     x += g[0] + gap;
   });
   const layer = (cls, w, extra = '') => `<g class="${cls}" stroke-width="${w}" stroke-linejoin="round" ${extra}>${body}</g>`;
   return `<svg class="jam" viewBox="${-pad} ${-pad} ${x - gap + pad * 2} ${H + pad * 2}" role="img" aria-label="${word}">
-    ${[6, 5, 4, 3, 2, 1].map(k => layer('jam-ink', 5.2, `transform="translate(${k * 3},${k * 4.2})"`)).join('')}${layer('jam-ink', 5.2)}${layer('jam-aqua', 3.3)}${layer('jam-ink', 1.3)}${layer('jam-face', 0)}<g class="jam-cut" stroke-width="1.25" stroke-linecap="round">${cuts}</g></svg>`;
+    ${[6, 5, 4, 3, 2, 1].map(k => layer('jam-ink', 5.2, `transform="translate(${k * 3},${k * 4.2})"`)).join('')}${layer('jam-ink', 5.2)}${layer('jam-aqua', 3.3)}${layer('jam-ink', 1.3)}${layer('jam-face', 0)}</svg>`;
+}
+/* Rock's four letters, drawn here so no font is needed: heavy geometric capitals with rounded shoulders and angled cuts.
+   Ours, not a copy of any typeface. Each letter sits on a 100-tall box. */
+function rockSVG() {
+  const L = [
+    [74, 'M0,0 H48 Q70,0 70,22 V36 Q70,54 54,57 L74,100 H46 L30,62 H24 V100 H0 Z M24,24 V38 H42 Q46,38 46,34 V28 Q46,24 42,24 Z'],                                   // R
+    [72, 'M22,0 H50 Q72,0 72,22 V78 Q72,100 50,100 H22 Q0,100 0,78 V22 Q0,0 22,0 Z M24,28 Q24,24 28,24 H44 Q48,24 48,28 V72 Q48,76 44,76 H28 Q24,76 24,72 Z'],      // O
+    [72, 'M22,0 H50 Q72,0 72,22 V34 L48,40 V28 Q48,24 44,24 H28 Q24,24 24,28 V72 Q24,76 28,76 H44 Q48,76 48,72 V60 L72,66 V78 Q72,100 50,100 H22 Q0,100 0,78 V22 Q0,0 22,0 Z'], // C
+    [76, 'M0,0 H24 V38 L46,0 H74 L44,50 L76,100 H48 L24,62 V100 H0 Z']                                                                                                 // K
+  ];
+  let x = 0, out = '';
+  L.forEach(l => { out += `<path transform="translate(${x},0)" d="${l[1]}" fill-rule="evenodd"/>`; x += l[0] + 9; });
+  return `<svg class="rk" viewBox="-2 -2 ${x - 9 + 4} 104" role="img" aria-label="Rock">${out}</svg>`;
+}
+/* Reggae pedal: a small black faceplate in the spirit of a tape echo unit (level meter, mode selector with a dot ring, one small knob).
+   Our own drawing, generic parts only. The three paint colours stay as they are. */
+function jmPanel() {
+  const P = (cx, cy, r, deg) => { const a = deg * Math.PI / 180; return [(cx + r * Math.sin(a)).toFixed(2), (cy - r * Math.cos(a)).toFixed(2)]; };
+  const arc = (a0, a1) => { const A = P(20, 25, 17, a0), B = P(20, 25, 17, a1); return `M${A} A17,17 0 0 1 ${B}`; };
+  const ticks = [-50, -30, -10, 10, 30, 50].map(a => `M${P(20, 25, 17, a)} L${P(20, 25, 14.2, a)}`).join(' '), n = P(20, 21.5, 12.5, 24);
+  const vu = `<svg class="jm-vu" viewBox="0 0 40 22"><rect width="40" height="22" rx="2.6" class="vu-case"/><rect x="1.6" y="1.6" width="36.8" height="18.8" rx="1.4" class="vu-face"/>
+    <path d="${arc(-50, 14)} ${ticks}" class="vu-ink"/><path d="${arc(14, 50)}" class="vu-red"/><path d="M20,21.5 L${n}" class="vu-needle"/><path d="M14.5,20.4 a5.5,5.5 0 0 1 11,0 Z" class="vu-case"/></svg>`;
+  const knob = (size, dots) => { const c = size / 2, r = dots ? c - 4.2 : c - 1, tip = P(c, c, r - 1.2, -38), base = P(c, c, r * .25, -38);
+    return `<svg class="jm-k" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${dots ? [-135, -90, -45, 0, 45, 90, 135].map(a => { const d = P(c, c, c - 1.4, a); return `<circle cx="${d[0]}" cy="${d[1]}" r=".9" class="k-dot"/>`; }).join('') : ''}
+      <circle cx="${c}" cy="${c}" r="${r}" class="k-skirt"/><circle cx="${c}" cy="${c}" r="${(r * .62).toFixed(2)}" class="k-cap"/><path d="M${base} L${tip}" class="k-line"/></svg>`; };
+  return `<span class="jm-panel">${vu}${knob(28, true)}${knob(16, false)}</span>`;
 }
 const SW = '<span class="fx-sw"><span class="washer"></span><span class="nut"></span><span class="cap"></span></span>';
 $('paneChords').innerHTML = `<div class="scr-head"><span><b>${KEY} ${M.name}</b> · ${M.mood} · ${S.name}</span><span>${PROG.name} · ${BARS.length} bars, loop</span></div><div class="scr-bars">${barsHTML('scr-bar', 'scr-chord', true)}</div>`;
@@ -335,7 +369,7 @@ function drawUnder() {
 
 const INFO = {
   blues: ['Blues', 'shuffle'], rock: ['Rock', 'straight 8ths'], country: ['Country', 'train beat'], metal: ['Metal', 'palm mute'], jazz: ['Jazz', 'modal comp'],
-  funk: ['Funk', '16th scratch'], soul: ['Soul', 'laid back'], jamband: ['Jamband', 'long vamp'], jamaica: ['Jamaica', 'ska · rocksteady<br>reggae · dub · jazz']
+  funk: ['Funk', '16th scratch'], soul: ['Soul', 'laid back'], jamband: ['Jamband', 'long vamp'], jamaica: ['Reggae', 'ska · rocksteady<br>dub · jazz']
 };
 const BANK = ['blues', 'rock', 'country', 'metal', 'jazz', 'funk', 'soul', 'jamband', 'jamaica'];
 const on = { row9: 'funk', row3: 'funk' };
@@ -345,9 +379,9 @@ function slotHTML(id, n, row) {
     <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
     <button class="pedal stomp feel-${id}" data-id="${id}" data-row="${row}" aria-pressed="${isOn}">${screws}
       <span class="art"></span><span class="bz${isOn ? ' on' : ''}"><i></i></span>
-      ${id === 'jamband' ? jamSVG('Jam Band') : id === 'rock' ? '<span class="stomp-name" aria-label="Rock">RO<span class="tb-c">O</span>K</span>' : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
-      ${SW}<span class="stomp-num">${n}</span>
-    </button></div>`;
+      ${id === 'jamband' ? jamSVG('Jam Band') : id === 'rock' ? '<span class="stomp-name" aria-label="Rock">RO<span class="tb-c">O</span>K</span>' : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span>${jmPanel()}` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
+      ${SW}${id === 'jamaica' ? '<span class="jm-sig">Jamaica Edition</span>' : ''}
+    </button><span class="fx-key"><i></i>${n}</span></div>`;
 }
 /* Cables are measured from where the jacks actually sit. z = the row's zoom, so the drawing lands on the pedals at any size. */
 function drawCables(row, z) {
@@ -401,7 +435,7 @@ function rockOptions() {
   ];
   r.innerHTML = O.map(() => slotHTML('rock', 2, 'row3')).join('');
   fitNames(r);
-  r.querySelectorAll('.stomp').forEach((p, i) => { p.querySelector('.stomp-num').textContent = ''; O[i][1](p.querySelector('.stomp-name'));
+  r.querySelectorAll('.stomp').forEach((p, i) => { p.parentNode.querySelector('.fx-key').remove(); O[i][1](p.querySelector('.stomp-name'));
     p.insertAdjacentHTML('beforeend', `<span style="position:absolute;left:-14px;right:-14px;bottom:-24px;font:700 10.5px var(--font-mono);color:var(--color-legend);text-align:center;white-space:nowrap">${O[i][0]}</span>`); });
 }
 /* Lab aid: Soul's name in scripts close to the original, for the letter l. Call soulOptions() from the console. */
@@ -410,7 +444,7 @@ function soulOptions() {
   const F = [['Forte (current)', 'Forte', 0, 700], ['Script MT Bold', 'Script MT', 0, 700], ['Harlow Solid', 'Harlow Solid Italic', 1, 400], ['Brush Script', 'Brush Script MT', 1, 400], ['Segoe Script', 'Segoe Script', 0, 700], ['Lucida Handwriting', 'Lucida Handwriting', 1, 400]];
   r.innerHTML = F.map(() => slotHTML('soul', 7, 'row3')).join('');
   r.querySelectorAll('.stomp').forEach((p, i) => { const n = p.querySelector('.stomp-name'); p.style.setProperty('--name-font', '"' + F[i][1] + '","' + F[i][0] + '"'); if (F[i][2]) n.style.fontStyle = 'italic'; if (F[i][3] === 700) n.style.fontWeight = 700;
-    p.querySelector('.stomp-num').textContent = '';
+    p.parentNode.querySelector('.fx-key').remove();
     p.insertAdjacentHTML('beforeend', `<span style="position:absolute;left:-14px;right:-14px;bottom:-24px;font:700 10.5px var(--font-mono);color:var(--color-legend);text-align:center;white-space:nowrap">${i + 1}  ${F[i][0]}</span>`); });
   fitNames(r);
 }
@@ -421,7 +455,7 @@ async function rockFonts() {
   await Promise.all(F.map(f => document.fonts.load('24px "' + f[1] + '"', 'Rock').catch(() => 0)));
   r.innerHTML = F.map(() => slotHTML('rock', 2, 'row3')).join('');
   r.querySelectorAll('.stomp').forEach((p, i) => { const n = p.querySelector('.stomp-name'); p.style.setProperty('--name-font', '"' + F[i][1] + '"'); p.style.setProperty('--name-case', 'none'); p.style.setProperty('--name-track', '0'); n.textContent = F[i][2];
-    p.querySelector('.stomp-num').textContent = '';
+    p.parentNode.querySelector('.fx-key').remove();
     p.insertAdjacentHTML('beforeend', `<span style="position:absolute;left:-14px;right:-14px;bottom:-24px;font:700 10.5px var(--font-mono);color:var(--color-legend);text-align:center;white-space:nowrap">${i + 1}  ${F[i][0]}${document.fonts.check('24px "' + F[i][1] + '"') ? '' : ' (not loaded)'}</span>`); });
   fitNames(r);
 }
@@ -440,7 +474,7 @@ document.addEventListener('click', e => {
   on[b.dataset.row] = on[b.dataset.row] === b.dataset.id ? null : b.dataset.id; draw();
 });
 draw();
-document.fonts.ready.then(() => document.fonts.load('20px "MB Thrash Burn"')).then(draw);   // re-fit the names once the try-out fonts are in
+document.fonts.ready.then(() => Promise.all(['MB Rockstage', 'MB Thrash Burn'].map(f => document.fonts.load('20px "' + f + '"').catch(() => 0)))).then(draw);   // re-fit the names once the try-out fonts are in
 </script>
 </body>
 </html>
