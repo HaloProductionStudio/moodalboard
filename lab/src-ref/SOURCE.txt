@@ -1,0 +1,5 @@
+rodeo-ref-from-ryan.png
+  Reference image supplied by Ryan on 2026-12-04 for the Country pedal graphic.
+  PROVENANCE NOT YET CONFIRMED. Before the site goes public, either confirm this image is free to use
+  or swap in a cleared one. The fallback is ../bronc-remington-bronze.png (Remington, CC0 photo, see ../src-remington).
+../bronc.png is traced from it by trace_ref.py (ground tuft removed, mirrored to face right, ink turned saddle brown, paper made transparent).

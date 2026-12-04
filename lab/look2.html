@@ -59,10 +59,10 @@
 /* Rock: no caution stripe. Plain black, big white name. */
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
-/* Country: Remington's Bronco Buster, traced from a public-domain museum photo (see lab/src-remington/SOURCE.txt) */
-.bronc{position:relative; z-index:1; height:50px; width:auto; margin-top:1px; flex:none}
-.slot .feel-country .stomp-name{margin-top:9px}
-.slot .feel-country .fx-sw{width:50px; height:50px}
+/* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
+.bronc{position:relative; z-index:1; height:62px; width:auto; margin-top:0; flex:none}
+.slot .feel-country .stomp-name{margin-top:7px}
+.slot .feel-country .fx-sw{width:46px; height:46px}
 .slot .feel-jamaica .stomp-name{margin-top:8px}
 .slot .stomp::before{display:none}
 .slot .feel-jamband{--enc-ink:oklch(99% 0.01 95); --name-scale:1.16}
@@ -288,7 +288,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .84 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .68 : p.classList.contains('feel-jamaica') ? .8 : .86;
+    const share = p.classList.contains('feel-jamband') ? .84 : p.classList.contains('feel-country') ? .66 : p.classList.contains('feel-blues') ? .68 : p.classList.contains('feel-jamaica') ? .8 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
