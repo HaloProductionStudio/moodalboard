@@ -20,7 +20,8 @@
   --color-bl-1:oklch(56% 0.2 252); --color-bl-2:oklch(34% 0.16 266); --color-bl-3:oklch(17% 0.08 272); --color-bl-ice:oklch(84% 0.13 212 / .92); --color-bl-violet:oklch(48% 0.22 300 / .85); --color-bl-ink:oklch(97% 0.02 215);
   --color-ct-1:oklch(96% 0.02 88);  --color-ct-2:oklch(91% 0.035 84);  --color-ct-3:oklch(82% 0.05 78); --color-ct-ink:oklch(40% 0.14 33); --color-ct-stitch:oklch(52% 0.1 45);
   --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
-  --color-rk2-1:oklch(72% 0.19 52); --color-rk2-2:oklch(60% 0.2 40); --color-rk2-ink:oklch(15% 0.02 50);
+  --color-ca-hi:oklch(72% 0.23 27); --color-ca-mid:oklch(53% 0.25 27); --color-ca-deep:oklch(27% 0.14 24);
+  --color-ch-hi:oklch(66% 0.24 8); --color-ch-mid:oklch(44% 0.22 12); --color-ch-deep:oklch(20% 0.11 10);
   --color-jb-pink:oklch(60% 0.25 355); --color-jb-orange:oklch(72% 0.19 52); --color-jb-lime:oklch(91% 0.2 122); --color-jb-ink:oklch(24% 0.13 285); --color-jb-aqua:oklch(84% 0.13 195);
   --color-jm-1:oklch(55% 0.15 150); --color-jm-2:oklch(84% 0.16 95);  --color-jm-3:oklch(55% 0.2 27);   --color-jm-ink:oklch(18% 0.02 95);
   /* one colour per mood, spread round the wheel; -ink is the text colour that reads on top of it */
@@ -34,7 +35,7 @@
   --lx-ice:oklch(92% 0.045 195); --lx-ice-dim:oklch(92% 0.045 195 / .55); --lx-ice-line:oklch(92% 0.045 195 / .26);
   --lx-tone:oklch(70% 0.025 200); --lx-white-hot:oklch(100% 0 0);
   --lx-gen-off:oklch(40% 0.05 240); --lx-gen-on:oklch(90% 0.1 230); --lx-gen-glow:oklch(72% 0.17 240);
-  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(76% 0.18 50); --glow-country:oklch(88% 0.08 80); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
+  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(68% 0.24 27); --glow-country:oklch(88% 0.08 80); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
   --glow-funk:oklch(70% 0.2 312); --glow-soul:oklch(68% 0.2 28); --glow-jamband:oklch(80% 0.14 190); --glow-jamaica:oklch(82% 0.17 135);
 }
 .lk{max-width:1400px; margin:0 auto; padding:14px 20px 60px; display:grid; gap:16px;
@@ -59,8 +60,12 @@
 .slot .stomp-num{bottom:20px; right:11px}
 .slot .stomp-name{margin-top:12px; line-height:1}
 .slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
-/* Rock: no caution stripe. Hot orange with heavy black poster lettering, so it stands apart from Metal. */
-.slot .feel-rock{--enc-ink:var(--color-rk2-ink); --name-font:"Haettenschweiler",Impact,"Arial Narrow",sans-serif; --name-track:.04em; background:linear-gradient(165deg, var(--color-rk2-1), var(--color-rk2-2))}
+/* Rock: candy apple red. Deep translucent red with a clearcoat streak, and chrome hot-rod lettering. .rock-cherry is the darker, pinker alternate. */
+.slot .feel-rock{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep); --name-font:"Magneto","Forte","Brush Script MT",cursive; --name-case:none; --name-track:0;
+  background:linear-gradient(104deg, transparent 0 15%, oklch(100% 0 0 / .26) 21%, oklch(100% 0 0 / .05) 29%, transparent 36%), radial-gradient(115% 62% at 22% 4%, var(--ca-hi) 0, transparent 58%), linear-gradient(168deg, var(--ca-mid) 10%, var(--ca-deep) 96%)}
+.slot .feel-rock.rock-cherry{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep)}
+.slot .feel-rock .stomp-name{background:linear-gradient(180deg, var(--lx-chrome-1) 0 38%, var(--lx-chrome-2) 47%, var(--lx-chrome-3) 53%, var(--lx-chrome-1) 72%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .6)); padding:0 4px 4px}
+.slot .feel-rock .stomp-num{color:var(--lx-chrome-1); opacity:.8}
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
 /* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
@@ -252,8 +257,13 @@ function polySVG(mode, key, size) {
    a dark outer line, an aqua contour, a thin dark keyline, and the lime face. No distortion: every edge stays clean. */
 function jamSVG(word) {
   const S = 20, T = 13;
-  const slab = (x0, x1, y, n0 = 1, n1 = 1) => `M${x0},${y} L${x1},${y} L${x1 - 5 * n1},${y + S / 2} L${x1},${y + S} L${x0},${y + S} L${x0 + 5 * n0},${y + S / 2} Z`;
-  const stem = (cx, y0 = 4, y1 = 96) => [`M${cx - T / 2},${y0} H${cx + T / 2} V${y1} H${cx - T / 2} Z`, `M${cx - T * 1.05},50 L${cx},40 L${cx + T * 1.05},50 L${cx},60 Z`];
+  const slab = (x0, x1, y, n0 = 1, n1 = 1) => {            // heavy bar: fishtail ends, waisted long edges, a thorn on its outer edge when wide enough
+    const m = (x0 + x1) / 2, top = y === 0, wide = x1 - x0 >= 40, o = top ? y : y + S, i = top ? y + S : y, d = top ? -1 : 1;
+    const outer = wide ? `L${m - 7},${o - d * 1.5} L${m},${o + d * 6} L${m + 7},${o - d * 1.5}` : `Q${m},${o - d * 2.5}`;
+    return top ? `M${x0},${o} ${outer} ${wide ? 'L' : ''}${x1},${o} L${x1 - 6 * n1},${y + S / 2} L${x1},${i} Q${m},${i - 3} ${x0},${i} L${x0 + 6 * n0},${y + S / 2} Z`
+               : `M${x0},${i} Q${m},${i + 3} ${x1},${i} L${x1 - 6 * n1},${y + S / 2} L${x1},${o} ${wide ? `L${m + 7},${o - d * 1.5} L${m},${o + d * 6} L${m - 7},${o - d * 1.5} L` : `Q${m},${o - d * 2.5} `}${x0},${o} L${x0 + 6 * n0},${y + S / 2} Z`;
+  };
+  const stem = (cx, y0 = 4, y1 = 96) => [`M${cx - T / 2},${y0} H${cx + T / 2} V${y1} H${cx - T / 2} Z`, `M${cx - T * 1.35},50 L${cx},38 L${cx + T * 1.35},50 L${cx},62 Z`];
   const diag = (x0, y0, x1, y1, w = 12) => `M${x0 - w / 2},${y0} L${x0 + w / 2},${y0} L${x1 + w / 2},${y1} L${x1 - w / 2},${y1} Z`;
   const ball = (x, y, r = 10) => `M${x - r},${y} a${r},${r} 0 1 0 ${2 * r},0 a${r},${r} 0 1 0 ${-2 * r},0 Z`;
   const G = {
@@ -267,13 +277,13 @@ function jamSVG(word) {
     D: [64, [slab(0, 44, 0, 1, 0), slab(0, 44, 100 - S, 1, 0), ...stem(15),
       `M15,${S - 6} H36 Q60,${S - 6} 60,50 Q60,${106 - S} 36,${106 - S} H15 Z M21.5,${S + 6} H34 Q47,${S + 6} 47,50 Q47,${94 - S} 34,${94 - S} H21.5 Z`]]
   };
-  const letters = [...word.toUpperCase()], gap = 7, n = letters.length;
+  const chars = [...word.toUpperCase()], letters = chars.filter(c => c !== ' '), gap = 4, space = 30, n = letters.length;
   const ks = letters.map((_, i) => 1.95 + 1.2 * Math.sin(Math.PI * (i + .5) / n)), H = Math.max(...ks) * 100, pad = 30;
-  let x = 0, body = '';
-  letters.forEach((ch, i) => { const g = G[ch]; body += `<g transform="translate(${x},${H}) scale(1,${ks[i].toFixed(3)}) translate(0,-100)">${g[1].map(d => `<path d="${d}" fill-rule="evenodd" vector-effect="non-scaling-stroke"/>`).join('')}</g>`; x += g[0] + gap; });
+  let x = 0, body = '', i = -1;
+  chars.forEach(ch => { if (ch === ' ') { x += space; return; } i++; const g = G[ch]; body += `<g transform="translate(${x},${H}) scale(1,${ks[i].toFixed(3)}) translate(0,-100)">${g[1].map(d => `<path d="${d}" fill-rule="evenodd" vector-effect="non-scaling-stroke"/>`).join('')}</g>`; x += g[0] + gap; });
   const layer = (cls, w, extra = '') => `<g class="${cls}" stroke-width="${w}" stroke-linejoin="round" ${extra}>${body}</g>`;
   return `<svg class="jam" viewBox="${-pad} ${-pad} ${x - gap + pad * 2} ${H + pad * 2}" role="img" aria-label="${word}">
-    ${layer('jam-ink', 5.2, 'transform="translate(9,13)"')}${layer('jam-ink', 5.2)}${layer('jam-aqua', 3.3)}${layer('jam-ink', 1.3)}${layer('jam-face', 0)}</svg>`;
+    ${[6, 5, 4, 3, 2, 1].map(k => layer('jam-ink', 5.2, `transform="translate(${k * 3},${k * 4.2})"`)).join('')}${layer('jam-ink', 5.2)}${layer('jam-aqua', 3.3)}${layer('jam-ink', 1.3)}${layer('jam-face', 0)}</svg>`;
 }
 const SW = '<span class="fx-sw"><span class="washer"></span><span class="nut"></span><span class="cap"></span></span>';
 $('paneChords').innerHTML = `<div class="scr-head"><span><b>${KEY} ${M.name}</b> · ${M.mood} · ${S.name}</span><span>${PROG.name} · ${BARS.length} bars, loop</span></div><div class="scr-bars">${barsHTML('scr-bar', 'scr-chord', true)}</div>`;
@@ -310,7 +320,7 @@ function slotHTML(id, n, row) {
     <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
     <button class="pedal stomp feel-${id}" data-id="${id}" data-row="${row}" aria-pressed="${isOn}">${screws}
       <span class="art"></span><span class="bz${isOn ? ' on' : ''}"><i></i></span>
-      ${id === 'jamband' ? jamSVG('Jamband') : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
+      ${id === 'jamband' ? jamSVG('Jam Band') : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
       ${SW}<span class="stomp-num">${n}</span>
     </button></div>`;
 }
@@ -345,7 +355,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); if (!n) return; n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .62 : p.classList.contains('feel-jamaica') ? .8 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .78 : p.classList.contains('feel-jamaica') ? .8 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
