@@ -4,6 +4,8 @@ import json
 import os
 import sys
 
+import zlib
+
 import band
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +20,7 @@ for feel in band.FEELS:
     for mode in data['modes']:
         for chart in mode['charts']:
             for key in range(12):
-                tempo, beats, parts = band.build(feel, chart['bars'], key, passes=1, mode_semis=mode['semis'])
+                tempo, beats, parts = band.build(feel, chart['bars'], key, passes=1, mode_semis=mode['semis'], variant=zlib.crc32(chart['name'].encode()))
                 allowed = {(key + s) % 12 for s in mode['semis']}
                 for row in band.parse(chart['bars']):                 # a chord the chart itself takes outside the mode brings its own notes
                     for r, q, pedal in row:
@@ -31,7 +33,7 @@ for feel in band.FEELS:
                     if name == 'drums':
                         continue
                     for s, l, n, v in notes:
-                        if name == 'horns' and n == band.HORN_STACCATO:
+                        if name == 'horns' and n in (band.HORN_STACCATO, band.HORN_SUSTAIN):
                             continue
                         if n % 12 not in allowed:
                             bad += 1

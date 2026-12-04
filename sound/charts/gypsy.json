@@ -1,0 +1,365 @@
+{
+ "feel": "gypsy",
+ "tempoText": "4/4 swing · 160–220 bpm",
+ "modes": [
+  {
+   "id": "ionian",
+   "name": "Ionian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Front porch",
+     "bars": "1:6 | 1:6 | 4:6 | 4:6 | 1:6 | 1:6 | 5:7 | 1:6"
+    },
+    {
+     "name": "Two-five-one",
+     "bars": "2:m6 | 5:7 | 1:6 | 1:6"
+    },
+    {
+     "name": "Turnaround",
+     "bars": "1:6 6:m7 | 2:m6 5:7 | 1:6 6:m7 | 2:m6 5:7"
+    },
+    {
+     "name": "Rhythm turn",
+     "bars": "1:6 6:m7 | 2:m6 5:7 | 3:m7 6:m7 | 2:m6 5:7"
+    },
+    {
+     "name": "Fiddle tune",
+     "bars": "1:6 | 1:6 | 5:7 | 5:7 | 1:6 | 4:6 | 5:7 | 1:6"
+    }
+   ]
+  },
+  {
+   "id": "dorian",
+   "name": "Dorian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Dorian pompe",
+     "bars": "1:m6 | 1:m6 | 4:9 | 4:9 | 1:m6 | 1:m6 | 4:9 | 1:m6"
+    },
+    {
+     "name": "With the turn",
+     "bars": "1:m6 | 1:m6 | 4:7 | 4:7 | 1:m6 | 4:7 | 5:7 | 1:m6"
+    },
+    {
+     "name": "Caravan road",
+     "bars": "1:m6 | 1:m6 | b7:6 | b7:6 | b3:6 | 4:7 | 1:m6 | 5:7"
+    },
+    {
+     "name": "Minor blues, Dorian dress",
+     "bars": "1:m6 | 1:m6 | 1:m6 | 1:m6 | 4:7 | 4:7 | 1:m6 | 1:m6 | 5:7 | 4:7 | 1:m6 | 5:7"
+    },
+    {
+     "name": "Stroll",
+     "bars": "1:m6 4:7 | 1:m6 4:7 | b3:6 4:7 | 1:m6"
+    }
+   ]
+  },
+  {
+   "id": "phrygian",
+   "name": "Phrygian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Spanish steps",
+     "bars": "1:m7 | b2:6 | 1:m7 | b2:6"
+    },
+    {
+     "name": "Climb and fall",
+     "bars": "1:m7 | b2:6 | b3:7 | b2:6"
+    },
+    {
+     "name": "Drop from four",
+     "bars": "4:m7 | b3:7 | b2:6 | 1:m7"
+    },
+    {
+     "name": "Seven below",
+     "bars": "1:m7 | b7:m6 | b2:6 | 1:m7"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1:m7 | b6:6 | b2:6 | 1:m7"
+    },
+    {
+     "name": "Eight-bar storm",
+     "bars": "1:m7 | 1:m7 | b2:6 | b2:6 | b3:7 | b2:6 | 1:m7 | 1:m7"
+    }
+   ]
+  },
+  {
+   "id": "lydian",
+   "name": "Lydian",
+   "semis": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "Gb",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Float",
+     "bars": "1:6 | 2:7 | 1:6 | 2:7"
+    },
+    {
+     "name": "Wide sky",
+     "bars": "1:6 | 1:6 | 2:7 | 2:7 | 1:6 | 1:6 | 5:6 | 2:7"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1:6 | 6:m6 | 2:7 | 1:6"
+    },
+    {
+     "name": "Stair",
+     "bars": "1:6 | 2:7 | 3:m7 | 2:7"
+    },
+    {
+     "name": "Five drop",
+     "bars": "1:6 | 5:6 | 2:7 | 1:6"
+    }
+   ]
+  },
+  {
+   "id": "mixolydian",
+   "name": "Mixolydian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "The Classic Mixolydian Roll",
+     "bars": "1:7 | b7:6 | 4:6 | 1:7"
+    },
+    {
+     "name": "The Two-Chord Vamp",
+     "bars": "1:7 | b7:6 | 1:7 | b7:6"
+    },
+    {
+     "name": "Adding Minor Color",
+     "bars": "1:7 | 2:m7 | b7:6 | 4:6"
+    },
+    {
+     "name": "The Darker Side",
+     "bars": "1:7 | 5:m6 | b7:6 | 1:7"
+    },
+    {
+     "name": "Diminished walk-up",
+     "bars": "1:7 | 2:m7 | 3:m7b5 | 4:6"
+    },
+    {
+     "name": "Old-time",
+     "bars": "1:7 | 1:7 | b7:6 | b7:6 | 1:7 | 1:7 | b7:6 | 1:7"
+    },
+    {
+     "name": "Long jam",
+     "bars": "1:7 | 1:7 | 4:6 | 4:6 | 1:7 | 1:7 | b7:6 | 4:6"
+    }
+   ]
+  },
+  {
+   "id": "aeolian",
+   "name": "Aeolian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Minor fall",
+     "bars": "1:m7 | b6:6 | b7:7 | 1:m7"
+    },
+    {
+     "name": "Four and one",
+     "bars": "1:m7 | 4:m6 | 1:m7 | 4:m6"
+    },
+    {
+     "name": "Soft two-five",
+     "bars": "2:m7b5 | 5:m7 | 1:m7 | 1:m7"
+    },
+    {
+     "name": "With the leading tone",
+     "bars": "1:m7 | 4:m6 | 5:7 | 1:m7"
+    },
+    {
+     "name": "Lament",
+     "bars": "1:m7 | 1:m7 | 4:m6 | 4:m6 | b6:6 | b7:7 | 1:m7 | 1:m7"
+    },
+    {
+     "name": "Minor five",
+     "bars": "1:m7 | 5:m7 | 4:m6 | 1:m7"
+    }
+   ]
+  },
+  {
+   "id": "locrian",
+   "name": "Locrian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Half step up",
+     "bars": "1:m7b5 | b2:6 | 1:m7b5 | b2:6"
+    },
+    {
+     "name": "Tritone",
+     "bars": "1:m7b5 | b5:6 | 1:m7b5 | b5:6"
+    },
+    {
+     "name": "Circle of tension",
+     "bars": "1:m7b5 | b7:m7 | b2:6 | 1:m7b5"
+    },
+    {
+     "name": "Minor third up",
+     "bars": "1:m7b5 | b3:m6 | b2:6 | 1:m7b5"
+    },
+    {
+     "name": "Eight bars, no rest",
+     "bars": "1:m7b5 | 1:m7b5 | b2:6 | b2:6 | b5:6 | b5:6 | b2:6 | 1:m7b5"
+    }
+   ]
+  }
+ ]
+}

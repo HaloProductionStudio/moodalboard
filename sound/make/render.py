@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import time
+import zlib
 
 import numpy as np
 
@@ -38,10 +39,15 @@ BANDS = {
     'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.55, -0.30),
              'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
     'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
+    'rock': {'drums': ('rock_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.85, 0.0), 'organ': ('rock_organ', 0.34, 0.30), 'piano': ('rock_piano', 0.46, -0.28)},
+    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.95, 0.0)},
+    'soul': {'drums': ('soul_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.90, 0.0), 'wurli': ('soul_wurli', 0.55, -0.25), 'organ': ('soul_organ', 0.26, 0.35),
+             'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
+    'jamband': {'drums': ('jam_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'organ': ('jam_organ', 0.36, 0.30), 'piano': ('jam_piano', 0.48, -0.28)},
 }
 # Some instruments are played from written pitch, not sounding pitch. The Scarbee bass sounds an octave below the key pressed
 # (as bass guitar music is written) and is silent below its low C: found 2026-12-04 when every low A came out as nothing.
-SHIFT = {'funk_bass': 12, 'jazz_bass': 12}     # the factory Jazz Upright is written an octave up as well (measured: key 45 sounds 55 Hz)
+SHIFT = {'funk_bass': 12, 'jazz_bass': 12, 'rock_bass': 12}     # the factory Jazz Upright is written an octave up as well (measured: key 45 sounds 55 Hz)
 LOUD = 0.16                                    # average level of the finished mix (about -16 dB), before the peaks are rounded off
 
 
@@ -83,9 +89,9 @@ def open_band(feel):
     return players
 
 
-def play_chart(players, feel, bars, key_pc, mode_semis):
+def play_chart(players, feel, bars, key_pc, mode_semis, variant=0):
     """One chart through the whole band. Returns (loop, tempo, problems)."""
-    tempo, beats, parts = band.build(feel, bars, key_pc, passes=2, mode_semis=mode_semis)
+    tempo, beats, parts = band.build(feel, bars, key_pc, passes=2, mode_semis=mode_semis, variant=variant)
     one = int(round(beats * 60.0 / tempo * SR))                # samples in one time through the chart
     n = 2 * one + SR                                           # two passes and a second of ring-out
     stems, problems = {}, []
@@ -174,7 +180,7 @@ def batch(feel, modes=None, keys=None, redo=False):
     t0 = time.time()
     warned = 0
     for i, j in enumerate(todo):
-        loop, tempo, problems = play_chart(players, feel, j['bars'], j['pc'], j['semis'])
+        loop, tempo, problems = play_chart(players, feel, j['bars'], j['pc'], j['semis'], zlib.crc32(j['prog'].encode()))   # the chart's name picks its beat family
         if any('silent' in p for p in problems):
             print('STOPPED at %s: %s' % (j['file'], '; '.join(problems)), flush=True)
             break

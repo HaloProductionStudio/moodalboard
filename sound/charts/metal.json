@@ -1,0 +1,405 @@
+{
+ "feel": "metal",
+ "tempoText": "4/4 · 120–180 bpm, the gallop: one long, two short",
+ "modes": [
+  {
+   "id": "ionian",
+   "name": "Ionian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Fifties",
+     "bars": "1:5 | 6:5 | 4:5 | 5:5"
+    },
+    {
+     "name": "Four chords",
+     "bars": "1:5 | 5:5 | 6:5 | 4:5"
+    },
+    {
+     "name": "Plagal vamp",
+     "bars": "1:5 | 4:5 | 1:5 | 4:5"
+    },
+    {
+     "name": "Four on top",
+     "bars": "1:5 | 1:5 4:5 | 1:5 | 5:5 4:5"
+    },
+    {
+     "name": "Power anthem",
+     "bars": "1:5 | 5:5 | 4:5 | 5:5"
+    },
+    {
+     "name": "Gallop home",
+     "bars": "1:5 | 1:5 | 4:5 | 5:5 | 1:5 | 1:5 | 6:5 | 5:5"
+    }
+   ]
+  },
+  {
+   "id": "dorian",
+   "name": "Dorian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Two up",
+     "bars": "1:5 | 2:5 | 1:5 | 2:5"
+    },
+    {
+     "name": "Climb",
+     "bars": "1:5 | 2:5 | b3:5 | 4:5"
+    },
+    {
+     "name": "Riders",
+     "bars": "1:5 | b3:5 | 4:5 | 2:5"
+    },
+    {
+     "name": "Long chug",
+     "bars": "1:5 | 1:5 | b7:5 | 2:5"
+    },
+    {
+     "name": "Full chords",
+     "bars": "1:m | 4: | 1:m | 2:m"
+    },
+    {
+     "name": "Eight-bar march",
+     "bars": "1:5 | 1:5 | b3:5 | 4:5 | 1:5 | 1:5 | 2:5 | b7:5"
+    }
+   ]
+  },
+  {
+   "id": "phrygian",
+   "name": "Phrygian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Spanish steps",
+     "bars": "1:5 | b2:5 | 1:5 | b2:5"
+    },
+    {
+     "name": "Climb and fall",
+     "bars": "1:5 | b2:5 | b3:5 | b2:5"
+    },
+    {
+     "name": "Drop from four",
+     "bars": "4:5 | b3:5 | b2:5 | 1:5"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:5 | b2:5/1 | 1:5 | b2:5/1"
+    },
+    {
+     "name": "Seven below",
+     "bars": "1:5 | b7:5 | b2:5 | 1:5"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1:5 | b6:5 | b2:5 | 1:5"
+    },
+    {
+     "name": "Eight-bar storm",
+     "bars": "1:5 | 1:5 | b2:5 | b2:5 | b3:5 | b2:5 | 1:5 | 1:5"
+    },
+    {
+     "name": "Half-step chug",
+     "bars": "1:5 | 1:5 | 1:5 | b2:5"
+    },
+    {
+     "name": "Stab and return",
+     "bars": "1:5 | 1:5 b2:5 | 1:5 | b3:5 b2:5"
+    }
+   ]
+  },
+  {
+   "id": "lydian",
+   "name": "Lydian",
+   "semis": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "Gb",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Float",
+     "bars": "1:5 | 2:5 | 1:5 | 2:5"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:5 | 2:5/1 | 1:5 | 2:5/1"
+    },
+    {
+     "name": "Wide sky",
+     "bars": "1:5 | 1:5 | 2:5 | 2:5 | 1:5 | 1:5 | 5:5 | 2:5"
+    },
+    {
+     "name": "Stair",
+     "bars": "1:5 | 2:5 | 3:5 | 2:5"
+    },
+    {
+     "name": "Five drop",
+     "bars": "1:5 | 5:5 | 2:5 | 1:5"
+    },
+    {
+     "name": "Bright wall",
+     "bars": "1:5 | 1:5 | 2:5 | 2:5"
+    }
+   ]
+  },
+  {
+   "id": "mixolydian",
+   "name": "Mixolydian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "The Classic Mixolydian Roll",
+     "bars": "1:5 | b7:5 | 4:5 | 1:5"
+    },
+    {
+     "name": "The Two-Chord Vamp",
+     "bars": "1:5 | b7:5 | 1:5 | b7:5"
+    },
+    {
+     "name": "The Extended Roll",
+     "bars": "1:5 | b7:5 | 4:5 | b7:5"
+    },
+    {
+     "name": "The Darker Side",
+     "bars": "1:5 | 5:5 | b7:5 | 1:5"
+    },
+    {
+     "name": "Old-time",
+     "bars": "1:5 | 1:5 | b7:5 | b7:5 | 1:5 | 1:5 | b7:5 | 1:5"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:5 | b7:5/1 | 4:5/1 | 1:5"
+    },
+    {
+     "name": "Long jam",
+     "bars": "1:5 | 1:5 | 4:5 | 4:5 | 1:5 | 1:5 | b7:5 | 4:5"
+    },
+    {
+     "name": "Flat-seven hammer",
+     "bars": "1:5 | 1:5 | b7:5 | b7:5"
+    }
+   ]
+  },
+  {
+   "id": "aeolian",
+   "name": "Aeolian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Minor fall",
+     "bars": "1:5 | b6:5 | b7:5 | 1:5"
+    },
+    {
+     "name": "Epic",
+     "bars": "1:5 | b6:5 | b3:5 | b7:5"
+    },
+    {
+     "name": "Down the stairs",
+     "bars": "1:5 | b7:5 | b6:5 | b7:5"
+    },
+    {
+     "name": "Lament",
+     "bars": "1:5 | 1:5 | 4:5 | 4:5 | b6:5 | b7:5 | 1:5 | 1:5"
+    },
+    {
+     "name": "Minor five",
+     "bars": "1:5 | 5:5 | 4:5 | 1:5"
+    },
+    {
+     "name": "Gallop",
+     "bars": "1:5 | 1:5 | b6:5 | b7:5"
+    },
+    {
+     "name": "Six, seven, one",
+     "bars": "b6:5 | b7:5 | 1:5 | 1:5"
+    }
+   ]
+  },
+  {
+   "id": "locrian",
+   "name": "Locrian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Half step up",
+     "bars": "1:dim | b2:5 | 1:dim | b2:5"
+    },
+    {
+     "name": "Tritone",
+     "bars": "1:dim | b5:5 | 1:dim | b5:5"
+    },
+    {
+     "name": "Circle of tension",
+     "bars": "1:dim | b7:5 | b2:5 | 1:dim"
+    },
+    {
+     "name": "Over the pedal",
+     "bars": "1:dim | b2:5/1 | b5:5/1 | b2:5/1"
+    },
+    {
+     "name": "Minor third up",
+     "bars": "1:dim | b3:5 | b2:5 | 1:dim"
+    },
+    {
+     "name": "Eight bars, no rest",
+     "bars": "1:dim | 1:dim | b2:5 | b2:5 | b5:5 | b5:5 | b2:5 | 1:dim"
+    },
+    {
+     "name": "Tritone chug",
+     "bars": "1:dim | 1:dim | b5:5 | b2:5"
+    }
+   ]
+  }
+ ]
+}
