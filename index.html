@@ -270,8 +270,10 @@ button{font:inherit; color:inherit; cursor:pointer}
 .sheet p{margin:0 0 var(--space-2)}
 .meta{font-family:var(--font-mono); font-size:13px; color:var(--color-ink-2)}
 .prog-note{margin-top:var(--space-2); max-width:62ch}
-.mood{margin-top:var(--space-2); max-width:62ch; color:var(--color-ink-2)}
-.mood b{color:var(--color-char-deep)}
+.mood{margin:var(--space-3) 0 2px; display:flex; flex-wrap:wrap; align-items:baseline; gap:2px var(--space-3)}
+.mood b{font-family:var(--font-display); font-stretch:82%; font-weight:700; font-size:21px; line-height:1.1; color:var(--color-char-deep)}
+.mood span{font-family:var(--font-mono); font-size:12.5px; color:var(--color-ink-2)}
+.mood-line{max-width:62ch; color:var(--color-ink-2)}
 .listen{margin:var(--space-2) 0 0; padding:0; list-style:none; display:grid; gap:var(--space-2)}
 .listen li{max-width:62ch; color:var(--color-ink-2)}
 .listen b{display:block; color:var(--color-ink); font-weight:600}
@@ -462,7 +464,7 @@ const OPEN_PC = [4,9,2,7,11,4];
 const MODES = [
   {id:'ionian', name:'Ionian', short:'ION', degrees:['1','2','3','4','5','6','7'], char:'4', charLabel:'4th',
     charName:'natural 4th (the Ionian note)', parentOffset:0, minor:false,
-    mood:'Bright', feel3:'Bright, resolved, home', moodLine:'Home. Bright daylight. Resolution. The happy ending.',
+    mood:'Bright home', feel3:'Bright, resolved, home', moodLine:'Home. Bright daylight. Resolution. The happy ending.',
     listen:[['“Amazing Grace”','Pure Ionian resolution. Every note feels like it belongs.'],['“Blue Ridge Cabin Home”, Flatt & Scruggs','Ionian sunshine in the bluegrass tradition.'],['“Here Comes the Sun”, The Beatles','Relief, warmth returning. Textbook Ionian emotion.']],
     charTip:'The 4th wants to fall to the 3rd. Land on it over the IV and V chords, and only pass through it over the I.',
     progs:[
@@ -484,12 +486,12 @@ const MODES = [
 
   {id:'dorian', name:'Dorian', short:'DOR', degrees:['1','2','b3','4','5','6','b7'], char:'6', charLabel:'6th',
     charName:'natural 6th (the Dorian note)', parentOffset:10, minor:true, own:true,
-    mood:'Smoky cool', feel3:'Smoky cool, groove, confidence', moodLine:'If Aeolian is crying in the rain, Dorian is slow-dancing in it.',
+    mood:'Smoky cool', feel3:'Smoky, cool, groove, confidence', moodLine:'If Aeolian is crying in the rain, Dorian is slow-dancing in it.',
     listen:[['“Shady Grove”, Doc Watson','Classic Dorian in the Appalachian tradition, haunting and modal.'],['“So What”, Miles Davis','The Dorian anthem: cool, sophisticated, endlessly groovy.'],['“Evil Ways”, Santana','Dorian swagger with Latin heat.']]},
 
   {id:'phrygian', name:'Phrygian', short:'PHR', degrees:['1','b2','b3','4','5','b6','b7'], char:'b2', charLabel:'♭2',
     charName:'♭2 (the Phrygian note)', parentOffset:8, minor:true,
-    mood:'Dark fire', feel3:'Dark fire, ancient, tense', moodLine:'Darkness at the edge of the desert. Ancient stone.',
+    mood:'Dark fire', feel3:'Dark, ancient, tense', moodLine:'Darkness at the edge of the desert. Ancient stone.',
     listen:[['“White Rabbit”, Jefferson Airplane','Phrygian tension from start to finish.'],['“Reuben’s Train” (darker modal arrangements)','Touches Phrygian gravity in the old-time tradition.'],['Any flamenco piece','Phrygian (or Phrygian Dominant) is the engine of flamenco guitar.']],
     charTip:'The ♭2 sits a half step above the root. Lean on it, then let it fall home. The ♭II chord is the same move in harmony.',
     tonic:{jazz:['susb9','m7']},
@@ -511,7 +513,7 @@ const MODES = [
 
   {id:'lydian', name:'Lydian', short:'LYD', degrees:['1','2','3','#4','5','6','7'], char:'#4', charLabel:'♯4',
     charName:'♯4 (the Lydian note)', parentOffset:7, minor:false,
-    mood:'Floating', feel3:'Floating, dreamy, wonder', moodLine:'Floating. Dreaming with your eyes open. Wonder.',
+    mood:'Floating wonder', feel3:'Floating, dreamy, wonder', moodLine:'Floating. Dreaming with your eyes open. Wonder.',
     listen:[['“Big Sciota” (fiddle tune)','Moments that brush Lydian with that floating ♯4.'],['The Simpsons Theme, Danny Elfman','Quirky, slightly off-kilter Lydian brightness.'],['“Flying in a Blue Dream”, Joe Satriani','Pure Lydian weightlessness.']],
     charTip:'The ♯4 is the one note a major scale does not have. Hold it over the I chord and it floats. The major II chord carries it in the harmony.',
     tonic:{jazz:['maj7#11'], funk:['maj7#11','maj7'], soul:['maj7#11','maj7']},
@@ -533,7 +535,7 @@ const MODES = [
 
   {id:'mixolydian', name:'Mixolydian', short:'MIX', degrees:['1','2','3','4','5','6','b7'], char:'b7', charLabel:'♭7',
     charName:'♭7 (the Mixolydian note)', parentOffset:5, minor:false,
-    mood:'Earthy', feel3:'Earthy, bluesy, confident', moodLine:'The front porch on a Saturday night. Good company and a hot jam.',
+    mood:'Front porch', feel3:'Earthy, bluesy, confident', moodLine:'The front porch on a Saturday night. Good company and a hot jam.',
     listen:[['“Old Joe Clark”','Mixolydian through and through. That ♭7 is right in the melody.'],['“Salt Creek” / “Boil Them Cabbage Down”','Fiddle tunes that live in Mixolydian country.'],['“Fire on the Mountain”, Grateful Dead','Jerry Garcia’s bluegrass roots meet Mixolydian rock.'],['“Sweet Home Alabama”, Lynyrd Skynyrd','Mixolydian muscle in Southern rock.']],
     charTip:'The ♭VII to I motion is the engine here. It rolls rather than resolves. In a melody, approach the root from the ♭7 below and make it count.',
     tonic:{jazz:['13','7sus4','9']},
@@ -560,7 +562,7 @@ const MODES = [
 
   {id:'aeolian', name:'Aeolian', short:'AEO', degrees:['1','2','b3','4','5','b6','b7'], char:'b6', charLabel:'♭6',
     charName:'♭6 (the Aeolian note)', parentOffset:3, minor:true,
-    mood:'Sorrowful', feel3:'Sorrowful, heavy, honest', moodLine:'Sorrow. Loss. The long walk home in the dark.',
+    mood:'Heavy heart', feel3:'Sorrowful, heavy, honest', moodLine:'Sorrow. Loss. The long walk home in the dark.',
     listen:[['“Man of Constant Sorrow”','Deep Aeolian weight. The melody descends and aches.'],['“O Death”, Ralph Stanley (unaccompanied)','Aeolian stripped to the bone.'],['“All Along the Watchtower”, Hendrix / Dylan','Aeolian urgency and power.'],['“Stairway to Heaven” (intro and verse), Led Zeppelin','Classic Aeolian mood.']],
     charTip:'The ♭6 is a half step above the 5th and pulls down into it. The ♭VI and iv chords both carry it.',
     progs:[
@@ -581,7 +583,7 @@ const MODES = [
 
   {id:'locrian', name:'Locrian', short:'LOC', degrees:['1','b2','b3','4','b5','b6','b7'], char:'b5', charLabel:'♭5',
     charName:'♭5 (the Locrian note)', parentOffset:1, minor:true,
-    mood:'Unstable', feel3:'Unstable, dread, unresolved', moodLine:'Unstable ground. The floor tilting under your feet.',
+    mood:'Unstable ground', feel3:'Unstable, dread, unresolved', moodLine:'Unstable ground. The floor tilting under your feet.',
     listen:[['“Enter Sandman”, Metallica','Locrian intervals in the riff. That ♭5 does the heavy lifting.'],['“YYZ”, Rush','Touches Locrian territory with rhythmic complexity.']],
     charTip:'The ♭5 takes away the stable fifth, so the tonic chord is diminished. Treat the root as a place you visit, not a place you rest.',
     progs:[
@@ -1189,7 +1191,7 @@ function fretText(v){ return v.frets.map(f=>f==null?'x':f).join(v.frets.some(f=>
 
 function renderChanges(){
   const el=$('changes'), keyP=pretty(state.key), m=state.mode;
-  const mood=`<p class="mood"><b>${m.feel3}.</b> ${m.moodLine}</p>`;
+  const mood=`<p class="mood"><b>${m.mood}</b><span>${m.feel3}</span></p><p class="mood-line">${m.moodLine}</p>`;
   const listen=`<h3>Listen for it</h3><ul class="listen">${m.listen.map(x=>`<li><b>${x[0]}</b> ${x[1]}</li>`).join('')}</ul>`;
   if(!state.feel){ el.innerHTML=`<h2>${keyP} ${m.name}</h2>${mood}<p class="empty">Stomp a feel pedal and the chart lands here: chord changes, chord shapes, and what the rhythm hand does.</p>${listen}`; return; }
   const s=style(); let anyOut=false, ci=0;
