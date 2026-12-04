@@ -33,6 +33,8 @@ Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's fi
 | R | arm the recorder (it starts on your first note); press again to end the take |
 | P | stop / start the loop |
 | E | Snap: swap how the loop ends |
+| B | play / stop the band, when the chart on screen has one |
+| [ and ] | move a band-locked loop 5 ms earlier / later against the band (remembered on this computer) |
 
 ## Ryan's morning test
 
@@ -89,15 +91,27 @@ Ryan's direction, in his words: "be creative, let's unleash the full power of wh
 
 **Sound test 1 result (2026-12-04):** the five A Dorian Funk charts are bounced (`sound/tracks/`, 9.6 s loops at 100 bpm). Ryan asked for horns and keys, then organ too, so the band is six pieces: Abbey Road 70s Tight Kit, Scarbee MM-Bass, Scarbee Clavinet, Session Horns Pro (Keyswitch patch, staccato on F#-1), Scarbee Mark I Rhodes, Vintage Organs B3. The first three-piece bounce had a silent bass on every low A and G (the Scarbee bass is written an octave up); fixed, and `render.py` now warns when a written note makes no sound. In the app, on A Dorian + Funk, a **Band** key appears in the display header (key B) and plays the loop for the chart on screen; it stops when the chart changes. Rig view only, local address or website only. Measured: seamless join, parts on the written steps, mix about -15 dB average. Ryan heard the six-piece on 2026-12-04: "sounds really great", no changes asked. Coverage is still only these five charts in A; widening it needs his go.
 
+**"Do all of that in one go" (Ryan, 2026-12-04 evening), built the same day:**
+
+1. Funk in all 12 keys and 2. in all seven moods: 37 charts, 444 loops, in `sound/tracks/funk/`.
+3. A second feel: Jazz, as a trio (Abbey Road 50s kit with ride-cymbal time, the Kontakt factory Jazz Upright walking, The Grandeur piano comping). 36 charts, 432 loops, in `sound/tracks/jazz/`. Jazz was Claude's pick and its parts and sounds have NOT been heard by Ryan.
+4. The looper is tied to the band: record a loop while the band plays and it is cut to whole bars (1, 2, 4, 8, 12 or 16) and kept in step with the band through any stop and start. The loop takes the shortest length that fits the chart and holds everything played (silence is added, playing is not thrown away). Snap does not apply to a locked loop. How tightly it sits depends on the audio delay the browser reports for his interface: his ear decides, and the [ and ] keys move it 5 ms at a time. Not yet handled: with the band coming out of open speakers, the band's own hits can start the take.
+
+The Band key (B) now shows in all three views whenever a loop exists for the chart on screen.
+
 How the NI lane works (all in `sound/`):
 
-- `make/band.py` writes drums, bass and keys for a chart. `python band.py` also drops a `.mid` in `sound/midi/` for opening in Studio One.
-- `make/kload.py "<instrument .nki>" <name>` loads an instrument into Kontakt with nobody at the mouse and saves it as `patches/<name>.kstate`. Run once per instrument.
-- `make/render.py <feel> "<chart>" <key> <name>` bounces `tracks/<feel>_<key>_<name>.wav` and `.ogg`: one seamless loop, full mix only.
-- `RESEARCH-funk.md` holds the rules the Funk parts are written from (James Brown's drummers, Bootsy, Stevie Wonder, Prince and the rest of his list) and which free material we may use.
+- `make/band.py` writes each feel's parts from a chord chart. Every passing and approach note is taken from the chart's mode. `python band.py` drops example `.mid` files in `sound/midi/`.
+- `make/charts.js <feel>` exports every chart the app has for a feel to `charts/<feel>.json` (run again whenever the app's charts change).
+- `make/check_parts.py` checks every note of every chart in every key against its mode and the instruments' reach.
+- `make/kload.py "<instrument .nki>" <name>` loads an instrument into Kontakt with nobody at the mouse and saves it as `patches/<name>.kstate`. Options: `--settle=seconds`, `--snap=picture.png` (to read an instrument's panel and key switches).
+- `make/render.py <feel>` bounces every chart in every key that does not exist yet (resumable; `--redo` to replace, `--modes`, `--keys` to narrow) and rewrites `tracks/index.json`, the list the app reads.
+- `RESEARCH-funk.md` holds the rules the Funk parts are written from and which free material we may use.
+- **Rendered audio is not in git** (`sound/tracks/` is ignored: about 170 MB for two feels). It lives on this PC and is rebuilt by `render.py`; a batch of 440 loops takes about half an hour.
 - The renderer is the free tool `pedalboard` (Spotify), installed 2026-12-04 inside Claude's own Python only. Scripts must be run from a Claude session; they will not import from a normal terminal.
-- Traps, each one cost time: Kontakt plays silence until the script has let it finish starting (`kload.pump`); a render with `reset=True` silences it again; the file drop must go to Kontakt's own inner panel; each Kontakt takes about 90 seconds to start.
+- Traps, each one cost time: Kontakt plays silence until the script has let it finish starting (`kload.pump`); a render with `reset=True` silences it again; the file drop must go to Kontakt's own inner panel; each Kontakt takes one to three minutes to start; basses are written an octave above their sound and are silent below their range (`SHIFT` in render.py); scripted "Session" instruments with a welcome screen (Session Bassist Upright) never finish loading unattended, so use plain sampled instruments.
 - Licence rule built into `render.py`: only the full mix is kept, never single instruments.
+- The whole model, when every feel has a band: about 440 loops and 85 MB per feel, so roughly 8,000 loops and 1.5 GB for 18 feels. Too big to ship inside the app; the app only fetches the loop on screen (about 190 KB), so the library belongs on storage beside the site.
 
 Queued by Ryan during the test, not started (each is its own piece of work):
 

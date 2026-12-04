@@ -37,7 +37,7 @@ CHARTS = os.path.join(HERE, '..', 'charts')
 BANDS = {
     'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.55, -0.30),
              'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
-    'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 1.25, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
+    'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
 }
 # Some instruments are played from written pitch, not sounding pitch. The Scarbee bass sounds an octave below the key pressed
 # (as bass guitar music is written) and is silent below its low C: found 2026-12-04 when every low A came out as nothing.
@@ -157,8 +157,10 @@ def write_index():
                 nbars = len(j['bars'].split('|'))
                 entries.append({'feel': feel, 'mode': j['mode'], 'key': j['key'], 'prog': j['prog'], 'file': j['file'], 'bpm': tempo, 'bars': nbars})
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8') as fh:
+    tmp = os.path.join(OUT, 'index.json.part')
+    with open(tmp, 'w', encoding='utf-8') as fh:
         json.dump(entries, fh, separators=(',', ':'))
+    os.replace(tmp, os.path.join(OUT, 'index.json'))           # swapped in whole: the app never reads half a list
     return len(entries)
 
 

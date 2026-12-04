@@ -301,12 +301,12 @@ def jazz_drums(chart, song, seed=11):
     p = Part(seed)
     for b in range(len(chart)):
         t = b * 4.0
-        for beat, vel in ((0, 74), (1, 92), (2, 72), (3, 92)):        # the ride: all four, two and four leaned on
+        for beat, vel in ((0, 90), (1, 108), (2, 88), (3, 108)):      # the ride: all four, two and four leaned on
             p.add(t + beat, 0.3, RIDE, vel, loose=0.006, feel=6)
         for beat in (1.5, 3.5):                                       # the skip notes that make it "ding, ding-a-ding"
-            p.add(t + beat, 0.2, RIDE, 60, loose=0.008, feel=6)
+            p.add(t + beat, 0.2, RIDE, 76, loose=0.008, feel=6)
         for beat in (1, 3):                                           # hi-hat shut with the foot on two and four
-            p.add(t + beat, 0.1, HAT_FOOT, 80, loose=0.004, feel=4)
+            p.add(t + beat, 0.1, HAT_FOOT, 92, loose=0.004, feel=4)
         for beat in range(4):                                         # the bass drum "feathered": felt, not heard
             p.add(t + beat, 0.1, KICK, 24, loose=0.006, feel=4)
         k = b % 4                                                     # a little left-hand conversation on the snare
