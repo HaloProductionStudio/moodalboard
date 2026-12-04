@@ -99,6 +99,8 @@ Ryan's direction, in his words: "be creative, let's unleash the full power of wh
 
 The Band key (B) now shows in all three views whenever a loop exists for the chart on screen.
 
+Result: 876 loops (444 Funk, 432 Jazz), 146 MB, bounced in about 25 minutes with no silent notes and no rough joins; every note checked against its mode beforehand; app sweep of 15,924 redraws clean; an independent review of the band and looper-lock code found four real defects, all fixed. Owed from Ryan: his ear on Jazz (never heard), on Funk outside A Dorian, and on how tightly a locked loop sits.
+
 How the NI lane works (all in `sound/`):
 
 - `make/band.py` writes each feel's parts from a chord chart. Every passing and approach note is taken from the chart's mode. `python band.py` drops example `.mid` files in `sound/midi/`.
