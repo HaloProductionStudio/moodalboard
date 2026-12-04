@@ -65,12 +65,14 @@
 /* dialed-in details on every stompbox */
 .slot{position:relative; min-width:0}
 .slot .stomp{width:100%; min-height:200px; padding:20px 2px 22px; gap:5px}
-/* Ryan: no numbers in the pedal corners */
-.slot .stomp-num{display:none}
+/* corner numbers are the keyboard shortcuts; Ryan kept them once he knew that */
+.slot .stomp-num{bottom:20px; right:11px}
 .slot .stomp-name{margin-top:12px; line-height:1}
 .slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
-/* Rock: candy cherry with the original white stencil lettering (Ryan's ruling). */
-.slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --enc-ink:var(--color-rk-ink); --name-font:var(--font-feel-rock); --name-case:uppercase; --name-track:.04em;
+/* Rock: candy cherry with white Thrash Burn lettering. The C is the font's own O with an opening cut into its right side,
+   because Ryan liked every letter but the C. */
+.tb-c{display:inline-block; clip-path:polygon(0 0, 100% 0, 100% var(--c0,36%), 54% var(--c1,43%), 54% var(--c2,57%), 100% var(--c3,64%), 100% 100%, 0 100%)}
+.slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --enc-ink:var(--color-rk-ink); --name-font:"MB Thrash Burn",var(--font-feel-rock); --name-case:uppercase; --name-track:.03em;
   background:linear-gradient(104deg, transparent 0 15%, oklch(100% 0 0 / .26) 21%, oklch(100% 0 0 / .05) 29%, transparent 36%), radial-gradient(115% 62% at 22% 4%, var(--ca-hi) 0, transparent 58%), linear-gradient(168deg, var(--ca-mid) 10%, var(--ca-deep) 96%)}
 /* Ryan chose candy cherry. .rock-apple keeps the brighter candy apple for reference. */
 .slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
@@ -343,7 +345,7 @@ function slotHTML(id, n, row) {
     <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
     <button class="pedal stomp feel-${id}" data-id="${id}" data-row="${row}" aria-pressed="${isOn}">${screws}
       <span class="art"></span><span class="bz${isOn ? ' on' : ''}"><i></i></span>
-      ${id === 'jamband' ? jamSVG('Jam Band') : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
+      ${id === 'jamband' ? jamSVG('Jam Band') : id === 'rock' ? '<span class="stomp-name" aria-label="Rock">RO<span class="tb-c">O</span>K</span>' : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
       ${SW}<span class="stomp-num">${n}</span>
     </button></div>`;
 }
@@ -438,6 +440,7 @@ document.addEventListener('click', e => {
   on[b.dataset.row] = on[b.dataset.row] === b.dataset.id ? null : b.dataset.id; draw();
 });
 draw();
+document.fonts.ready.then(() => document.fonts.load('20px "MB Thrash Burn"')).then(draw);   // re-fit the names once the try-out fonts are in
 </script>
 </body>
 </html>
