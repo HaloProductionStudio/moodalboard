@@ -20,6 +20,7 @@
   --color-bl-1:oklch(56% 0.2 252); --color-bl-2:oklch(34% 0.16 266); --color-bl-3:oklch(17% 0.08 272); --color-bl-ice:oklch(84% 0.13 212 / .92); --color-bl-violet:oklch(48% 0.22 300 / .85); --color-bl-ink:oklch(97% 0.02 215);
   --color-ct-1:oklch(96% 0.02 88);  --color-ct-2:oklch(91% 0.035 84);  --color-ct-3:oklch(82% 0.05 78); --color-ct-ink:oklch(40% 0.14 33); --color-ct-stitch:oklch(52% 0.1 45);
   --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
+  --color-sy-1:oklch(80% 0.13 75); --color-sy-2:oklch(62% 0.14 62); --color-sy-3:oklch(27% 0.07 48); --color-sy-mid:oklch(36% 0.09 50); --color-sy-ink:oklch(15% 0.035 45); --color-sy-rim:oklch(86% 0.12 80 / .7); --color-sy-glint:oklch(96% 0.07 88);
   --color-ca-hi:oklch(72% 0.23 27); --color-ca-mid:oklch(53% 0.25 27); --color-ca-deep:oklch(27% 0.14 24);
   --color-ch-hi:oklch(66% 0.24 8); --color-ch-mid:oklch(44% 0.22 12); --color-ch-deep:oklch(20% 0.11 10);
   --color-jb-pink:oklch(60% 0.25 355); --color-jb-orange:oklch(72% 0.19 52); --color-jb-lime:oklch(91% 0.2 122); --color-jb-ink:oklch(24% 0.13 285); --color-jb-aqua:oklch(84% 0.13 195);
@@ -35,8 +36,8 @@
   --lx-ice:oklch(92% 0.045 195); --lx-ice-dim:oklch(92% 0.045 195 / .55); --lx-ice-line:oklch(92% 0.045 195 / .26);
   --lx-tone:oklch(70% 0.025 200); --lx-white-hot:oklch(100% 0 0);
   --lx-gen-off:oklch(40% 0.05 240); --lx-gen-on:oklch(90% 0.1 230); --lx-gen-glow:oklch(72% 0.17 240);
-  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(68% 0.24 27); --glow-country:oklch(88% 0.08 80); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
-  --glow-funk:oklch(70% 0.2 312); --glow-soul:oklch(68% 0.2 28); --glow-jamband:oklch(80% 0.14 190); --glow-jamaica:oklch(82% 0.17 135);
+  --glow-blues:oklch(72% 0.15 245); --glow-rock:oklch(64% 0.24 12); --glow-country:oklch(88% 0.08 80); --glow-metal:oklch(64% 0.22 27); --glow-jazz:oklch(74% 0.12 265);
+  --glow-funk:oklch(70% 0.2 312); --glow-soul:oklch(76% 0.14 70); --glow-jamband:oklch(80% 0.14 190); --glow-jamaica:oklch(82% 0.17 135);
 }
 .lk{max-width:1400px; margin:0 auto; padding:14px 20px 60px; display:grid; gap:16px;
   --color-root:var(--mood); --color-root-ink:var(--mood-ink); --color-char:var(--lx-white-hot);
@@ -60,14 +61,29 @@
 .slot .stomp-num{bottom:20px; right:11px}
 .slot .stomp-name{margin-top:12px; line-height:1}
 .slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
-/* Rock: candy apple red. Deep translucent red with a clearcoat streak, and chrome hot-rod lettering. .rock-cherry is the darker, pinker alternate. */
-.slot .feel-rock{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep); --name-font:"Magneto","Forte","Brush Script MT",cursive; --name-case:none; --name-track:0;
+/* Rock: candy cherry. Deep translucent red with a clearcoat streak, and chrome lettering. */
+.slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --name-font:"Magneto","Forte","Brush Script MT",cursive; --name-case:none; --name-track:0;
   background:linear-gradient(104deg, transparent 0 15%, oklch(100% 0 0 / .26) 21%, oklch(100% 0 0 / .05) 29%, transparent 36%), radial-gradient(115% 62% at 22% 4%, var(--ca-hi) 0, transparent 58%), linear-gradient(168deg, var(--ca-mid) 10%, var(--ca-deep) 96%)}
-.slot .feel-rock.rock-cherry{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep)}
+/* Ryan chose candy cherry. .rock-apple keeps the brighter candy apple for reference. */
+.slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
 .slot .feel-rock .stomp-name{background:linear-gradient(180deg, var(--lx-chrome-1) 0 38%, var(--lx-chrome-2) 47%, var(--lx-chrome-3) 53%, var(--lx-chrome-1) 72%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .6)); padding:0 4px 4px}
 .slot .feel-rock .stomp-num{color:var(--lx-chrome-1); opacity:.8}
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
+/* Soul: molasses and caramel. Same layout as before (name between two rules); the paint runs light caramel down to dark molasses,
+   the name is poured-syrup lettering with a gloss line, and the lower rule is a bead of syrup that drips. */
+.slot .feel-soul{--enc-ink:var(--color-sy-ink); --name-font:"Harlow Solid Italic","Forte","Brush Script MT",cursive; --name-case:none; --name-track:0;
+  background:radial-gradient(110% 55% at 24% 2%, var(--color-sy-1) 0, transparent 60%), linear-gradient(176deg, var(--color-sy-2) 6%, var(--color-sy-3) 100%)}
+.slot .feel-soul .stomp-name{font-style:italic; border-top:2px solid var(--color-sy-ink); border-bottom:5px solid var(--color-sy-ink); border-radius:0 0 3px 3px; padding:8px 6px 6px;
+  background:linear-gradient(180deg, var(--color-sy-mid) 0%, var(--color-sy-ink) 62%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(-.5px -1px 0 var(--color-sy-rim)) drop-shadow(0 2px 2px oklch(0% 0 0 / .35))}
+.slot .feel-soul .stomp-name::after{font-style:italic; content:attr(data-t); position:absolute; left:6px; right:6px; top:8px; pointer-events:none;
+  background:linear-gradient(176deg, var(--color-sy-glint) 12%, transparent 34%); -webkit-background-clip:text; background-clip:text; color:transparent; opacity:.8}
+.drip{position:absolute; top:calc(100% + 4px); width:5px; border-radius:0 0 3px 3px; background:var(--color-sy-ink)}
+.drip::after{content:""; position:absolute; left:50%; bottom:-4px; width:8px; height:9px; margin-left:-4px; border-radius:45% 45% 50% 50% / 35% 35% 65% 65%; background:var(--color-sy-ink);
+  box-shadow:inset 1.5px 1.5px 0 var(--color-sy-rim)}
+.d1{left:20%; height:9px} .d2{left:57%; height:17px} .d3{left:80%; height:5px}
+.slot .feel-soul .stomp-num{color:var(--color-sy-1); opacity:.75}
 /* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
 .bronc{position:absolute; z-index:0; left:50%; top:68px; height:122px; width:auto; transform:translateX(-52%); pointer-events:none}
 .slot .feel-country .stomp-name{position:relative; z-index:1; margin-top:7px}
@@ -320,7 +336,7 @@ function slotHTML(id, n, row) {
     <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
     <button class="pedal stomp feel-${id}" data-id="${id}" data-row="${row}" aria-pressed="${isOn}">${screws}
       <span class="art"></span><span class="bz${isOn ? ' on' : ''}"><i></i></span>
-      ${id === 'jamband' ? jamSVG('Jam Band') : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
+      ${id === 'jamband' ? jamSVG('Jam Band') : id === 'soul' ? `<span class="stomp-name" data-t="${INFO[id][0]}">${INFO[id][0]}<i class="drip d1"></i><i class="drip d2"></i><i class="drip d3"></i></span>` : `<span class="stomp-name">${INFO[id][0]}</span>`}${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
       ${SW}<span class="stomp-num">${n}</span>
     </button></div>`;
 }
