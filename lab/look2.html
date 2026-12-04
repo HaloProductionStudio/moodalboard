@@ -21,7 +21,7 @@
   --color-ct-1:oklch(72% 0.09 70);  --color-ct-2:oklch(56% 0.1 58);   --color-ct-3:oklch(40% 0.08 50); --color-ct-ink:oklch(26% 0.05 45); --color-ct-stitch:oklch(92% 0.04 88);
   --color-mt-1:oklch(36% 0.008 260);--color-mt-2:oklch(17% 0.006 260);--color-mt-3:oklch(55% 0.22 27);  --color-mt-ink:oklch(90% 0.006 260);
   --color-rk2-1:oklch(72% 0.19 52); --color-rk2-2:oklch(60% 0.2 40); --color-rk2-ink:oklch(15% 0.02 50);
-  --color-jb-pink:oklch(60% 0.25 355); --color-jb-orange:oklch(72% 0.19 52); --color-jb-lime:oklch(91% 0.2 122); --color-jb-ink:oklch(24% 0.13 285);
+  --color-jb-pink:oklch(60% 0.25 355); --color-jb-orange:oklch(72% 0.19 52); --color-jb-lime:oklch(91% 0.2 122); --color-jb-ink:oklch(24% 0.13 285); --color-jb-aqua:oklch(84% 0.13 195);
   --color-jm-1:oklch(55% 0.15 150); --color-jm-2:oklch(84% 0.16 95);  --color-jm-3:oklch(55% 0.2 27);   --color-jm-ink:oklch(18% 0.02 95);
   /* one colour per mood, spread round the wheel; -ink is the text colour that reads on top of it */
   --mood-ionian:oklch(88% 0.17 100);     --mood-ionian-ink:oklch(22% 0.04 100);
@@ -72,7 +72,7 @@
 .slot .screw, .lk-right .screw{display:none}
 .slot .feel-jamband{--enc-ink:var(--color-jb-lime); background:repeating-conic-gradient(from 4deg at 50% 40%, var(--color-jb-pink) 0 9deg, var(--color-jb-orange) 9deg 18deg)}
 .slot .feel-jamband .stomp-name{background:none; padding:0; border-radius:0; margin-top:50px; font-family:"Cooper Black","Gill Sans Ultra Bold","Arial Black",serif; letter-spacing:-.05em; text-transform:uppercase;
-  paint-order:stroke fill; -webkit-text-stroke:3.5px var(--color-jb-ink); text-shadow:none; filter:url(#melt)}
+  paint-order:stroke fill; -webkit-text-stroke:2.6px var(--color-jb-ink); text-shadow:none; filter:url(#melt)}
 .slot .feel-jamband .stomp-name span{display:inline-block; transform:scaleY(var(--k)); transform-origin:50% 100%}
 .slot .feel-jamband .stomp-num{background:none; padding:0; opacity:1; color:var(--color-jb-lime); paint-order:stroke fill; -webkit-text-stroke:3px var(--color-jb-ink)}
 .fx-glow{position:absolute; left:-22px; right:-22px; top:60px; bottom:-34px; border-radius:44%; pointer-events:none; mix-blend-mode:screen;
@@ -206,7 +206,16 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 <svg width="0" height="0" style="position:absolute"><defs>
   <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ebee"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".62" stop-color="#8d9299"/><stop offset="1" stop-color="#4a4e55"/></linearGradient>
   <linearGradient id="plugG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3b3f"/><stop offset=".45" stop-color="#1b1c1f"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
-  <filter id="melt" x="-12%" y="-40%" width="124%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <!-- Jamband lettering: hand-cut wobble, then a second contour line and a drop shadow, in the manner of 1960s ballroom posters -->
+  <filter id="melt" x="-25%" y="-70%" width="150%" height="240%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="1" seed="9"/>
+    <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G" result="w"/>
+    <feColorMatrix in="w" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="a"/>
+    <feMorphology in="a" operator="dilate" radius="2.6" result="a1"/><feFlood style="flood-color:var(--color-jb-aqua)"/><feComposite in2="a1" operator="in" result="c1"/>
+    <feMorphology in="a" operator="dilate" radius="4.1" result="a2"/><feFlood style="flood-color:var(--color-jb-ink)"/><feComposite in2="a2" operator="in" result="c2"/>
+    <feOffset in="a2" dx="2.2" dy="3.2" result="sh"/><feFlood style="flood-color:var(--color-jb-ink)"/><feComposite in2="sh" operator="in" result="c3"/>
+    <feMerge><feMergeNode in="c3"/><feMergeNode in="c2"/><feMergeNode in="c1"/><feMergeNode in="w"/></feMerge>
+  </filter>
   <radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#c9a24a"/><stop offset="1" stop-color="#6b5320"/></radialGradient>
 </defs></svg>
 
@@ -295,7 +304,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .88 : p.classList.contains('feel-country') ? .66 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .62 : p.classList.contains('feel-jamaica') ? .8 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .66 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .62 : p.classList.contains('feel-jamaica') ? .8 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
