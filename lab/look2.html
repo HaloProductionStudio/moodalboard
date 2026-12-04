@@ -86,7 +86,8 @@
   background:linear-gradient(180deg, var(--ca-mid) 0%, var(--ca-deep) 100%)}   /* no painted-on highlights anywhere until the board gets a real light (Ryan) */
 /* Ryan chose candy cherry. .rock-apple keeps the brighter candy apple for reference. */
 .slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
-.slot .feel-rock .stomp-name{color:var(--color-rk-ink); filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .45))}
+/* Ryan 12/4: more black outline on Rock. Drawn with stacked hard shadows so it also follows the cut-open C. */
+.slot .feel-rock .stomp-name{color:var(--color-rk-ink); filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(0 1.5px 0 #000)}
 .slot .feel-rock .art{display:none}
 /* Jazz name outline. Ryan 12/4: NOT white (navy + gold + white reads like the NBA team's logo). Deep bronze on trial instead. */
 .slot .feel-jazz .stomp-name{paint-order:stroke fill; -webkit-text-stroke:1.6px oklch(40% 0.085 68); transform:scaleY(1.3); transform-origin:50% 0; margin-bottom:.3em}   /* slightly taller (Ryan 12/4) */
@@ -99,7 +100,7 @@
    glazed over the paint and a hairline honey outline on the name. */
 .slot .feel-soul{background:linear-gradient(174deg, var(--color-sy-glaze-1) 0%, var(--color-sy-glaze-2) 48%, var(--color-sy-glaze-3) 100%), var(--color-sl-1)}
 .slot .feel-soul{--name-font:"Brush Script MT","Forte",cursive}
-.slot .feel-soul .stomp-name{font-style:italic; font-weight:400; paint-order:stroke fill; -webkit-text-stroke:1.5px var(--color-sy-honey); padding:6px 8px 4px}
+.slot .feel-soul .stomp-name{font-style:italic; font-weight:400; paint-order:stroke fill; -webkit-text-stroke:1.5px var(--color-sy-honey); padding:5px 3px 3px; margin-top:5px}
 /* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
 .bronc{position:absolute; z-index:0; left:50%; top:68px; height:122px; width:auto; transform:translateX(-52%); pointer-events:none}
 .slot .feel-country .stomp-name{position:relative; z-index:1; margin-top:7px}
@@ -423,9 +424,9 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); if (!n) return; n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .84 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.02 : p.classList.contains('feel-jazz') ? .74 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .84 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.14 : p.classList.contains('feel-jazz') ? .74 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
-    n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : p.classList.contains('feel-jamband') ? 37 : 44) + 'px';
+    n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : p.classList.contains('feel-jamband') ? 37 : p.classList.contains('feel-soul') ? 55 : 44) + 'px';   // Soul bigger (Ryan 12/4)
   });
 }
 /* Lab aid: five lettering directions for Rock, side by side in the enlarged row. Call rockOptions() from the console. */
@@ -467,6 +468,35 @@ async function rockFonts() {
     p.parentNode.querySelector('.fx-key').remove();
     p.insertAdjacentHTML('beforeend', `<span style="position:absolute;left:-14px;right:-14px;bottom:-24px;font:700 10.5px var(--font-mono);color:var(--color-legend);text-align:center;white-space:nowrap">${i + 1}  ${F[i][0]}${document.fonts.check('24px "' + F[i][1] + '"') ? '' : ' (not loaded)'}</span>`); });
   fitNames(r);
+}
+/* Lab aid: the top UI in several LED colours, side by side. Call ledOptions() from the console.
+   Each entry: label, display text colour, Generate lit colour, glow colour, Generate unlit colour. The mood colour is left alone: it belongs to the mood. */
+function ledOptions() {
+  const O = [
+    ['Now: turquoise',   'oklch(94% 0.075 192)', 'oklch(94% 0.11 198)', 'oklch(82% 0.15 200)', 'oklch(42% 0.055 210)'],
+    ['A  emerald green', 'oklch(89% 0.17 150)',  'oklch(92% 0.2 148)',  'oklch(80% 0.22 148)', 'oklch(40% 0.07 150)'],
+    ['B  mint',          'oklch(94% 0.09 168)',  'oklch(95% 0.12 166)', 'oklch(85% 0.15 166)', 'oklch(42% 0.05 168)'],
+    ['C  lime',          'oklch(94% 0.17 126)',  'oklch(95% 0.2 126)',  'oklch(86% 0.22 128)', 'oklch(42% 0.07 128)'],
+    ['D  cool white',    'oklch(97% 0.012 235)', 'oklch(99% 0.01 235)', 'oklch(90% 0.045 235)', 'oklch(46% 0.012 235)'],
+    ['E  violet',        'oklch(87% 0.1 300)',   'oklch(90% 0.12 300)', 'oklch(72% 0.21 300)', 'oklch(40% 0.07 300)'],
+    ['F  hot pink',      'oklch(87% 0.11 352)',  'oklch(90% 0.13 352)', 'oklch(72% 0.24 354)', 'oklch(40% 0.08 354)'],
+    ['G  red',           'oklch(74% 0.19 28)',   'oklch(82% 0.17 30)',  'oklch(64% 0.25 27)',  'oklch(38% 0.09 27)']
+  ];
+  lit = true; drawUnder();
+  const lk = document.querySelector('.lk'), board = lk.querySelector('.board'), top = lk.querySelector('.lk-top');
+  lk.style.maxWidth = 'none';
+  const wrap = document.createElement('div'); wrap.id = 'ledopts'; wrap.style.cssText = 'display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:30px 26px';
+  O.forEach(o => {
+    const cell = document.createElement('div'), c = top.cloneNode(true), mix = (col, a) => `color-mix(in oklch, ${col} ${a}%, transparent)`;
+    c.style.zoom = .62;
+    const V = { '--lx-ice': o[1], '--lx-ice-dim': mix(o[1], 58), '--lx-ice-line': mix(o[1], 28), '--color-screen-ink': o[1], '--color-screen-dim': mix(o[1], 58), '--color-screen-line': mix(o[1], 28), '--lx-gen-on': o[2], '--lx-gen-glow': o[3], '--lx-gen-off': o[4] };
+    Object.keys(V).forEach(k => c.style.setProperty(k, V[k]));
+    cell.innerHTML = `<div style="display:flex; align-items:center; gap:10px; margin:0 0 10px 4px; font:700 15px var(--font-mono); letter-spacing:.06em; color:var(--color-legend)"><span style="width:12px; height:12px; border-radius:50%; background:${o[2]}; box-shadow:0 0 6px 1px ${o[3]}, 0 0 14px 3px ${mix(o[3], 50)}"></span>${o[0]}</div>`;
+    cell.appendChild(c); wrap.appendChild(cell);
+  });
+  board.replaceChildren(wrap);
+  lk.querySelectorAll('.board')[1].remove(); lk.querySelector('.lk-note').remove();
+  return 1;
 }
 function draw() {
   $('row9').innerHTML = BANK.map((id, i) => slotHTML(id, i + 1, 'row9')).join('');
