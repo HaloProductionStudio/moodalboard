@@ -59,6 +59,10 @@
 /* Rock: no caution stripe. Plain black, big white name. */
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
+/* Country: Remington's Bronco Buster, traced from a public-domain museum photo (see lab/src-remington/SOURCE.txt) */
+.bronc{position:relative; z-index:1; height:50px; width:auto; margin-top:1px; flex:none}
+.slot .feel-country .stomp-name{margin-top:9px}
+.slot .feel-country .fx-sw{width:50px; height:50px}
 .slot .feel-jamaica .stomp-name{margin-top:8px}
 .slot .stomp::before{display:none}
 .slot .feel-jamband{--enc-ink:oklch(99% 0.01 95); --name-scale:1.16}
@@ -249,7 +253,7 @@ function slotHTML(id, n, row) {
     <span class="fx-jack l"></span><span class="fx-jack r"></span><span class="fx-dc"></span><span class="fx-glow"></span><span class="fx-under"></span>
     <button class="pedal stomp feel-${id}" data-id="${id}" data-row="${row}" aria-pressed="${isOn}">${screws}
       <span class="art"></span><span class="bz${isOn ? ' on' : ''}"><i></i></span>
-      <span class="stomp-name">${INFO[id][0]}</span>${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}
+      <span class="stomp-name">${INFO[id][0]}</span>${id === 'jamaica' ? `<span class="stomp-sub">${INFO[id][1]}</span><span class="jm-knob"></span>` : ''}${id === 'country' ? '<img class="bronc" src="bronc.png" alt="">' : ''}
       ${SW}<span class="stomp-num">${n}</span>
     </button></div>`;
 }

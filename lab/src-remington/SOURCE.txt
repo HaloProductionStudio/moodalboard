@@ -1,0 +1,6 @@
+bronco-buster-aic-cc0.jpg
+  Frederic Remington (1861-1909), "The Bronco Buster", modeled 1895, cast 1899. Bronze.
+  Photo: Art Institute of Chicago, CC0 Public Domain Designation.
+  Page:  https://www.artic.edu/artworks/97916/the-bronco-buster
+  File:  https://www.artic.edu/iiif/2/9c28758d-90d1-0794-87db-ddf2b20a0a3d/full/843,/0/default.jpg  (downloaded 2026-12-04)
+../bronc.png is traced from it by trace_bronc.py (plinth removed, sepia toned) for the Country pedal.
