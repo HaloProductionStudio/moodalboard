@@ -155,6 +155,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .rot-key{--rot-w:216px; --rot-h:216px; --cy:108px; --r:88px; --knob:84px}
 .readout{width:100%; text-align:center; border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); background:var(--color-knob-2); box-shadow:inset 0 1px 3px var(--color-drop)}
 .readout-main{font-family:var(--font-display); font-stretch:80%; font-weight:700; font-size:22px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-root); line-height:1.15}
+.readout-mood{font-family:var(--font-display); font-stretch:80%; font-weight:600; font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--color-legend); margin-bottom:2px}
 .readout-sub{font-family:var(--font-mono); font-size:12px; color:var(--color-legend); min-height:1.5em}
 .readout-sub .six{color:var(--color-char); font-weight:700}
 .key-row{display:flex; align-items:center; gap:var(--space-2); width:100%}
@@ -206,7 +207,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .feel-soul{--name-font:var(--font-feel-soul); --name-scale:1.6; --name-case:none; --name-track:0}
 .feel-jamband{--name-font:var(--font-feel-jamband); --name-scale:1.02}
 .feel-jazz{--name-font:var(--font-feel-jazz); --name-scale:1.3; --name-track:.04em}
-.feel-gypsy{--name-font:var(--font-feel-gypsy); --name-scale:1.12; --name-case:none; --name-track:0}
+.feel-gypsy{--name-font:var(--font-feel-gypsy); --name-scale:1; --name-case:none; --name-track:0}
 .feel-rock{--name-font:var(--font-feel-rock); --name-scale:1.35; --name-track:.04em}
 .feel-bluegrass{--enc-ink:var(--color-bg-ink); background:radial-gradient(ellipse 95% 80% at 50% 40%, var(--color-bg-1) 0 34%, var(--color-bg-2) 74%, var(--color-bg-3) 100%)}
 .feel-newgrass{--enc-ink:var(--color-ng-ink); background:linear-gradient(118deg, var(--color-ng-1) 0 60%, var(--color-ng-2) 60% 70%, var(--color-ng-1) 70% 76%, var(--color-ng-2) 76% 80%, var(--color-ng-1) 80%)}
@@ -266,6 +267,8 @@ button{font:inherit; color:inherit; cursor:pointer}
 .sheet p{margin:0 0 var(--space-2)}
 .meta{font-family:var(--font-mono); font-size:13px; color:var(--color-ink-2)}
 .prog-note{margin-top:var(--space-2); max-width:62ch}
+.mood{margin-top:var(--space-2); max-width:62ch; color:var(--color-ink-2)}
+.mood b{color:var(--color-char-deep)}
 .empty{color:var(--color-ink-2); max-width:46ch}
 
 .bars{margin-top:var(--space-4); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:var(--space-3)}
@@ -371,7 +374,7 @@ dl.part dd{margin:0; max-width:60ch}
         <h1>Moodal<span>board</span></h1>
         <p class="plate-status" id="status" aria-live="polite"></p>
         <ol class="plate-steps legend">
-          <li>1 Mode</li><li>2 Feel <kbd>1–8</kbd></li><li>3 Stomp <kbd>space</kbd></li><li>Key <kbd>←</kbd> <kbd>→</kbd></li>
+          <li>1 Mode <kbd>M</kbd></li><li>2 Feel <kbd>1–8</kbd></li><li>3 Stomp <kbd>space</kbd></li><li>Key <kbd>←</kbd> <kbd>→</kbd></li>
         </ol>
       </div>
 
@@ -379,7 +382,7 @@ dl.part dd{margin:0; max-width:60ch}
         <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
         <span class="legend ctl-title">Mode</span>
         <div class="rotary rot-mode" id="modeRot"><div class="knob" aria-hidden="true"></div></div>
-        <div class="readout"><div class="readout-main" id="modeName"></div><div class="readout-sub" id="modeSub" aria-live="polite"></div></div>
+        <div class="readout"><div class="readout-main" id="modeName"></div><div class="readout-mood" id="modeMood"></div><div class="readout-sub" id="modeSub" aria-live="polite"></div></div>
       </div>
 
       <div class="pedal ctl" id="keyPedal">
@@ -431,25 +434,151 @@ dl.part dd{margin:0; max-width:60ch}
 const LETTERS = ['C','D','E','F','G','A','B'];
 const LETTER_PC = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const MAJOR = [0,2,4,5,7,9,11];
-const KEYS = ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+const SHARP_KEYS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_KEYS = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const FLAT_NAMES = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const CHROMA_DEG = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
 const TUNING = {6:40,5:45,4:50,3:55,2:59,1:64};
+const OPEN_PC = [4,9,2,7,11,4];
 
+/* Modes. char = the one degree that sets the mode apart (shown in red everywhere).
+   Dorian keeps its hand-written changes and licks inside STYLES (own:true).
+   Every other mode lists progressions as bare scale degrees; each feel dresses them with its own chord
+   colours, keeping only colours whose notes all sit inside the mode. feels = which feel pedals may use it.
+   Mode licks are written in scale steps (0 = low root, 7 = the octave), so they follow the mode's own notes.
+   A step followed by < or > is a half step below or above it. */
 const MODES = [
-  {id:'ionian',     name:'Ionian',     short:'ION', wired:false},
-  {id:'dorian',     name:'Dorian',     short:'DOR', wired:true, degrees:['1','2','b3','4','5','6','b7'], char:'6',
-    charName:'natural 6th (the Dorian note)', parentOffset:10},
-  {id:'phrygian',   name:'Phrygian',   short:'PHR', wired:false},
-  {id:'lydian',     name:'Lydian',     short:'LYD', wired:false},
-  {id:'mixolydian', name:'Mixolydian', short:'MIX', wired:false},
-  {id:'aeolian',    name:'Aeolian',    short:'AEO', wired:false},
-  {id:'locrian',    name:'Locrian',    short:'LOC', wired:false}
+  {id:'ionian', name:'Ionian', short:'ION', degrees:['1','2','3','4','5','6','7'], char:'4', charLabel:'4th',
+    charName:'natural 4th (the Ionian note)', parentOffset:0, minor:false,
+    mood:'Joyful', moodLine:'Settled and sunny. Every phrase wants to come home.',
+    charTip:'The 4th wants to fall to the 3rd. Land on it over the IV and V chords, and only pass through it over the I.',
+    progs:[
+      {name:'Front porch', bars:'1 | 1 | 4 | 4 | 1 | 1 | 5 | 1', feels:'bg ng gy rk jb', note:'I, IV and V. The IV chord is where the 4th lives.'},
+      {name:'Fifties', bars:'1 | 6 | 4 | 5', feels:'sl rk jb ng', note:'The I–vi–IV–V loop.'},
+      {name:'Four chords', bars:'1 | 5 | 6 | 4', feels:'rk jb ng sl', note:'Same four chords, reordered so it never quite stops.'},
+      {name:'Two-five-one', bars:'2 | 5 | 1 | 1', feels:'jz gy sl fk', note:'The cadence that defines a major key.'},
+      {name:'Turnaround', bars:'1 6 | 2 5 | 1 6 | 2 5', feels:'jz gy sl fk', note:'Two beats per chord, round and round.'},
+      {name:'Walk up', bars:'1 | 2 | 3 | 4 | 1 | 2 | 5 | 1', feels:'bg ng jb', note:'Up the scale by step to the IV, then home through the V.'},
+      {name:'Plagal vamp', bars:'1 | 4 | 1 | 4', feels:'fk sl jb rk', note:'Just I and IV. The 4th of the key is the root of the second chord.'},
+      {name:'Rhythm turn', bars:'1 6 | 2 5 | 3 6 | 2 5', feels:'jz gy', note:'The iii chord stands in for the I in bar 3.'},
+      {name:'Fiddle tune', bars:'1 | 1 | 5 | 5 | 1 | 4 | 5 | 1', feels:'bg ng gy', note:'Eight bars, three chords.'},
+      {name:'Four on top', bars:'1 | 1 4 | 1 | 5 4', feels:'rk jb fk', note:'Quick IV chords on the back half of bars 2 and 4.'}
+    ],
+    licks:[
+      {name:'Four falls to three', steps:'7 9 11 10 9 8 7 9 | 10 9 7~'},
+      {name:'Major seven arpeggio', steps:'7 9 11 13 14 13 11 9 | 10 9 7~'}
+    ]},
+
+  {id:'dorian', name:'Dorian', short:'DOR', degrees:['1','2','b3','4','5','6','b7'], char:'6', charLabel:'6th',
+    charName:'natural 6th (the Dorian note)', parentOffset:10, minor:true, own:true,
+    mood:'Bittersweet', moodLine:'Minor with a lift. Smoky more than sad.'},
+
+  {id:'phrygian', name:'Phrygian', short:'PHR', degrees:['1','b2','b3','4','5','b6','b7'], char:'b2', charLabel:'♭2',
+    charName:'♭2 (the Phrygian note)', parentOffset:8, minor:true,
+    mood:'Fiery', moodLine:'Dark and tense, with a Spanish edge.',
+    charTip:'The ♭2 sits a half step above the root. Lean on it, then let it fall home. The ♭II chord is the same move in harmony.',
+    tonic:{jazz:['susb9','m7']},
+    progs:[
+      {name:'Spanish steps', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk', note:'Tonic and the chord a half step above it. This is the whole sound.'},
+      {name:'Climb and fall', bars:'1 | b2 | b3 | b2', feels:'rk jb ng bg gy fk', note:'Up two chords and back down through the ♭II.'},
+      {name:'Drop from four', bars:'4 | b3 | b2 | 1', feels:'bg ng rk jb gy sl', note:'Four chords falling by step to the tonic.'},
+      {name:'Over the pedal', bars:'1 | b2/1 | 1 | b2/1', feels:'fk sl jz jb rk ng', note:'Keep the tonic in the bass and move the ♭II over it.'},
+      {name:'Seven below', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng fk gy', note:'Down a step, then back in from the half step above.'},
+      {name:'Dark vamp', bars:'1 | 1 | b2 | b7', feels:'jz fk sl jb', note:'Two bars of tonic, then the two chords either side of it.'},
+      {name:'Six and two', bars:'1 | b6 | b2 | 1', feels:'sl jz gy bg rk', note:'The ♭VI sets up the ♭II.'},
+      {name:'Eight-bar storm', bars:'1 | 1 | b2 | b2 | b3 | b2 | 1 | 1', feels:'bg ng gy rk jb', note:'Slow harmonic rhythm. Two bars on each of the first two chords.'},
+      {name:'Sus and settle', bars:'1 | 1 | b2 | 1', feels:'jz sl fk', note:'Three bars of tonic colour around one bar of ♭II.'}
+    ],
+    licks:[
+      {name:'Half step home', steps:'7 8 7 8 9 8 7 6 | 7 8h 9 8 7~'},
+      {name:'Flat-two triad', steps:'8 10 12 15 14 12 10 8 | 7~'}
+    ]},
+
+  {id:'lydian', name:'Lydian', short:'LYD', degrees:['1','2','3','#4','5','6','7'], char:'#4', charLabel:'♯4',
+    charName:'♯4 (the Lydian note)', parentOffset:7, minor:false,
+    mood:'Dreamy', moodLine:'Floating and wide-eyed. Major that never quite lands.',
+    charTip:'The ♯4 is the one note a major scale does not have. Hold it over the I chord and it floats. The major II chord carries it in the harmony.',
+    tonic:{jazz:['maj7#11'], funk:['maj7#11','maj7'], soul:['maj7#11','maj7']},
+    progs:[
+      {name:'Float', bars:'1 | 2 | 1 | 2', feels:'bg ng fk sl jb jz gy rk', note:'I and the major chord a whole step above it. This is the Lydian vamp.'},
+      {name:'Over the pedal', bars:'1 | 2/1 | 1 | 2/1', feels:'fk sl jz jb rk ng', note:'The II chord over a tonic bass. Nothing sounds more Lydian.'},
+      {name:'Lift', bars:'1 | 2 | 7 | 1', feels:'jz sl fk ng jb', note:'The vii chord here is minor, a half step under the tonic.'},
+      {name:'Wide sky', bars:'1 | 1 | 2 | 2 | 1 | 1 | 5 | 2', feels:'bg ng gy rk jb', note:'Ends on the II, so the loop keeps hanging.'},
+      {name:'Six and two', bars:'1 | 6 | 2 | 1', feels:'sl rk jb bg ng gy jz', note:'A minor vi before the bright II.'},
+      {name:'Stair', bars:'1 | 2 | 3 | 2', feels:'rk jb ng fk bg gy', note:'Up three chords by step and back one.'},
+      {name:'Dream vamp', bars:'1 | 1 | 2 | 6', feels:'jz fk sl', note:'Two bars to let the tonic ring.'},
+      {name:'Five drop', bars:'1 | 5 | 2 | 1', feels:'bg rk gy ng jb', note:'The V is a plain major chord here, with no pull back to I.'}
+    ],
+    licks:[
+      {name:'Sharp-four hang', steps:'7 9 10 11 10 9 10 11 | 14 13 10~'},
+      {name:'Triad a step up', steps:'8 10 12 15 12 10 8 10 | 9 7~'},
+      {name:'Major seven, then the ♯4', steps:'7 9 11 13 14 13 11 10 | 9 10 11~'}
+    ]},
+
+  {id:'mixolydian', name:'Mixolydian', short:'MIX', degrees:['1','2','3','4','5','6','b7'], char:'b7', charLabel:'♭7',
+    charName:'♭7 (the Mixolydian note)', parentOffset:5, minor:false,
+    mood:'Carefree', moodLine:'Major with a loose, bluesy grin.',
+    charTip:'The ♭7 turns the major tonic into a dominant 7. Pair it with the major 3rd for the sound. The ♭VII chord is built on it.',
+    tonic:{jazz:['13','7sus4','9']},
+    progs:[
+      {name:'Flat seven', bars:'1 | b7 | 1 | b7', feels:'bg ng fk sl jb jz gy rk', note:'Tonic and the major chord a whole step below. The Mixolydian vamp.'},
+      {name:'Three-chord rock', bars:'1 | b7 | 4 | 1', feels:'rk jb bg ng sl gy fk', note:'I, ♭VII, IV. No V chord anywhere.'},
+      {name:'Down the road', bars:'1 | 1 | b7 | 4', feels:'rk jb bg ng fk sl', note:'Two bars at home before the drop.'},
+      {name:'One-chord groove', bars:'1 | 1 | 1 | 4', feels:'fk sl jz jb', note:'Three bars on the dominant tonic.'},
+      {name:'Minor five', bars:'1 | 5 | 1 | 5', feels:'jz sl fk jb gy', note:'The v chord is minor, so nothing pulls hard back to I.'},
+      {name:'Old-time', bars:'1 | 1 | b7 | b7 | 1 | 1 | b7 | 1', feels:'bg ng gy rk', note:'An eight-bar fiddle-tune shape on two chords.'},
+      {name:'Over the pedal', bars:'1 | b7/1 | 4/1 | 1', feels:'jb rk ng fk jz sl', note:'The bass stays on the tonic under all four bars.'},
+      {name:'Back door', bars:'4 | b7 | 1 | 1', feels:'gy jz sl bg ng rk', note:'Arrives on the tonic from the ♭VII instead of a V.'},
+      {name:'Long jam', bars:'1 | 1 | 4 | 4 | 1 | 1 | b7 | 4', feels:'jb bg ng rk gy', note:'Eight bars that end away from home.'}
+    ],
+    licks:[
+      {name:'Dominant arpeggio', steps:'7 9 11 13 14 13 11 9 | 8 6 7~'},
+      {name:'Blues third', steps:'7 9<h 9 11 13 11 9<h 9 | 7 6 7~'}
+    ]},
+
+  {id:'aeolian', name:'Aeolian', short:'AEO', degrees:['1','2','b3','4','5','b6','b7'], char:'b6', charLabel:'♭6',
+    charName:'♭6 (the Aeolian note)', parentOffset:3, minor:true,
+    mood:'Melancholy', moodLine:'Plain natural minor. Heavy and wistful.',
+    charTip:'The ♭6 is a half step above the 5th and pulls down into it. The ♭VI and iv chords both carry it.',
+    progs:[
+      {name:'Minor fall', bars:'1 | b6 | b7 | 1', feels:'bg ng fk sl jb jz gy rk', note:'Down to the ♭VI, then step back up home.'},
+      {name:'Epic', bars:'1 | b6 | b3 | b7', feels:'rk jb ng bg sl', note:'Four chords, each one a brighter major than the last.'},
+      {name:'Four and one', bars:'1 | 4 | 1 | 4', feels:'fk sl jz gy bg jb', note:'Minor i to minor iv. The iv is what separates this from Dorian.'},
+      {name:'Down the stairs', bars:'1 | b7 | b6 | b7', feels:'rk jb fk bg ng', note:'Down two steps and back up one.'},
+      {name:'Soft two-five', bars:'2 | 5 | 1 | 1', feels:'jz gy sl', note:'A minor ii–v–i with every note inside the mode. No leading tone.'},
+      {name:'With the leading tone', bars:'1 | 4 | 5:7 | 1', feels:'gy jz sl', note:'The V7 in bar 3 borrows a leading tone from harmonic minor. One bar outside, then home.'},
+      {name:'Lament', bars:'1 | 1 | 4 | 4 | b6 | b7 | 1 | 1', feels:'bg ng gy rk jb', note:'Eight bars with a slow climb back in bars 5 and 6.'},
+      {name:'Six-four vamp', bars:'1 | 1 | b6 | 4', feels:'fk sl jz jb', note:'Both moving chords carry the ♭6.'},
+      {name:'Minor five', bars:'1 | 5 | 4 | 1', feels:'bg ng rk gy fk', note:'All three chords are minor.'}
+    ],
+    licks:[
+      {name:'Flat-six sigh', steps:'11 12 11 9 7 9 11 12 | 11 10 9 7~'},
+      {name:'Flat-six triad', steps:'12 14 16 14 12 11 9 7 | 5 4 7~'}
+    ]},
+
+  {id:'locrian', name:'Locrian', short:'LOC', degrees:['1','b2','b3','4','b5','b6','b7'], char:'b5', charLabel:'♭5',
+    charName:'♭5 (the Locrian note)', parentOffset:1, minor:true,
+    mood:'Uneasy', moodLine:'No stable home chord. Use it for tension, then leave.',
+    charTip:'The ♭5 takes away the stable fifth, so the tonic chord is diminished. Treat the root as a place you visit, not a place you rest.',
+    progs:[
+      {name:'Half step up', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk', note:'A diminished tonic and the major chord a half step above it.'},
+      {name:'Tritone', bars:'1 | b5 | 1 | b5', feels:'bg ng fk sl jb jz gy rk', note:'Tonic to the chord a tritone away, the least settled move there is.'},
+      {name:'Circle of tension', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng gy fk', note:'Leaves by step and returns from the half step above.'},
+      {name:'Over the pedal', bars:'1 | b2/1 | b5/1 | b2/1', feels:'jz fk sl jb rk ng', note:'Hold the tonic in the bass. Only the chords above it move.'},
+      {name:'Minor third up', bars:'1 | b3 | b2 | 1', feels:'bg ng rk gy sl jz', note:'The ♭iii is the first stable-sounding chord you meet.'},
+      {name:'Eight bars, no rest', bars:'1 | 1 | b2 | b2 | b5 | b5 | b2 | 1', feels:'bg ng gy rk jb', note:'Two bars on each chord, and none of them resolves.'},
+      {name:'Half-diminished vamp', bars:'1 | 1 | 4 | b2', feels:'jz sl fk', note:'Two bars to sit inside the tonic chord.'}
+    ],
+    licks:[
+      {name:'Diminished tonic', steps:'7 9 11 13 14 13 11 9 | 8 7~'},
+      {name:'Tritone pull', steps:'7 11 7 11 10 9 8 7 | 11 10 8 7~'}
+    ]}
 ];
 
 const QUAL = {
   '':        {iv:[0,4,7],         label:'',         rn:''},
   'm':       {iv:[0,3,7],         label:'m',        rn:'',      minor:true},
+  'dim':     {iv:[0,3,6],         label:'dim',      rn:'°',     minor:true},
   '5':       {iv:[0,7],           label:'5',        rn:'5'},
   '6':       {iv:[0,4,7,9],       label:'6',        rn:'6'},
   '69':      {iv:[0,4,7,9,2],     label:'6/9',      rn:'6/9'},
@@ -458,20 +587,38 @@ const QUAL = {
   '9':       {iv:[0,4,7,10,2],    label:'9',        rn:'9'},
   '13':      {iv:[0,4,7,10,2,9],  label:'13',       rn:'13'},
   '7sus4':   {iv:[0,5,7,10],      label:'7sus4',    rn:'7sus4'},
+  'susb9':   {iv:[0,5,7,10,1],    label:'7sus♭9',   rn:'7sus♭9'},
   'maj7':    {iv:[0,4,7,11],      label:'maj7',     rn:'maj7'},
   'maj7#11': {iv:[0,4,7,11,6],    label:'maj7♯11',  rn:'maj7♯11'},
   'm6':      {iv:[0,3,7,9],       label:'m6',       rn:'6',     minor:true},
   'm69':     {iv:[0,3,7,9,2],     label:'m6/9',     rn:'6/9',   minor:true},
   'm7':      {iv:[0,3,7,10],      label:'m7',       rn:'7',     minor:true},
   'm9':      {iv:[0,3,7,10,2],    label:'m9',       rn:'9',     minor:true},
-  'm11':     {iv:[0,3,7,10,2,5],  label:'m11',      rn:'11',    minor:true}
+  'm11':     {iv:[0,3,7,10,2,5],  label:'m11',      rn:'11',    minor:true},
+  'm7b5':    {iv:[0,3,6,10],      label:'m7♭5',     rn:'ø7',    minor:true}
 };
 
-/* Progressions: bars split by "|", chords in a bar by space. Chord = degree:quality, optional /bass-degree.
+/* How each feel colours a bare scale degree, by the kind of seventh chord the mode builds there.
+   Options whose notes fall outside the mode are dropped automatically. Rock has a second, all-power-chord set. */
+const PALETTE = {
+  bluegrass:[{maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}],
+  newgrass:[{maj7:['','maj7','add9'], '7':['','7'], m7:['m7','m'], m7b5:['m7b5']}],
+  funk:[{maj7:['maj7'], '7':['9','13','7'], m7:['m7','m9'], m7b5:['m7b5']}],
+  soul:[{maj7:['maj7'], '7':['9','13'], m7:['m7','m9'], m7b5:['m7b5']}],
+  jamband:[{maj7:['','maj7'], '7':['','7','9'], m7:['m','m7'], m7b5:['m7b5']}],
+  jazz:[{maj7:['maj7','maj7#11','69'], '7':['13','9','7'], m7:['m9','m11','m7','m69'], m7b5:['m7b5']}],
+  gypsy:[{maj7:['6','69'], '7':['7','9'], m7:['m6','m7','m'], m7b5:['m7b5']}],
+  rock:[{maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}, {maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}]
+};
+
+/* Feels. progs, licks, sixth and dress are the hand-written Dorian set; patterns are scale-step licks used for
+   every other mode. Progressions: bars split by "|", chords in a bar by space. Chord = degree:quality, optional /bass-degree.
    Licks: written as string.fret in A (root on string 6, fret 5); the app moves them to the chosen key.
    h hammer-on, / slide, b whole-step bend, ~ let ring, (a,b) two notes together. */
 const STYLES = [
   {id:'bluegrass', name:'Bluegrass', sub:'boom-chuck', capo:true,
+    code:'bg', lickFeel:'straight eighths',
+    patterns:[{name:'Run down', steps:'14 13 12 11 10 9 8 7 | 6 5 6 7 4 6 7~'},{name:'Hammer-on climb', steps:'0 1h 2 3h 4 5h 6 7 | 8h 9 10 11 12/ 13 14~'},{name:'Crosspick roll', steps:'10 12 14 10 12 14 10 12 | 9 11 14 9 11 14 8 11 | 7~'}],
     tempo:'Cut time · 96–120 to the half note',
     count:8, pat:'B . D . B . D U',
     hand:'Bass note on 1 and 3 (root, then the fifth), strum on 2 and 4. Keep the strums short and the pick hand loose.',
@@ -492,6 +639,9 @@ const STYLES = [
     ]},
 
   {id:'newgrass', name:'Newgrass', sub:'pushed', capo:true,
+    code:'ng', lickFeel:'straight eighths',
+    voicingAny:'Keep the open strings ringing and add one colour note to each chord: a 7th or a 9th.',
+    patterns:[{name:'Stacked fourths', steps:'3 6 4 7 5 8 6 9 | 7 10 8 11 7~'},{name:'Skipping thirds', steps:'7 9 8 10 9 11 10 12 | 11 13 12 14 13 11 14~'},{name:'Sixths in position', steps:'(7,12) (8,13) (9,14) (10,15) | (9,14) (8,13) (7,12)~'}],
     tempo:'4/4 · 104–132 bpm, pushed',
     count:8, pat:'B . D U> . U D U>',
     hand:'Same right hand as bluegrass, but land the chord changes an eighth note early and leave beat 3 open.',
@@ -512,6 +662,9 @@ const STYLES = [
     ]},
 
   {id:'funk', name:'Funk', sub:'16th scratch',
+    code:'fk', lickFeel:'sixteenths, short',
+    voicingAny:'Three-note shapes on the top strings. Seventh chords throughout, with a 9th or 13th wherever the mode allows it.',
+    patterns:[{name:'Single-note skank', steps:'4 6 7 6 4 5 6 7 | 4 6 7 5 4 7~'},{name:'Sliding fourths', steps:'(6,9) (5,8) (4,7) (5,8) | (6,9) (7,10) (6,9) (4,7)~'},{name:'Octave pops', steps:'0 7 0 7 6 7 4 7 | 0 7 0 7 2 3 4 7~'}],
     tempo:'4/4 · 92–108 bpm, sixteenth-note feel',
     count:16, pat:'D> X X U X X D> X X U> X X D> X U X',
     hand:'The strumming hand never stops moving in sixteenths. The fretting hand decides what sounds: squeeze for the chord, relax for the scratch.',
@@ -532,6 +685,8 @@ const STYLES = [
     ]},
 
   {id:'soul', name:'Soul', sub:'laid back',
+    code:'sl', lickFeel:'slow, behind the beat',
+    patterns:[{name:'Hammer and answer', steps:'6h 7 (9,11) 6h 7 (9,11) | 5 6h 7 (9,11)~'},{name:'Falling sixths', steps:'(10,15) (9,14) (8,13) (7,12) | (6,11) (7,12) (8,13)~'},{name:'Slow bend', steps:'9 10 11b 11 10 9 | 8h 9 7~'}],
     tempo:'4/4 · 68–92 bpm, laid back',
     count:8, pat:'. . D> . . U D> .',
     hand:'Short chord stabs on 2 and 4, a little behind the beat. Fill the gaps with double-stops, not more strums.',
@@ -552,6 +707,8 @@ const STYLES = [
     ]},
 
   {id:'jamband', name:'Jamband', sub:'long vamp',
+    code:'jb', lickFeel:'straight eighths',
+    patterns:[{name:'Top of the box', steps:'11 13 14 13 12 11 10 9 | 10 11 12 14~'},{name:'Falling threes', steps:'14 13 12 13 12 11 12 11 | 10 11 10 9 10 9 8 7~'},{name:'Climbing fours', steps:'7 8 9 10 8 9 10 11 | 9 10 11 12 13 12 14~'}],
     tempo:'4/4 · 100–126 bpm, open-ended',
     count:8, pat:'D . D U . U D U',
     hand:'One steady strum for as long as it takes. Start quiet and thin, add strings and volume as the jam climbs.',
@@ -572,6 +729,9 @@ const STYLES = [
     ]},
 
   {id:'jazz', name:'Jazz', sub:'modal comp',
+    code:'jz', lickFeel:'swing eighths',
+    voicingAny:'Rootless shells and stacked fourths. Put the note that names the mode on top of the voicing.',
+    patterns:[{name:'Arpeggio from the third', steps:'9 11 13 15 14 12 11 10 | 8 9 7~'},{name:'Line in fourths', steps:'3 6 9 4 7 10 5 8 | 11 8 5 7~'},{name:'Up one arpeggio, down the next', steps:'7 9 11 13 12 10 8 6 | 7 9 11 13 14~'}],
     tempo:'4/4 swing · 120–168 bpm',
     count:8, pat:'D> . . U> . . . .',
     hand:'Comp, do not strum. Two short hits a bar (beat 1 and the and of 2), then get out of the way.',
@@ -592,6 +752,9 @@ const STYLES = [
     ]},
 
   {id:'gypsy', name:'Gypsy Jazz', sub:'la pompe',
+    code:'gy', lickFeel:'swing eighths',
+    voicingAny:'Three- and four-note shapes on the low strings. Sixth chords in place of major 7ths, and plain dominant 7ths.',
+    patterns:[{name:'Triad and sixth, two octaves', steps:'0 2 4 5 7 9 11 12 | 14~'},{name:'Run down from the ninth', steps:'15 14 12 11 9 8 7 5 | 4 5 7~'},{name:'Rolling climb', steps:'7 8 9 8 9 10 9 10 | 11 10 11 12 14~'}],
     tempo:'4/4 swing · 160–220 bpm',
     count:8, pat:'D . D> U D . D> U',
     hand:'La pompe: full chord on 1 and 3, short choked chord on 2 and 4, with a quick upstroke just before each downbeat.',
@@ -612,6 +775,9 @@ const STYLES = [
     ]},
 
   {id:'rock', name:'Rock', sub:'straight 8ths',
+    code:'rk', lickFeel:'straight eighths',
+    voicingAny:'Power chords and open triads. Let the chord that carries the mode’s defining note ring longest.',
+    patterns:[{name:'Low-string riff', steps:'0 0 2 0 3 0 5 4 | 0 0 2 0 4 5 6 7~'},{name:'Bend and answer', steps:'10b 11 14 13 12 11 10b 9 | 7 5h 6 7~'},{name:'Fourth stabs', steps:'(4,7) (4,7) (5,8) (4,7) | (6,9) (5,8) (4,7) (4,7)~'}],
     tempo:'4/4 · 100–132 bpm, straight eighths',
     count:8, pat:'D D D> D D D D> U',
     hand:'Palm-muted downstroke eighths, opening up on 2 and 4. Hit the changes hard and on the beat.',
@@ -634,10 +800,11 @@ const STYLES = [
 
 const pretty = s => s.replace(/#/g,'♯').replace(/b/g,'♭');
 function keyParts(key){ const letter=key[0], acc=key.slice(1); return {letter, pc:(LETTER_PC[letter]+(acc==='#'?1:acc==='b'?-1:0)+12)%12}; }
+function degSemis(deg){ const m=/^([b#]?)(\d)$/.exec(deg); return (MAJOR[m[2]-1]+(m[1]==='b'?-1:m[1]==='#'?1:0)+12)%12; }
 function degNote(key, deg){
-  const m=/^([b#]?)(\d)$/.exec(deg), num=+m[2], alt=m[1]==='b'?-1:m[1]==='#'?1:0, k=keyParts(key);
+  const m=/^([b#]?)(\d)$/.exec(deg), num=+m[2], k=keyParts(key);
   const letter=LETTERS[(LETTERS.indexOf(k.letter)+num-1)%7];
-  const semis=(MAJOR[num-1]+alt+12)%12, pc=(k.pc+semis)%12;
+  const semis=degSemis(deg), pc=(k.pc+semis)%12;
   let diff=(pc-LETTER_PC[letter]+12)%12; if(diff>6) diff-=12;
   /* strict = the theory spelling (E♯ in G♯ Dorian). name = the same, unless it is an awkward spelling
      of a note outside the mode, in which case null and the caller falls back to a plain name. */
@@ -645,10 +812,19 @@ function degNote(key, deg){
   const name=(!strict||['F♭','C♭','E♯','B♯'].includes(strict)) ? null : strict;
   return {name, strict, pc, semis};
 }
+/* The twelve key names for a mode: for each pitch, the sharp or flat spelling that needs fewer accidentals
+   (and never a double sharp or double flat). */
+function keysFor(mode){
+  return SHARP_KEYS.map((sharp,pc)=>{
+    const score=k=>{ const n=mode.degrees.map(d=>degNote(k,d).strict); return n.includes(null)?99:n.filter(x=>x.length>1).length; };
+    const flat=FLAT_KEYS[pc];
+    return score(flat)<score(sharp)?flat:sharp;
+  });
+}
 function modeInfo(key, mode){
   const k=keyParts(key), byPc={};
   mode.degrees.forEach(d=>{ const n=degNote(key,d); byPc[n.pc]={name:n.strict||FLAT_NAMES[n.pc], deg:pretty(d), semis:n.semis, role:d==='1'?'root':d===mode.char?'char':'tone'}; });
-  return {rootPc:k.pc, byPc, semis:mode.degrees.map(d=>degNote(key,d).semis), parent:byPc[(k.pc+mode.parentOffset)%12].name};
+  return {rootPc:k.pc, byPc, semis:mode.degrees.map(degSemis), parent:mode.parentOffset?byPc[(k.pc+mode.parentOffset)%12].name:null};
 }
 function pcName(key, mi, pc){
   if(mi.byPc[pc]) return mi.byPc[pc].name;
@@ -665,25 +841,83 @@ function chordInfo(key, mode, tok){
   const t=parseTok(tok), mi=modeInfo(key,mode), root=degNote(key,t.deg), Q=QUAL[t.q];
   const rootName=mi.byPc[root.pc] && mode.degrees.includes(t.deg) ? mi.byPc[root.pc].name : (root.name||FLAT_NAMES[root.pc]);
   const pcs=Q.iv.map(i=>(root.pc+i)%12);
-  let name=rootName+Q.label, rn=roman(t.deg,t.q);
-  if(t.bass){ const b=degNote(key,t.bass); if(!pcs.includes(b.pc)) pcs.push(b.pc); name+='/'+pcName(key,mi,b.pc); rn+='/'+pretty(t.bass); }
+  let name=rootName+Q.label, rn=roman(t.deg,t.q), bassName=null;
+  if(t.bass){ const b=degNote(key,t.bass); if(!pcs.includes(b.pc)) pcs.push(b.pc); bassName=pcName(key,mi,b.pc); name+='/'+bassName; rn+='/'+pretty(t.bass); }
   const tones=pcs.map(pc=>({pc, name:pcName(key,mi,pc), inMode:!!mi.byPc[pc]}));
-  return {tok, name, rn, tones, outside:tones.some(x=>!x.inMode)};
+  return {tok, name, rn, tones, bassName, outside:tones.some(x=>!x.inMode)};
 }
-function dressProg(style, bars, rnd){
-  const pick={};
+/* The kind of seventh chord a mode builds on one of its degrees: maj7, 7, m7 or m7b5. */
+function baseType(mode, deg){
+  const s=mode.degrees.map(degSemis), i=mode.degrees.indexOf(deg), at=n=>(s[(i+n)%7]-s[i]+12)%12;
+  const third=at(2), fifth=at(4), seventh=at(6);
+  return third===4 ? (seventh===11?'maj7':'7') : (fifth===6?'m7b5':'m7');
+}
+function fitsMode(mode, deg, q){ const s=mode.degrees.map(degSemis), r=degSemis(deg); return QUAL[q].iv.every(i=>s.includes((r+i)%12)); }
+function progsFor(mode, style){ return mode.own ? style.progs : mode.progs.filter(p=>p.feels.split(' ').includes(style.code)); }
+/* Turn a progression into explicit chords. A token with ":" is already explicit (Dorian's hand-written
+   changes, varied through style.dress). A bare degree is coloured from the feel's palette. */
+function dressProg(style, mode, bars, rnd){
+  const pick={}, set=PALETTE[style.id][Math.floor(rnd()*PALETTE[style.id].length)];
   return bars.map(bar=>bar.map(tok=>{
-    const alts=style.dress&&style.dress[tok]; if(!alts) return tok;
-    if(!(tok in pick)) pick[tok]=alts[Math.floor(rnd()*alts.length)];
-    return parseTok(tok).deg+':'+pick[tok];
+    if(tok.includes(':')){
+      const alts=style.dress&&style.dress[tok]; if(!alts) return tok;
+      if(!(tok in pick)) pick[tok]=alts[Math.floor(rnd()*alts.length)];
+      return parseTok(tok).deg+':'+pick[tok];
+    }
+    const [deg,bass]=tok.split('/');
+    if(!(deg in pick)){
+      const type=baseType(mode,deg), wanted=(deg==='1'&&mode.tonic&&mode.tonic[style.id])||set[type];
+      const ok=wanted.filter(q=>fitsMode(mode,deg,q));
+      pick[deg]=ok.length?ok[Math.floor(rnd()*ok.length)]:type;
+    }
+    return deg+':'+pick[deg]+(bass?'/'+bass:'');
   }));
 }
+/* Every colour a degree could get in this feel (used by the self-test). */
+function dressOptions(style, mode, tok){
+  if(tok.includes(':')) return [tok].concat(((style.dress||{})[tok]||[]).map(q=>parseTok(tok).deg+':'+q));
+  const [deg,bass]=tok.split('/'), type=baseType(mode,deg), out=new Set();
+  PALETTE[style.id].forEach(set=>{
+    const wanted=(deg==='1'&&mode.tonic&&mode.tonic[style.id])||set[type], ok=wanted.filter(q=>fitsMode(mode,deg,q));
+    (ok.length?ok:[type]).forEach(q=>out.add(deg+':'+q+(bass?'/'+bass:'')));
+  });
+  return [...out];
+}
+
+/* ---------- licks ---------- */
 function parseLick(tab){
   return tab.trim().split(/\s+/).map(tok=>{
     if(tok==='|') return {bar:true};
-    const m=/^\(?([^)]+)\)?([hb\/~]?)$/.exec(tok);
-    return {notes:m[1].split(',').map(n=>{ const x=/^(\d)\.(\d+)([hb\/~]?)$/.exec(n); return {s:+x[1], f:+x[2], t:x[3]}; }), t:m[2]};
+    const m=/^\(?([^)]+)\)?([hpb\/~]?)$/.exec(tok);
+    return {notes:m[1].split(',').map(n=>{ const x=/^(\d)\.(\d+)([hpb\/~]?)$/.exec(n); return {s:+x[1], f:+x[2], t:x[3]}; }), t:m[2]};
   });
+}
+/* Scale steps to string and fret, written for A (root on string 6, fret 5), inside one hand position. */
+function stepPitch(n, semis){ return 12*Math.floor(n/7)+semis[((n%7)+7)%7]; }
+function stepSF(p){ return p<=3?[6,p+5]:p<=8?[5,p]:p<=13?[4,p-5]:p<=18?[3,p-10]:p<=22?[2,p-14]:[1,p-19]; }
+function parseSteps(str, mode){
+  const semis=mode.degrees.map(degSemis), ev=[];
+  const one=txt=>{
+    const m=/^(\d+)([<>]?)([hb\/~]?)$/.exec(txt), n=+m[1], p=stepPitch(n,semis)+(m[2]==='<'?-1:m[2]==='>'?1:0), sf=stepSF(p);
+    return {s:sf[0], f:sf[1], t:m[3], p, bend:m[3]==='b'?stepPitch(n+1,semis)-stepPitch(n,semis):0};
+  };
+  str.trim().split(/\s+/).forEach(tok=>{
+    if(tok==='|'){ ev.push({bar:true}); return; }
+    const g=/^\((.+)\)([~]?)$/.exec(tok);
+    if(!g){ ev.push({notes:[one(tok)], t:''}); return; }
+    const notes=g[1].split(',').map(one).sort((a,b)=>a.p-b.p);
+    for(let i=notes.length-2;i>=0;i--) if(notes[i].s===notes[i+1].s){ notes[i].f+=notes[i].s===2?4:5; notes[i].s+=1; }
+    ev.push({notes, t:g[2]});
+  });
+  /* a hammer-on or slide only makes sense onto the same string; going down it becomes a pull-off */
+  ev.forEach((e,i)=>{
+    if(e.bar||e.notes.length!==1) return;
+    const n=e.notes[0], nx=ev[i+1];
+    if(n.t!=='h'&&n.t!=='/') return;
+    const same=nx&&!nx.bar&&nx.notes.length===1&&nx.notes[0].s===n.s&&nx.notes[0].f!==n.f;
+    if(!same) n.t=''; else if(n.t==='h'&&nx.notes[0].f<n.f) n.t='p';
+  });
+  return ev;
 }
 function lickShift(events, keyPc){
   const frets=events.filter(e=>!e.bar).flatMap(e=>e.notes.map(n=>n.f)), lo=Math.min(...frets), hi=Math.max(...frets);
@@ -700,42 +934,57 @@ function renderTab(events, shift){
     seg.forEach(e=>{
       const cell={}; e.notes.forEach(n=>{ cell[n.s]=String(n.f+shift)+(n.t||e.t||''); });
       const w=Math.max(...Object.values(cell).map(x=>x.length));
-      const link=/[h\/]$/.test(Object.values(cell)[0]);
+      const link=/[hp\/]$/.test(Object.values(cell)[0]);
       for(let s=1;s<=6;s++) lines[s-1]+=(cell[s]||'').padEnd(w,'-')+(link?'':'-');
     });
     return lines.map(l=>l+(si===segs.length-1?'|':'')).join('\n');
   });
+}
+/* Every pitch a lick sounds, as semitones above the root (licks are written in A). A bend also sounds its target. */
+function lickPitches(events){
+  const out=[];
+  events.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>{
+    const rel=((TUNING[n.s]+n.f-45)%12+12)%12; out.push(rel);
+    if((n.t||e.t)==='b') out.push((rel+(n.bend||2))%12);
+  }));
+  return out;
 }
 function lickOutside(events, modeSemis){
   const out=new Set();
   lickPitches(events).forEach(rel=>{ if(!modeSemis.includes(rel)) out.add(CHROMA_DEG[rel]); });
   return [...out];
 }
-/* Every pitch a lick sounds, as semitones above the root (authored in A). A bend also sounds the note a whole step up. */
-function lickPitches(events){
-  const out=[];
-  events.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>{
-    const rel=((TUNING[n.s]+n.f-45)%12+12)%12; out.push(rel);
-    if((n.t||e.t)==='b') out.push((rel+2)%12);
-  }));
-  return out;
+/* All licks available for a mode and feel, each with its tab events. sig = built on the mode's own note. */
+function allLicks(mode, style){
+  if(mode.own) return style.licks.map(l=>({name:l.name, feel:l.feel, note:l.note||'', ev:parseLick(l.tab), sig:true}));
+  const semis=mode.degrees.map(degSemis);
+  const make=(l,sig)=>{ const ev=parseSteps(l.steps,mode), out=lickOutside(ev,semis);
+    return {name:l.name, feel:style.lickFeel, ev, sig, note:out.length?'Outside the mode on purpose: '+out.map(pretty).join(', ')+'.':''}; };
+  return mode.licks.map(l=>make(l,true)).concat(style.patterns.map(l=>make(l,false)));
 }
-function capoInfo(keyPc){
-  const shapes=[{pc:9,name:'A-minor'},{pc:4,name:'E-minor'},{pc:2,name:'D-minor'}];
-  let best=null; shapes.forEach(s=>{ const c=(keyPc-s.pc+12)%12; if(!best||c<best.c) best={c,name:s.name}; });
+function pickLicks(mode, style, rnd){
+  const mix=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const all=allLicks(mode,style);
+  if(mode.own) return mix(all).slice(0,3);
+  return [mix(all.filter(l=>l.sig))[0]].concat(mix(all.filter(l=>!l.sig)).slice(0,2));
+}
+
+/* ---------- capo ---------- */
+function capoInfo(keyPc, mode){
+  const shapes=mode.minor ? [{pc:9,name:'A-minor'},{pc:4,name:'E-minor'},{pc:2,name:'D-minor'}]
+                          : [{pc:7,name:'G'},{pc:0,name:'C'},{pc:2,name:'D'},{pc:9,name:'A'},{pc:4,name:'E'}];
+  let best=null; shapes.forEach(s=>{ const c=(keyPc-s.pc+12)%12; if(!best||c<best.c) best={c,name:s.name,pc:s.pc}; });
   return best;
 }
-function capoTip(keyPc){
-  const best=capoInfo(keyPc);
+function capoTip(keyPc, mode){
+  const best=capoInfo(keyPc,mode);
   return best.c===0 ? 'No capo. Play open '+best.name+' shapes.' : 'Capo '+best.c+' and play '+best.name+' shapes.';
 }
 
 /* ---------- chord shapes ----------
    Frets are listed low E to high e. x = muted.
-   OPEN_SRC: open-position chords by name. SHAPES: movable shapes as offsets from the root's fret on the
-   reference string (6, 5; the root itself may be left out on the top-string funk shapes). */
-const OPEN_PC = [4,9,2,7,11,4];
-const SHARP_NAMES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+   OPEN_SRC: open-position chords by name. SHAPE_SRC: movable shapes as offsets from the root's fret on the
+   reference string (6 or 5; the root itself may be left out on the top-string funk shapes). */
 const OPEN_SRC = {
   'A:':'x02220','A:m':'x02210','A:7':'x02020','A:m7':'x02010','A:maj7':'x02120','A:add9':'x02420','A:5':'x022xx','A:m6':'x02212','A:7sus4':'x02030','A:6':'x02222',
   'B:7':'x21202','B:m7':'x20202',
@@ -754,21 +1003,22 @@ Object.keys(OPEN_SRC).forEach(k=>{
 const SHAPE_SRC = {
   barre:{
     '':['6|0 2 2 1 0 0','5|x 0 2 2 2 0'], 'm':['6|0 2 2 0 0 0','5|x 0 2 2 1 0'], '5':['6|0 2 2 x x x','5|x 0 2 2 x x'],
+    'dim':['5|x 0 1 2 1 x','6|0 1 2 0 x x'],
     '7':['6|0 2 0 1 0 0','5|x 0 2 0 2 0'], 'm7':['6|0 2 0 0 0 0','5|x 0 2 0 1 0'], 'maj7':['6|0 x 1 1 0 x','5|x 0 2 1 2 0'],
     'add9':['5|x 0 2 4 2 0','6|0 2 4 1 0 0'], '7sus4':['6|0 2 0 2 0 0','5|x 0 2 0 3 0'], '6':['5|x 0 2 2 2 2','6|0 x -1 1 0 x'],
-    'm6':['6|0 x -1 0 0 x','5|x 0 2 2 1 2']
+    'm6':['6|0 x -1 0 0 x','5|x 0 2 2 1 2'], 'm7b5':['5|x 0 1 0 1 x','6|0 x 0 0 -1 x']
   },
   jazz:{
     'm7':['6|0 x 0 0 0 x','5|x 0 2 0 1 x'], '7':['6|0 x 0 1 0 x','5|x 0 -1 0 -2 x'], '9':['5|x 0 -1 0 0 x','6|0 -1 0 -1 x x'],
     '13':['6|0 x 0 1 2 x','5|x 0 -1 0 0 2'], 'maj7':['6|0 x 1 1 0 x','5|x 0 2 1 2 x'], 'maj7#11':['5|x 0 1 1 2 x','6|0 x 1 1 -1 x'],
     'm9':['6|0 x 0 0 0 2','5|x 0 -2 0 0 x'], 'm11':['5|x 0 0 0 1 0','6|0 x 0 0 -2 x'], 'm69':['6|0 x -1 0 0 2','5|x 0 -2 -1 0 x'],
     'm6':['6|0 x -1 0 0 x','5|x 0 -2 -1 -2 x'], '6':['6|0 x -1 1 0 x','5|x 0 -1 -1 -2 x'], '69':['6|0 -1 -1 -1 0 0','5|x 0 -1 -1 0 0'],
-    '7sus4':['6|0 x 0 2 0 x','5|x 0 2 0 3 x']
+    '7sus4':['6|0 x 0 2 0 x','5|x 0 2 0 3 x'], 'susb9':['6|0 x 0 2 0 1','5|x 0 0 0 -1 x'], 'm7b5':['5|x 0 1 0 1 x','6|0 x 0 0 -1 x']
   },
   top:{
     'm7':['6|x x 0 0 0 0','5|x x 2 2 1 3'], 'm9':['6|x x 0 0 0 2','5|x x -2 0 0 0'], 'm6':['6|x x -1 0 0 0','5|x x 2 2 1 2'],
     '7':['5|x x -1 0 -2 0','6|x x 0 1 0 x'], '9':['5|x x -1 0 0 0','6|x x 0 1 0 2'], '13':['5|x x -1 0 0 2','6|x x 0 1 2 x'],
-    '7sus4':['5|x x 0 0 -2 0','6|x x 0 2 0 x'], 'maj7':['5|x x 2 2 2 4','6|x x 1 1 0 x']
+    '7sus4':['5|x x 0 0 -2 0','6|x x 0 2 0 x'], 'maj7':['5|x x 2 2 2 4','6|x x 1 1 0 x'], 'm7b5':['6|x x 0 0 -1 0','5|x x 1 0 1 -1']
   }
 };
 const SHAPES = {};
@@ -780,10 +1030,11 @@ const FAMILIES = {
 };
 /* One playable shape for a chord in this feel. With a capo feel the frets are counted from the capo.
    anchor = fret position to stay close to (so the chords of one progression sit near each other). */
-function chordVoicing(style, key, tok, anchor){
-  const t=parseTok(tok), capo=style.capo?capoInfo(keyParts(key).pc).c:0;
+function chordVoicing(style, mode, key, tok, anchor){
+  const t=parseTok(tok), keyPc=keyParts(key).pc, capo=style.capo?capoInfo(keyPc,mode).c:0;
   const rootPc=(degNote(key,t.deg).pc-capo+12)%12, bassPc=t.bass?(degNote(key,t.bass).pc-capo+12)%12:null;
-  const shapeName=capo?SHARP_NAMES[rootPc]+QUAL[t.q].label+(bassPc!=null?'/'+SHARP_NAMES[bassPc]:''):'';
+  let shapeName='';
+  if(capo){ const sk=SHARP_KEYS[(keyPc-capo+12)%12], smi=modeInfo(sk,mode); shapeName=pcName(sk,smi,rootPc)+QUAL[t.q].label+(bassPc!=null?'/'+pcName(sk,smi,bassPc):''); }
   for(const fam of FAMILIES[style.id]){
     if(fam==='open'){
       const hit=OPEN[rootPc+':'+t.q+(bassPc!=null?'/'+bassPc:'')];
@@ -796,7 +1047,7 @@ function chordVoicing(style, key, tok, anchor){
       const r0=(rootPc-OPEN_PC[6-ref]+12)%12;
       [r0,r0+12].forEach(r=>{
         const frets=offs.map(o=>o==null?null:o+r), pl=frets.filter(f=>f!=null), lo=Math.min(...pl), hi=Math.max(...pl);
-        if(lo<0 || hi>14 || (capo && hi>9)) return;
+        if(lo<0 || hi>14 || (capo && hi>11)) return;
         const score = fam==='barre' ? (anchor==null?lo:Math.abs(lo-anchor))+idx*0.5
           : (anchor==null?Math.abs(lo-5)+idx:Math.abs(lo-anchor))+(lo===0?20:0);
         if(!best||score<best.score) best={frets,score,low:lo};
@@ -807,11 +1058,11 @@ function chordVoicing(style, key, tok, anchor){
   return null;
 }
 /* Shapes for each different chord in a progression, in order of first appearance. */
-function progVoicings(style, key, bars){
+function progVoicings(style, mode, key, bars){
   const seen=new Set(), out=[]; let anchor=null;
   bars.forEach(bar=>bar.forEach(tok=>{
     if(seen.has(tok)) return; seen.add(tok);
-    const v=chordVoicing(style,key,tok,anchor);
+    const v=chordVoicing(style,mode,key,tok,anchor);
     if(v && anchor==null && v.fam!=='open') anchor=v.low;
     out.push({tok, v});
   }));
@@ -821,7 +1072,8 @@ function progVoicings(style, key, bars){
 
 /* ---------- app ---------- */
 const $ = id => document.getElementById(id);
-const state = {mode:MODES[1], key:'A', feel:null, bars:null, prog:null, licks:[], chord:null, labels:'notes', queues:{}, keyTurn:9, lastMsg:0};
+const state = {mode:MODES[1], keyPc:9, key:'A', feel:null, bars:null, prog:null, licks:[], chord:null, labels:'notes', queues:{}, keyTurn:9, lastMsg:0};
+let KEYS = keysFor(state.mode);
 const COUNTS = {8:['1','&','2','&','3','&','4','&'], 16:['1','e','&','a','2','e','&','a','3','e','&','a','4','e','&','a']};
 const SYM = {B:'B', D:'↓', U:'↑', X:'×', '.':'·'};
 
@@ -830,9 +1082,8 @@ function style(){ return STYLES.find(s=>s.id===state.feel); }
 
 function buildPedals(){
   $('modeRot').insertAdjacentHTML('beforeend', MODES.map((m,i)=>
-    `<button class="rot-label" style="--a:${-120+i*40}deg" data-mode="${m.id}" aria-pressed="${m===state.mode}" ${m.wired?'':'aria-disabled="true"'} title="${m.name}${m.wired?'':' (not wired yet)'}">${m.short}</button>`).join(''));
-  $('keyRot').insertAdjacentHTML('beforeend', KEYS.map((k,i)=>
-    `<button class="rot-label" style="--a:${i*30}deg" data-key="${k}" aria-label="Key of ${pretty(k)}">${pretty(k)}</button>`).join(''));
+    `<button class="rot-label" style="--a:${-120+i*40}deg" data-mode="${m.id}" title="${m.name}: ${m.mood.toLowerCase()}" aria-label="${m.name}, ${m.mood.toLowerCase()}">${m.short}</button>`).join(''));
+  $('keyRot').insertAdjacentHTML('beforeend', KEYS.map((k,i)=>`<button class="rot-label" style="--a:${i*30}deg" data-pc="${i}"></button>`).join(''));
   $('feels').innerHTML = STYLES.map((s,i)=>
     `<button class="pedal stomp feel-${s.id}" data-feel="${s.id}" aria-pressed="false">
       <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
@@ -843,17 +1094,19 @@ function buildPedals(){
 }
 
 function renderControls(){
-  const mi=modeInfo(state.key,state.mode), keyP=pretty(state.key);
-  $('modeRot').querySelector('.knob').style.setProperty('--angle', (-120+MODES.indexOf(state.mode)*40)+'deg');
-  $('modeName').textContent=state.mode.name;
-  if(Date.now()>state.lastMsg) $('modeSub').innerHTML=state.mode.degrees.map(d=>d===state.mode.char?`<span class="six">${pretty(d)}</span>`:pretty(d)).join(' ');
+  const m=state.mode, mi=modeInfo(state.key,m), keyP=pretty(state.key);
+  $('modeRot').querySelector('.knob').style.setProperty('--angle', (-120+MODES.indexOf(m)*40)+'deg');
+  $('modeRot').querySelectorAll('.rot-label').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===m.id));
+  $('modeName').textContent=m.name;
+  $('modeMood').textContent=m.mood;
+  if(Date.now()>state.lastMsg) $('modeSub').innerHTML=m.degrees.map(d=>d===m.char?`<span class="six">${pretty(d)}</span>`:pretty(d)).join(' ');
   $('keyRot').querySelector('.knob').style.setProperty('--angle', (state.keyTurn*30)+'deg');
-  $('keyRot').querySelectorAll('.rot-label').forEach(b=>b.setAttribute('aria-pressed', b.dataset.key===state.key));
-  $('keyName').textContent=keyP+' '+state.mode.name;
-  $('keySub').textContent='notes of '+mi.parent+' major';
+  $('keyRot').querySelectorAll('.rot-label').forEach(b=>{ const pc=+b.dataset.pc; b.textContent=pretty(KEYS[pc]); b.setAttribute('aria-label','Key of '+pretty(KEYS[pc])); b.setAttribute('aria-pressed', pc===state.keyPc); });
+  $('keyName').textContent=keyP+' '+m.name;
+  $('keySub').textContent=mi.parent?'notes of '+mi.parent+' major':'the major scale';
   $('feels').querySelectorAll('.stomp').forEach(b=>b.setAttribute('aria-pressed', b.dataset.feel===state.feel));
-  $('status').innerHTML = state.feel ? `<b>${keyP} ${state.mode.name}</b> → <b>${style().name}</b> → ${state.prog.name}` : `<b>${keyP} ${state.mode.name}</b> → pick a feel`;
-  $('charLegend').textContent=state.mode.charName;
+  $('status').innerHTML = `<b>${keyP} ${m.name}</b> · ${m.mood.toLowerCase()} → ` + (state.feel ? `<b>${style().name}</b> → ${state.prog.name}` : 'pick a feel');
+  $('charLegend').textContent=m.charName;
 }
 
 function renderNeck(){
@@ -902,45 +1155,48 @@ function diagramSVG(v, mi){
 function fretText(v){ return v.frets.map(f=>f==null?'x':f).join(v.frets.some(f=>f>9)?' ':''); }
 
 function renderChanges(){
-  const el=$('changes'), keyP=pretty(state.key);
-  if(!state.feel){ el.innerHTML=`<h2>Changes</h2><p class="empty">Stomp a feel pedal and the chart lands here: chord changes in ${keyP} ${state.mode.name}, plus what the rhythm hand does.</p>`; return; }
+  const el=$('changes'), keyP=pretty(state.key), m=state.mode;
+  const mood=`<p class="mood"><b>${m.mood}.</b> ${m.moodLine}</p>`;
+  if(!state.feel){ el.innerHTML=`<h2>${keyP} ${m.name}</h2>${mood}<p class="empty">Stomp a feel pedal and the chart lands here: chord changes, chord shapes, and what the rhythm hand does.</p>`; return; }
   const s=style(); let anyOut=false, ci=0;
   const bars=state.bars.map(bar=>{
-    const chords=bar.map(tok=>{ const c=chordInfo(state.key,state.mode,tok); if(c.outside) anyOut=true; const id=ci++;
+    const chords=bar.map(tok=>{ const c=chordInfo(state.key,m,tok); if(c.outside) anyOut=true; const id=ci++;
       return `<button class="chord" data-ci="${id}" data-tok="${tok}" aria-pressed="${!!(state.chord&&state.chord.id===id)}"><span class="chord-name">${c.name}</span><span class="chord-rn">${c.rn}</span>${c.outside?'<span class="chord-out">outside</span>':''}</button>`; }).join('');
     return `<div class="bar${bar.length>1?' split':''}">${chords}</div>`; }).join('');
-  const mi=modeInfo(state.key,state.mode), voiced=progVoicings(s,state.key,state.bars), capo=voiced.length&&voiced[0].v?voiced[0].v.capo:0;
-  const shapes=voiced.filter(x=>x.v).map(x=>{ const c=chordInfo(state.key,state.mode,x.tok);
-    return `<figure class="shape" aria-label="${c.name}: frets ${fretText(x.v)}${capo?' from the capo':''}"><figcaption class="shape-name">${c.name}</figcaption>${diagramSVG(x.v,mi)}<span class="shape-cap">${x.v.shapeName?x.v.shapeName+' shape':fretText(x.v)}</span></figure>`; }).join('');
+  const mi=modeInfo(state.key,m), voiced=progVoicings(s,m,state.key,state.bars), capo=voiced.length&&voiced[0].v?voiced[0].v.capo:0;
+  const shapes=voiced.filter(x=>x.v).map(x=>{ const c=chordInfo(state.key,m,x.tok), bassOff=c.bassName&&x.v.fam!=='open';
+    const cap=(x.v.shapeName?x.v.shapeName.split('/')[0]+' shape':fretText(x.v))+(bassOff?' + '+c.bassName+' bass':'');
+    return `<figure class="shape" aria-label="${c.name}: frets ${fretText(x.v)}${capo?' from the capo':''}"><figcaption class="shape-name">${c.name}</figcaption>${diagramSVG(x.v,mi)}<span class="shape-cap">${cap}</span></figure>`; }).join('');
   const pat=s.pat.split(' ');
   const grid=pat.map((p,i)=>{ const acc=p.endsWith('>'), sym=p[0]; return `<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${acc?'acc':''}${sym==='.'?' rest':''}">${SYM[sym]}</b></div>`; }).join('');
   el.innerHTML=`<h2>${state.prog.name}</h2>
-    <p class="meta">${keyP} ${state.mode.name} · ${s.name} · ${state.bars.length} bars, loop</p>
+    <p class="meta">${keyP} ${m.name} · ${s.name} · ${state.bars.length} bars, loop</p>
+    ${mood}
     <p class="prog-note">${state.prog.note}</p>
     <div class="bars">${bars}</div>
     <p class="hint">Click a chord to light its notes on the neck.${anyOut?' Chords marked “outside” use a note that is not in the mode.':''}</p>
     <h3>Chord shapes</h3>
     ${capo?`<p class="meta">Capo ${capo}. Shapes are drawn from the capo.</p>`:''}
     <div class="shapes">${shapes}</div>
-    <p class="key-line">gold = tonic · red = natural 6th · dashed = outside the mode · × muted · ○ open</p>
+    <p class="key-line">gold = tonic · red = ${m.charLabel} · dashed = outside the mode · × muted · ○ open</p>
     <h3>Backing part</h3>
     <p class="meta">${s.tempo}</p>
     <div class="rhythm" style="--n:${s.count}">${grid}</div>
     <p class="key-line">↓ down · ↑ up · × muted scratch · B bass note · · rest · red = accent</p>
     <dl class="part">
       <dt>Rhythm hand</dt><dd>${s.hand}</dd>
-      <dt>Voicings</dt><dd>${s.voicing}</dd>
-      <dt>The 6th</dt><dd>${s.sixth}</dd>
-      ${s.capo?`<dt>Capo</dt><dd>${capoTip(keyParts(state.key).pc)}</dd>`:''}
+      <dt>Voicings</dt><dd>${m.own?s.voicing:(s.voicingAny||s.voicing)}</dd>
+      <dt>The ${m.charLabel}</dt><dd>${m.own?s.sixth:m.charTip}</dd>
+      ${s.capo?`<dt>Capo</dt><dd>${capoTip(state.keyPc,m)}</dd>`:''}
     </dl>`;
 }
 
 function renderLines(){
-  const el=$('lines'), keyPc=keyParts(state.key).pc;
-  if(!state.feel){ el.innerHTML=`<h2>Melodic ideas</h2><p class="empty">Two or three short licks in tab for the feel you pick. Each one leans on the natural 6th.</p>`; return; }
+  const el=$('lines');
+  if(!state.feel){ el.innerHTML=`<h2>Melodic ideas</h2><p class="empty">Three short licks in tab for the mode and feel you pick, with at least one built on the note that gives the mode its mood.</p>`; return; }
   el.innerHTML=`<h2>Melodic ideas</h2>
-    <p class="meta">h hammer-on · / slide · b whole-step bend · ~ let ring</p>`+
-    state.licks.map(l=>{ const ev=parseLick(l.tab), segs=renderTab(ev, lickShift(ev,keyPc));
+    <p class="meta">h hammer-on · p pull-off · / slide · b bend to the next scale note · ~ let ring</p>`+
+    state.licks.map(l=>{ const segs=renderTab(l.ev, lickShift(l.ev,state.keyPc));
       return `<div class="lick"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>
         <div class="tab">${segs.map(x=>`<pre>${x}</pre>`).join('')}</div>${l.note?`<p class="lick-note">${l.note}</p>`:''}</div>`; }).join('');
 }
@@ -956,33 +1212,38 @@ function swapSheets(fn){
 
 function generate(){
   if(!state.feel){ note('Pick a feel first'); return; }
-  const s=style();
-  if(!state.queues[s.id] || !state.queues[s.id].length){
-    let q=shuffle(s.progs.map((_,i)=>i));
-    if(state.prog && s.progs[q[0]]===state.prog && q.length>1) q.push(q.shift());
-    state.queues[s.id]=q;
+  const s=style(), m=state.mode, qk=m.id+'/'+s.id, pool=progsFor(m,s);
+  if(!state.queues[qk] || !state.queues[qk].length){
+    let q=shuffle(pool.map((_,i)=>i));
+    if(state.prog && pool[q[0]]===state.prog && q.length>1) q.push(q.shift());
+    state.queues[qk]=q;
   }
-  state.prog=s.progs[state.queues[s.id].shift()];
-  state.bars=dressProg(s, parseProg(state.prog.bars), Math.random);
-  state.licks=shuffle(s.licks).slice(0,3);
+  state.prog=pool[state.queues[qk].shift()];
+  state.bars=dressProg(s, m, parseProg(state.prog.bars), Math.random);
+  state.licks=pickLicks(m, s, Math.random);
   state.chord=null;
   const led=$('genLed'); led.classList.add('on'); setTimeout(()=>led.classList.remove('on'), 260);
   renderControls(); renderNeck(); swapSheets(()=>{ renderChanges(); renderLines(); });
 }
 function note(msg){ state.lastMsg=Date.now()+1800; $('modeSub').textContent=msg; setTimeout(()=>{ if(Date.now()>=state.lastMsg) renderControls(); }, 1850); }
 function setFeel(id){ state.feel=id; generate(); }
-function setKey(k){
-  const from=KEYS.indexOf(state.key), to=KEYS.indexOf(k); let d=(to-from+12)%12; if(d>6) d-=12;
-  state.keyTurn+=d; state.key=k; state.chord=null; render();
+function setMode(id){
+  const m=MODES.find(x=>x.id===id); if(!m||m===state.mode) return;
+  state.mode=m; KEYS=keysFor(m); state.key=KEYS[state.keyPc]; state.chord=null; state.lastMsg=0;
+  if(state.feel) generate(); else render();
 }
-function stepKey(d){ setKey(KEYS[(KEYS.indexOf(state.key)+d+12)%12]); }
+function setKey(pc){
+  let d=(pc-state.keyPc+12)%12; if(d>6) d-=12;
+  state.keyTurn+=d; state.keyPc=pc; state.key=KEYS[pc]; state.chord=null; render();
+}
+function stepKey(d){ setKey((state.keyPc+d+12)%12); }
 
 document.addEventListener('click', e=>{
   const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.feel) setFeel(b.dataset.feel);
   else if(b.id==='gen') generate();
-  else if(b.dataset.key) setKey(b.dataset.key);
-  else if(b.dataset.mode){ const m=MODES.find(x=>x.id===b.dataset.mode); if(!m.wired) note(m.name+' is not wired yet'); }
+  else if(b.dataset.pc) setKey(+b.dataset.pc);
+  else if(b.dataset.mode) setMode(b.dataset.mode);
   else if(b.id==='keyUp') stepKey(1);
   else if(b.id==='keyDown') stepKey(-1);
   else if(b.id==='lblNotes'||b.id==='lblDegs'){ state.labels=b.id==='lblNotes'?'notes':'degs';
@@ -997,6 +1258,7 @@ document.addEventListener('keydown', e=>{
   const onButton=document.activeElement && document.activeElement.tagName==='BUTTON';
   if(e.key>='1' && e.key<='8'){ setFeel(STYLES[+e.key-1].id); }
   else if((e.key===' ' && !onButton) || e.key==='g' || e.key==='G'){ e.preventDefault(); const g=$('gen'); g.classList.add('is-active'); setTimeout(()=>g.classList.remove('is-active'),120); generate(); }
+  else if(e.key==='m' || e.key==='M'){ const i=MODES.indexOf(state.mode); setMode(MODES[(i+(e.shiftKey?6:1))%7].id); }
   else if(e.key==='ArrowRight'){ e.preventDefault(); stepKey(1); }
   else if(e.key==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }
 });

@@ -1,131 +1,142 @@
 // MoodalBoard self-test: checks the music data inside index.html without a browser.
-// Run: node test/selftest.js
+// Run: node test/selftest.js          (add --verbose to print every progression and lick)
 const fs = require('fs');
 const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = /\/\*DATA-START\*\/([\s\S]*?)\/\*DATA-END\*\//.exec(html);
 if (!m) { console.error('DATA block not found'); process.exit(1); }
-const api = new Function(m[1] + '; return {KEYS, MODES, QUAL, STYLES, TUNING, modeInfo, chordInfo, parseProg, parseTok, parseLick, lickShift, renderTab, lickOutside, lickPitches, capoTip, keyParts, degNote, dressProg, OPEN_PC, chordVoicing, progVoicings, FAMILIES};')();
-const { KEYS, MODES, QUAL, STYLES } = api;
-const dorian = MODES.find(x => x.id === 'dorian');
+const api = new Function(m[1] + '; return {MODES, QUAL, STYLES, PALETTE, TUNING, OPEN_PC, keysFor, modeInfo, chordInfo, parseProg, parseTok, lickShift, renderTab, lickOutside, lickPitches, allLicks, pickLicks, capoTip, capoInfo, keyParts, degNote, degSemis, dressProg, dressOptions, progsFor, baseType, chordVoicing, progVoicings};')();
+const { MODES, QUAL, STYLES } = api;
+const verbose = process.argv.includes('--verbose');
 let fails = 0;
 const fail = msg => { fails++; console.log('FAIL  ' + msg); };
-
-// 1. Mode spelling in all 12 keys: seven distinct letters, no fallback names.
-console.log('--- Dorian spelling ---');
-KEYS.forEach(k => {
-  const names = dorian.degrees.map(d => api.degNote(k, d).strict);
-  if (names.includes(null)) fail(k + ' has an unspellable degree');
-  if (new Set(names.map(n => n && n[0])).size !== 7) fail(k + ' repeats a letter: ' + names);
-  console.log(k.padEnd(3), names.join(' '), '| parent', api.modeInfo(k, dorian).parent);
-});
-
-// 2. Every chord token parses, every quality exists, every dress alternative stays inside the mode
-//    unless the authored chord was already outside.
-console.log('\n--- Chords (key of A) ---');
-const expectedOutside = {
-  jazz: ['b2:m11'],
-  gypsy: ['5:7']
-};
-STYLES.forEach(s => {
-  const outside = new Set();
-  s.progs.forEach(p => {
-    const bars = api.parseProg(p.bars);
-    if (![4, 8, 12].includes(bars.length)) fail(`${s.id} / ${p.name}: ${bars.length} bars`);
-    bars.forEach(bar => {
-      if (bar.length > 2) fail(`${s.id} / ${p.name}: more than two chords in a bar`);
-      bar.forEach(tok => {
-        const t = api.parseTok(tok);
-        if (!(t.q in QUAL)) { fail(`${s.id} / ${p.name}: unknown quality "${t.q}" in ${tok}`); return; }
-        const variants = [tok].concat(((s.dress || {})[tok] || []).map(q => t.deg + ':' + q));
-        variants.forEach(v => { if (api.chordInfo('A', dorian, v).outside) outside.add(v); });
-      });
-    });
-    console.log(`${s.id.padEnd(10)} ${p.name.padEnd(28)} ${bars.map(b => b.map(t => api.chordInfo('A', dorian, t).name).join(' ')).join(' | ')}`);
-  });
-  Object.keys(s.dress || {}).forEach(k => { if (!s.progs.some(p => api.parseProg(p.bars).flat().includes(k))) fail(`${s.id}: dress key ${k} is never used`); });
-  const want = (expectedOutside[s.id] || []).slice().sort().join(',');
-  const got = [...outside].sort().join(',');
-  if (want !== got) fail(`${s.id}: outside chords expected [${want}] got [${got}]`);
-});
-
-// 3. Chord names in every key: no "undefined", no "?".
-KEYS.forEach(k => STYLES.forEach(s => s.progs.forEach(p => api.parseProg(p.bars).flat().forEach(tok => {
-  const c = api.chordInfo(k, dorian, tok);
-  if (/undefined|\?|null/.test(c.name + c.rn + c.tones.map(t => t.name).join(''))) fail(`${k} ${s.id} ${tok}: bad name ${c.name}`);
-}))));
-
-// 4. Licks: notes outside the mode must match what the lick's note says is intended.
-console.log('\n--- Licks (notes outside Dorian) ---');
-const expectedLickOutside = {
-  'Tag with a blue note': ['b5'],
-  'Circling the 6th': ['b6'],
-  'Enclosure': ['7', 'b5'],
-  'Half-step approaches': ['7', 'b5', 'b6']
-};
-const dorSemis = api.modeInfo('A', dorian).semis;
-STYLES.forEach(s => s.licks.forEach(l => {
-  const ev = api.parseLick(l.tab);
-  const out = api.lickOutside(ev, dorSemis).sort().join(',');
-  const want = (expectedLickOutside[l.name] || []).slice().sort().join(',');
-  if (out !== want) fail(`${s.id} / ${l.name}: outside notes expected [${want}] got [${out}]`);
-  const hasSix = api.lickPitches(ev).includes(9);
-  if (!hasSix) fail(`${s.id} / ${l.name}: never plays the natural 6th`);
-  // every key must land on playable frets
-  KEYS.forEach(k => {
-    const sh = api.lickShift(ev, api.keyParts(k).pc);
-    const frets = ev.filter(e => !e.bar).flatMap(e => e.notes.map(n => n.f + sh));
-    if (Math.min(...frets) < 0 || Math.max(...frets) > 19) fail(`${s.id} / ${l.name} in ${k}: frets ${Math.min(...frets)}-${Math.max(...frets)}`);
-    const tab = api.renderTab(ev, sh);
-    tab.forEach(seg => { const w = seg.split('\n').map(x => x.length); if (new Set(w).size !== 1) fail(`${s.id} / ${l.name} in ${k}: ragged tab`); });
-  });
-  console.log(`${s.id.padEnd(10)} ${l.name.padEnd(26)} outside: ${out || 'none'}`);
-}));
-
-// 5. Rhythm patterns match their slot count.
-STYLES.forEach(s => { if (s.pat.split(' ').length !== s.count) fail(`${s.id}: pattern has ${s.pat.split(' ').length} slots, count says ${s.count}`); });
-
-// 6. Capo tips.
-console.log('\n--- Capo ---');
-console.log(KEYS.map(k => k + ': ' + api.capoTip(api.keyParts(k).pc)).join('\n'));
-
-// 7. Sample tab in two keys.
-console.log('\n--- Sample tab: Hammer-on climb in A, then in F ---');
-const ev = api.parseLick(STYLES[0].licks[1].tab);
-['A', 'F'].forEach(k => console.log(api.renderTab(ev, api.lickShift(ev, api.keyParts(k).pc)).join('\n\n') + '\n'));
-
-// 8. Chord shapes: every chord (and every dress variant) in every key gets a shape, and the shape
-//    only sounds notes of that chord, includes the note that names it, and fits under one hand.
-console.log('\n--- Chord shapes ---');
-let shapeCount = 0;
 const shapeText = v => v.frets.map(f => f == null ? 'x' : f).join(v.frets.some(f => f > 9) ? ' ' : '');
-STYLES.forEach(s => KEYS.forEach(k => s.progs.forEach(p => {
-  const toks = new Set();
-  api.parseProg(p.bars).flat().forEach(tok => { toks.add(tok); const t = api.parseTok(tok); ((s.dress || {})[tok] || []).forEach(q => toks.add(t.deg + ':' + q)); });
-  api.progVoicings(s, k, [[...toks]]).forEach(({ tok, v }) => {
-    shapeCount++;
-    const where = `${s.id} ${k} ${tok}`;
-    if (!v) { fail(where + ': no shape'); return; }
-    const c = api.chordInfo(k, dorian, tok), want = new Set(c.tones.map(t => t.pc)), t = api.parseTok(tok);
-    const pcs = v.frets.map((f, i) => f == null ? null : (api.OPEN_PC[i] + f + v.capo) % 12);
-    const played = pcs.filter(x => x != null);
-    const wrong = played.filter(pc => !want.has(pc));
-    if (wrong.length) fail(`${where}: ${shapeText(v)} sounds notes not in ${c.name}`);
-    if (new Set(played).size < (t.q === '5' ? 2 : 3)) fail(`${where}: ${shapeText(v)} has too few different notes`);
-    const rootPc = api.degNote(k, t.deg).pc, iv = QUAL[t.q].iv, namePc = (rootPc + iv[iv.length - 1]) % 12;
-    if (!played.includes(namePc)) fail(`${where}: ${shapeText(v)} is missing the note that makes it ${c.name}`);
-    if (iv.includes(3) && !played.includes((rootPc + 3) % 12)) fail(`${where}: ${shapeText(v)} has no minor 3rd`);
-    if (iv.includes(4) && !played.includes((rootPc + 4) % 12)) fail(`${where}: ${shapeText(v)} has no major 3rd`);
-    if (t.bass && v.fam === 'open' && played[0] !== (api.degNote(k, t.bass).pc)) fail(`${where}: ${shapeText(v)} bass note is wrong`);
-    const fretted = v.frets.filter(f => f > 0);
-    if (fretted.length && Math.max(...fretted) - Math.min(...fretted) > 4) fail(`${where}: ${shapeText(v)} stretch too wide`);
-    if (v.frets.some(f => f != null && (f < 0 || f > 14))) fail(`${where}: ${shapeText(v)} off the neck`);
+
+// Chords and lick notes that are meant to sit outside the mode. Anything else outside is a mistake.
+const OUTSIDE_CHORDS = { 'dorian/jazz': ['b2:m11'], 'dorian/gypsy': ['5:7'], 'aeolian/gypsy': ['5:7'], 'aeolian/jazz': ['5:7'], 'aeolian/soul': ['5:7'] };
+const OUTSIDE_LICKS = {
+  'dorian/Tag with a blue note': ['b5'], 'dorian/Circling the 6th': ['b6'], 'dorian/Enclosure': ['7', 'b5'],
+  'dorian/Half-step approaches': ['7', 'b5', 'b6'], 'mixolydian/Blues third': ['b3']
+};
+
+// 1. Spelling: every mode in all 12 keys uses seven different letters and no double accidentals.
+console.log('--- Mode spelling (key names chosen per mode) ---');
+MODES.forEach(mode => {
+  const keys = api.keysFor(mode);
+  keys.forEach(k => {
+    const names = mode.degrees.map(d => api.degNote(k, d).strict);
+    if (names.includes(null)) fail(`${mode.id} ${k}: needs a double accidental`);
+    if (new Set(names.map(n => n && n[0])).size !== 7) fail(`${mode.id} ${k}: repeats a letter (${names})`);
   });
-})));
-console.log(shapeCount + ' shapes checked');
-[['funk', 'A', 0], ['jazz', 'A', 3], ['gypsy', 'D', 1], ['bluegrass', 'B', 1], ['newgrass', 'F#', 3], ['rock', 'A', 1], ['soul', 'Eb', 4]].forEach(([id, k, pi]) => {
-  const s = STYLES.find(x => x.id === id), p = s.progs[pi];
-  console.log(`${id.padEnd(10)} ${k.padEnd(3)} ${p.name.padEnd(22)} ` + api.progVoicings(s, k, api.parseProg(p.bars)).map(({ tok, v }) => api.chordInfo(k, dorian, tok).name + ' ' + (v ? shapeText(v) + (v.capo ? ' (capo ' + v.capo + ', ' + v.shapeName + ')' : '') : 'NONE')).join(' | '));
+  if (!mode.degrees.includes(mode.char)) fail(`${mode.id}: characteristic degree ${mode.char} is not in the mode`);
+  console.log(mode.name.padEnd(11), mode.mood.padEnd(12), keys.join(' '));
+});
+
+let progCount = 0, chordCount = 0, shapeCount = 0, lickCount = 0;
+MODES.forEach(mode => {
+  const keys = api.keysFor(mode), semis = mode.degrees.map(api.degSemis), charSemi = api.degSemis(mode.char);
+  STYLES.forEach(s => {
+    const id = mode.id + '/' + s.id;
+    const progs = api.progsFor(mode, s);
+
+    // 2. Every feel has enough progressions in every mode, with sane bar counts.
+    if (progs.length < 3) fail(`${id}: only ${progs.length} progressions`);
+    const outside = new Set();
+    progs.forEach(p => {
+      progCount++;
+      const bars = api.parseProg(p.bars);
+      if (![4, 8, 12].includes(bars.length)) fail(`${id} / ${p.name}: ${bars.length} bars`);
+      if (!p.note) fail(`${id} / ${p.name}: no note`);
+      bars.forEach(bar => { if (bar.length > 2) fail(`${id} / ${p.name}: more than two chords in a bar`); });
+
+      // 3. Every colour a chord can take: quality exists, name is clean in all keys, and it stays inside the
+      //    mode unless listed above.
+      const toks = new Set();
+      bars.flat().forEach(tok => api.dressOptions(s, mode, tok).forEach(t => toks.add(t)));
+      toks.forEach(tok => {
+        const t = api.parseTok(tok);
+        if (!(t.q in QUAL)) { fail(`${id} / ${p.name}: unknown quality "${t.q}" in ${tok}`); return; }
+        if (api.chordInfo('A', mode, tok).outside) outside.add(t.deg + ':' + t.q);
+        chordCount++;
+      });
+
+      // 4. The dresser itself returns only explicit chords, and the same degree keeps one colour per progression.
+      for (let i = 0; i < 6; i++) {
+        const dressed = api.dressProg(s, mode, bars, Math.random);
+        const seen = {};
+        dressed.flat().forEach(tok => { const t = api.parseTok(tok); if (!(t.q in QUAL)) fail(`${id} / ${p.name}: dresser produced ${tok}`); const k = t.deg; (seen[k] = seen[k] || new Set()).add(t.q); });
+        if (!mode.own) Object.keys(seen).forEach(k => { if (seen[k].size > 1) fail(`${id} / ${p.name}: degree ${k} got two colours`); });
+      }
+
+      // 5. Chord shapes in every key: a shape exists, sounds only chord tones, has the 3rd and the naming
+      //    note, and fits under one hand.
+      keys.forEach(k => {
+        api.progVoicings(s, mode, k, [[...toks]]).forEach(({ tok, v }) => {
+          shapeCount++;
+          const where = `${id} ${k} ${tok}`;
+          if (!v) { fail(where + ': no shape'); return; }
+          const c = api.chordInfo(k, mode, tok), want = new Set(c.tones.map(x => x.pc)), t = api.parseTok(tok);
+          if (/undefined|\?|null/.test(c.name + c.rn + c.tones.map(x => x.name).join(''))) fail(`${where}: bad name ${c.name}`);
+          const played = v.frets.map((f, i) => f == null ? null : (api.OPEN_PC[i] + f + v.capo) % 12).filter(x => x != null);
+          if (played.some(pc => !want.has(pc))) fail(`${where}: ${shapeText(v)} sounds notes not in ${c.name}`);
+          if (new Set(played).size < (t.q === '5' ? 2 : 3)) fail(`${where}: ${shapeText(v)} has too few different notes`);
+          const rootPc = api.degNote(k, t.deg).pc, iv = QUAL[t.q].iv, namePc = (rootPc + iv[iv.length - 1]) % 12;
+          if (!played.includes(namePc)) fail(`${where}: ${shapeText(v)} is missing the note that makes it ${c.name}`);
+          if (iv.includes(3) && !played.includes((rootPc + 3) % 12)) fail(`${where}: ${shapeText(v)} has no minor 3rd`);
+          if (iv.includes(4) && !played.includes((rootPc + 4) % 12)) fail(`${where}: ${shapeText(v)} has no major 3rd`);
+          if (t.bass && v.fam === 'open' && played[0] !== api.degNote(k, t.bass).pc) fail(`${where}: ${shapeText(v)} bass note is wrong`);
+          const fretted = v.frets.filter(f => f > 0);
+          if (fretted.length && Math.max(...fretted) - Math.min(...fretted) > 4) fail(`${where}: ${shapeText(v)} stretch too wide`);
+          if (v.frets.some(f => f != null && (f < 0 || f > 14))) fail(`${where}: ${shapeText(v)} off the neck`);
+          if (v.capo && !v.shapeName) fail(`${where}: capo shape has no name`);
+        });
+      });
+      if (verbose) console.log(`${id.padEnd(22)} ${p.name.padEnd(26)} ${api.dressProg(s, mode, bars, Math.random).map(b => b.map(t => api.chordInfo('A', mode, t).name).join(' ')).join(' | ')}`);
+    });
+    const want = (OUTSIDE_CHORDS[id] || []).slice().sort().join(','), got = [...outside].sort().join(',');
+    if (want !== got) fail(`${id}: outside chords expected [${want}] got [${got}]`);
+
+    // 6. Licks: only the listed notes fall outside the mode; signature licks play the mode's own note; every
+    //    lick lands on playable frets in every key with a clean tab; three licks come back per stomp.
+    const licks = api.allLicks(mode, s);
+    if (licks.filter(l => l.sig).length < 2) fail(`${id}: fewer than two signature licks`);
+    licks.forEach(l => {
+      lickCount++;
+      const out = api.lickOutside(l.ev, semis).sort().join(',');
+      const wantOut = (OUTSIDE_LICKS[mode.id + '/' + l.name] || []).slice().sort().join(',');
+      if (out !== wantOut) fail(`${id} / ${l.name}: outside notes expected [${wantOut}] got [${out}]`);
+      const pitches = api.lickPitches(l.ev);
+      if (l.sig && !pitches.includes(charSemi)) fail(`${id} / ${l.name}: signature lick never plays the ${mode.char}`);
+      l.ev.filter(e => !e.bar).forEach(e => { const strings = e.notes.map(n => n.s); if (new Set(strings).size !== strings.length) fail(`${id} / ${l.name}: two notes on one string`); if (e.notes.some(n => n.s < 1 || n.s > 6)) fail(`${id} / ${l.name}: off the strings`); });
+      const base = l.ev.filter(e => !e.bar).flatMap(e => e.notes.map(n => n.f));
+      if (Math.max(...base) - Math.min(...base) > 11) fail(`${id} / ${l.name}: spans ${Math.min(...base)}-${Math.max(...base)} in A`);
+      keys.forEach(k => {
+        const sh = api.lickShift(l.ev, api.keyParts(k).pc);
+        const frets = base.map(f => f + sh);
+        if (Math.min(...frets) < 0 || Math.max(...frets) > 19) fail(`${id} / ${l.name} in ${k}: frets ${Math.min(...frets)}-${Math.max(...frets)}`);
+        api.renderTab(l.ev, sh).forEach(seg => { if (new Set(seg.split('\n').map(x => x.length)).size !== 1) fail(`${id} / ${l.name} in ${k}: ragged tab`); });
+      });
+      if (verbose) console.log(`${id.padEnd(22)} ${(l.sig ? '* ' : '  ') + l.name.padEnd(30)} outside: ${out || 'none'}`);
+    });
+    for (let i = 0; i < 4; i++) { const got3 = api.pickLicks(mode, s, Math.random); if (got3.length !== 3 || got3.some(x => !x)) fail(`${id}: pickLicks returned ${got3.length}`); if (!got3.some(l => l.sig)) fail(`${id}: no signature lick in the pick`); }
+
+    // 7. Rhythm pattern matches its slot count.
+    if (s.pat.split(' ').length !== s.count) fail(`${s.id}: pattern has ${s.pat.split(' ').length} slots, count says ${s.count}`);
+  });
+});
+console.log(`\n${progCount} progressions, ${chordCount} chord colours, ${shapeCount} chord shapes, ${lickCount} licks checked`);
+
+// 8. A sample of each mode so the output can be read by eye.
+console.log('\n--- One sample per mode (key of A, funk, then bluegrass) ---');
+MODES.forEach(mode => ['funk', 'bluegrass'].forEach(fid => {
+  const s = STYLES.find(x => x.id === fid), p = api.progsFor(mode, s)[0], bars = api.dressProg(s, mode, api.parseProg(p.bars), () => 0);
+  const k = api.keysFor(mode)[9];
+  console.log(`${mode.name.padEnd(11)} ${fid.padEnd(10)} ${p.name.padEnd(18)} ` + api.progVoicings(s, mode, k, bars).map(({ tok, v }) => api.chordInfo(k, mode, tok).name + ' ' + (v ? shapeText(v) + (v.capo ? ' (capo ' + v.capo + ', ' + v.shapeName + ')' : '') : 'NONE')).join(' | '));
+}));
+console.log('\n--- Sample tab: Lydian "Sharp-four hang" in A, then Phrygian "Half step home" in E ---');
+[['lydian', 0, 9], ['phrygian', 0, 4]].forEach(([mid, li, pc]) => {
+  const mode = MODES.find(x => x.id === mid), l = api.allLicks(mode, STYLES[0])[li];
+  console.log(api.renderTab(l.ev, api.lickShift(l.ev, pc)).join('\n\n') + '\n');
 });
 
 console.log(fails ? `\n${fails} FAILURE(S)` : '\nALL CHECKS PASSED');
