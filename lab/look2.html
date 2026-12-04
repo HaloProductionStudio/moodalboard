@@ -73,7 +73,8 @@
 /* Soul: Ryan's ruling. The original pedal (brick red, cream brush lettering between two rules) with a caramel gradient
    glazed over the paint and a hairline honey outline on the name. */
 .slot .feel-soul{background:linear-gradient(174deg, var(--color-sy-glaze-1) 0%, var(--color-sy-glaze-2) 48%, var(--color-sy-glaze-3) 100%), var(--color-sl-1)}
-.slot .feel-soul .stomp-name{paint-order:stroke fill; -webkit-text-stroke:1.5px var(--color-sy-honey)}
+.slot .feel-soul{--name-font:"Brush Script MT","Forte",cursive}
+.slot .feel-soul .stomp-name{font-style:italic; font-weight:400; paint-order:stroke fill; -webkit-text-stroke:1.5px var(--color-sy-honey); padding:6px 8px 4px}
 /* Country: two-tone rodeo rider traced from the reference Ryan supplied (see lab/src-ref/SOURCE.txt; rights to confirm) */
 .bronc{position:absolute; z-index:0; left:50%; top:68px; height:122px; width:auto; transform:translateX(-52%); pointer-events:none}
 .slot .feel-country .stomp-name{position:relative; z-index:1; margin-top:7px}
@@ -361,7 +362,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); if (!n) return; n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .78 : p.classList.contains('feel-jamaica') ? .8 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .78 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.02 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
