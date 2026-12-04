@@ -61,12 +61,12 @@
 .slot .stomp-num{bottom:20px; right:11px}
 .slot .stomp-name{margin-top:12px; line-height:1}
 .slot .stomp-sub{font-size:10px; line-height:1.25; text-align:center; white-space:normal}
-/* Rock: candy cherry. Deep translucent red with a clearcoat streak, and chrome lettering. */
-.slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --name-font:"Magneto","Forte","Brush Script MT",cursive; --name-case:none; --name-track:0;
+/* Rock: candy cherry with the original white stencil lettering (Ryan's ruling). */
+.slot .feel-rock{--ca-hi:var(--color-ch-hi); --ca-mid:var(--color-ch-mid); --ca-deep:var(--color-ch-deep); --enc-ink:var(--color-rk-ink); --name-font:var(--font-feel-rock); --name-case:uppercase; --name-track:.04em;
   background:linear-gradient(104deg, transparent 0 15%, oklch(100% 0 0 / .26) 21%, oklch(100% 0 0 / .05) 29%, transparent 36%), radial-gradient(115% 62% at 22% 4%, var(--ca-hi) 0, transparent 58%), linear-gradient(168deg, var(--ca-mid) 10%, var(--ca-deep) 96%)}
 /* Ryan chose candy cherry. .rock-apple keeps the brighter candy apple for reference. */
 .slot .feel-rock.rock-apple{--ca-hi:var(--color-ca-hi); --ca-mid:var(--color-ca-mid); --ca-deep:var(--color-ca-deep)}
-.slot .feel-rock .stomp-name{background:linear-gradient(180deg, var(--lx-chrome-1) 0 38%, var(--lx-chrome-2) 47%, var(--lx-chrome-3) 53%, var(--lx-chrome-1) 72%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .6)); padding:0 4px 4px}
+.slot .feel-rock .stomp-name{color:var(--color-rk-ink); filter:drop-shadow(0 1.5px 0 oklch(0% 0 0 / .45))}
 .slot .feel-rock .stomp-num{color:var(--lx-chrome-1); opacity:.8}
 .slot .feel-rock .art{display:none}
 .slot .feel-soul .stomp-name{padding:7px 0 5px}
@@ -362,7 +362,7 @@ function drawCables(row, z) {
 function fitNames(row) {
   row.querySelectorAll('.stomp').forEach(p => {
     const n = p.querySelector('.stomp-name'); if (!n) return; n.style.fontSize = '20px';
-    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .78 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.02 : .86;
+    const share = p.classList.contains('feel-jamband') ? .8 : p.classList.contains('feel-country') ? .74 : p.classList.contains('feel-blues') ? .82 : p.classList.contains('feel-rock') ? .84 : p.classList.contains('feel-jamaica') ? .8 : p.classList.contains('feel-soul') ? 1.02 : .86;
     const size = 20 * share * p.getBoundingClientRect().width / n.getBoundingClientRect().width;
     n.style.fontSize = Math.min(size, p.classList.contains('feel-jamaica') ? 24 : 44) + 'px';
   });
