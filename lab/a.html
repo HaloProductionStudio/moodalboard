@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout lab A · Display unit</title>
+<link rel="stylesheet" href="_app.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body class="lab">
+<main class="rig a-rig">
+  <section class="board">
+    <div class="a-top">
+      <div class="pedal unit">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <div class="screen" id="screen"></div>
+        <div class="softkeys" id="keys"></div>
+      </div>
+      <div id="modeSlot"></div>
+      <div id="keySlot"></div>
+    </div>
+    <div class="a-feels" id="feels"></div>
+  </section>
+  <section class="neck">
+    <div class="neck-scroll" id="neck"></div>
+    <p class="neck-cap" id="cap"></p>
+  </section>
+</main>
+<script src="_data.js"></script>
+<script src="lab.js"></script>
+<script>
+labBar('a');
+$('modeSlot').outerHTML = modePedal();
+$('keySlot').outerHTML = keyPedal();
+$('feels').innerHTML = feelPedals() + genPedal();
+const VIEWS = ['chords', 'licks', 'backing', 'mode'];
+function redraw() {
+  const head = `<div class="scr-head"><span><b>${KEY} ${M.name}</b> · ${M.mood} · ${S.name}</span><span>${PROG.name} · ${BARS.length} bars, loop</span></div>`;
+  let body = '';
+  if (view === 'chords') body = `<div class="scr-bars">${barsHTML('scr-bar', 'scr-chord', true)}</div>`;
+  if (view === 'licks') {
+    const i = sel.lick == null ? 0 : sel.lick, l = LICKS[i];
+    body = `<div class="scr-licks"><div class="scr-list">${LICKS.map((x, j) => `<button data-li="${j}" aria-pressed="${j === sel.lick}">${j + 1} · ${x.name}</button>`).join('')}<div class="scr-dim">Pick one to trace it on the neck.</div></div>
+      <div><div class="scr-lname">${l.name}</div><div class="scr-dim">${l.feel}</div>${tabHTML(l)}${l.note ? `<p class="scr-dim">${l.note}</p>` : ''}</div></div>`;
+  }
+  if (view === 'backing') body = `<div class="scr-two"><div><div class="scr-dim">${S.tempo}</div>${rhythmHTML()}<div class="scr-dim">↓ down · ↑ up · × muted scratch · red = accent</div></div>
+      <dl class="scr-dl"><dt>Rhythm hand</dt><dd>${S.hand}</dd><dt>Voicings</dt><dd>${S.voicing}</dd><dt>The ${M.charLabel}</dt><dd>${S.sixth}</dd></dl></div>`;
+  if (view === 'mode') body = `<div class="scr-two"><div><div class="scr-mood">${M.mood}</div><div class="scr-dim">${M.feel3}</div><p style="margin-top:8px">${M.moodLine}</p></div>${listenHTML('scr-listen')}</div>`;
+  $('screen').innerHTML = head + body;
+  $('keys').innerHTML = VIEWS.map(v => `<button data-view="${v}" aria-pressed="${v === view}">${v}</button>`).join('');
+  showNeck();
+}
+wire(redraw);
+</script>
+</body>
+</html>

@@ -1173,7 +1173,7 @@ function renderNeck(){
 
 function diagramSVG(v, mi){
   const fr=v.frets, fretted=fr.filter(f=>f>0), max=fretted.length?Math.max(...fretted):1, min=fretted.length?Math.min(...fretted):1;
-  const base=max<=5?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SW=12.8, RH=17, W=108, H=T+rows*RH+6, sx=i=>L+i*SW;
+  const base=(max<=5&&(min<=2||fr.includes(0)))?1:min, rows=Math.max(5,max-base+1), L=16, T=26, SW=12.8, RH=17, W=108, H=T+rows*RH+6, sx=i=>L+i*SW;
   let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
   for(let r=0;r<=rows;r++) o+=`<line class="cd-line" x1="${L}" x2="${sx(5)}" y1="${T+r*RH}" y2="${T+r*RH}"/>`;
   for(let i=0;i<6;i++) o+=`<line class="cd-line" x1="${sx(i)}" x2="${sx(i)}" y1="${T}" y2="${T+rows*RH}"/>`;

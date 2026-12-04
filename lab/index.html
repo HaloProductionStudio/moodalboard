@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoodalBoard layout lab</title>
+<link rel="stylesheet" href="_app.css">
+<style>
+.wrap{max-width:1500px; margin:0 auto; padding:28px 24px 64px; display:grid; gap:44px}
+.wrap h1{margin:0; font-family:var(--font-display); font-stretch:78%; font-weight:700; font-size:38px; line-height:1; color:var(--color-root)}
+.wrap p{margin:6px 0 0; max-width:74ch; color:var(--color-legend)}
+.opt{display:grid; gap:14px}
+.opt h2{margin:0; font-family:var(--font-display); font-stretch:80%; font-weight:700; font-size:28px; color:var(--color-legend)}
+.opt h2 a{font:14px var(--font-mono); color:var(--color-root); margin-left:14px}
+.facts{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 24px; color:var(--color-legend)}
+.facts b{display:block; font-family:var(--font-display); font-stretch:80%; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--color-legend-dim); font-weight:600}
+.shots{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px}
+.shots figure{margin:0; display:grid; gap:6px}
+.shots img{display:block; width:100%; height:auto; border-radius:8px; box-shadow:0 0 0 1px var(--color-board-edge)}
+.shots figcaption{font:12.5px var(--font-mono); color:var(--color-legend-dim)}
+@media (max-width:900px){ .shots,.facts{grid-template-columns:minmax(0,1fr)} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Layout lab: where the chords and licks live</h1>
+    <p>Three rough directions with the same real content (A Dorian, funk, “Turnaround”). Each shot is exactly one 1440 × 900 screen, so what you see is what is visible without scrolling. The board itself still has its current look; that changes in the visual pass. Open any mock-up to click chords and licks.</p>
+  </header>
+
+  <section class="opt">
+    <h2>A · Display unit on the board <a href="a.html">open mock-up</a></h2>
+    <ul class="facts">
+      <li><b>Built around</b>The rig. Results appear in a screen that is part of the pedalboard.</li>
+      <li><b>You gain</b>Everything above the fold. One panel with four views: chords, licks, backing, mode. Nothing scrolls.</li>
+      <li><b>You give up</b>Seeing chords and licks at the same time. The neck sits half below the fold.</li>
+    </ul>
+    <div class="shots">
+      <figure><img src="shots/a.png" alt="Layout A, chords view"><figcaption>Chords view: each bar carries its own shape.</figcaption></figure>
+      <figure><img src="shots/a-licks.png" alt="Layout A, licks view"><figcaption>Licks view: pick a lick, it traces on the neck below.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h2>B · One lead sheet <a href="b.html">open mock-up</a></h2>
+    <ul class="facts">
+      <li><b>Built around</b>The chart. The board moves to the left, the sheet takes the right.</li>
+      <li><b>You gain</b>Chords, shapes and all three licks visible together, like a printed lesson handout. Tips fold away behind four buttons.</li>
+      <li><b>You give up</b>The wide pedalboard. The board becomes a compact block, and the neck is half below the fold.</li>
+    </ul>
+    <div class="shots">
+      <figure><img src="shots/b.png" alt="Layout B"><figcaption>One screen: board left, lead sheet right.</figcaption></figure>
+      <figure><img src="shots/b-lick.png" alt="Layout B with a lick traced"><figcaption>Scrolled view with “Sliding fourths” traced on the neck.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h2>C · Neck first <a href="c.html">open mock-up</a></h2>
+    <ul class="facts">
+      <li><b>Built around</b>The fretboard. Chords finger themselves on the neck, licks trace on it.</li>
+      <li><b>You gain</b>The closest thing to looking at your own guitar. Chart, neck, lick and rhythm all on one screen.</li>
+      <li><b>You give up</b>The big dials and the tall stompboxes. The board shrinks to a strip, and chord boxes are gone (the neck replaces them).</li>
+    </ul>
+    <div class="shots">
+      <figure><img src="shots/c.png" alt="Layout C with a chord on the neck"><figcaption>Am7 fingered on the neck.</figcaption></figure>
+      <figure><img src="shots/c-lick.png" alt="Layout C with a lick traced"><figcaption>“Single-note skank” traced in playing order.</figcaption></figure>
+    </div>
+  </section>
+</div>
+</body>
+</html>

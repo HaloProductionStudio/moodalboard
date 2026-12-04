@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout lab C · Neck first</title>
+<link rel="stylesheet" href="_app.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body class="lab">
+<main class="c-wrap">
+  <section class="board c-board compact" id="board"></section>
+  <article class="sheet c-chart">
+    <div id="title"></div>
+    <div class="c-bars" id="bars"></div>
+  </article>
+  <section class="neck">
+    <div class="neck-scroll" id="neck"></div>
+    <p class="neck-cap" id="cap"></p>
+  </section>
+  <div class="c-under">
+    <article class="sheet c-card" id="licks"></article>
+    <article class="sheet c-card" id="backing"></article>
+  </div>
+</main>
+<script src="_data.js"></script>
+<script src="lab.js"></script>
+<script>
+labBar('c');
+$('board').innerHTML = miniPedal('Mode', M.name, M.mood) + miniPedal('Key', KEY, MI.parent + ' major') + feelPedals() + genPedal();
+$('title').innerHTML = `<h2>${PROG.name}</h2><p class="meta">${KEY} ${M.name} · ${S.name} · ${BARS.length} bars, loop</p><p class="mood"><b>${M.mood}</b></p>`;
+sel.chord = 0;
+const CHIPS = { hand: 'Rhythm hand', voicing: 'Voicings', char: 'The ' + M.charLabel, listen: 'Listen for it' };
+function redraw() {
+  $('bars').innerHTML = barsHTML('c-bar', 'c-chordbtn', false);
+  const li = sel.lick == null ? 0 : sel.lick, l = LICKS[li];
+  $('licks').innerHTML = `<h3>Melodic ideas · pick one to trace it on the neck</h3>
+    <div class="chips left">${LICKS.map((x, j) => `<button data-li="${j}" aria-pressed="${sel.lick === j}">${x.name}</button>`).join('')}</div>
+    <div class="lick-feel" style="margin-top:8px">${l.name} · ${l.feel}</div>${tabHTML(l)}${l.note ? `<p class="lick-note">${l.note}</p>` : ''}`;
+  const text = { hand: S.hand, voicing: S.voicing, char: S.sixth }[chip];
+  $('backing').innerHTML = `<h3>Backing part</h3><p class="meta">${S.tempo}</p>${rhythmHTML()}
+    <div class="chips left">${Object.keys(CHIPS).map(k => `<button data-chip="${k}" aria-pressed="${chip === k}">${CHIPS[k]}</button>`).join('')}</div>
+    ${chip ? `<div class="panel">${chip === 'listen' ? listenHTML('listen') : `<p>${text}</p>`}</div>` : ''}`;
+  showNeck({ gap: 30, r: 13, big: true });
+}
+wire(redraw);
+</script>
+</body>
+</html>

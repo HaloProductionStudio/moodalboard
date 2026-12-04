@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout lab B · Lead sheet</title>
+<link rel="stylesheet" href="_app.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body class="lab">
+<main class="b-wrap">
+  <section class="board b-board compact">
+    <div class="b-ctl" id="ctl"></div>
+    <div class="b-feels" id="feels"></div>
+    <div id="genSlot"></div>
+  </section>
+  <article class="sheet b-sheet"><div id="sheet"></div></article>
+  <section class="neck b-neck">
+    <div class="neck-scroll" id="neck"></div>
+    <p class="neck-cap" id="cap"></p>
+  </section>
+</main>
+<script src="_data.js"></script>
+<script src="lab.js"></script>
+<script>
+labBar('b');
+$('ctl').innerHTML = modePedal() + keyPedal();
+$('feels').innerHTML = feelPedals();
+$('genSlot').outerHTML = genPedal();
+const CHIPS = { backing: 'Backing part', voicing: 'Voicings', char: 'The ' + M.charLabel, listen: 'Listen for it' };
+function panel(k) {
+  if (k === 'backing') return `<p class="meta">${S.tempo}</p>${rhythmHTML()}<p>${S.hand}</p>`;
+  if (k === 'voicing') return `<p>${S.voicing}</p>`;
+  if (k === 'char') return `<p>${S.sixth}</p>`;
+  return listenHTML('listen');
+}
+function redraw() {
+  $('sheet').innerHTML = `<div class="b-head">
+      <div><h2>${PROG.name}</h2><p class="meta">${KEY} ${M.name} · ${S.name} · ${BARS.length} bars, loop</p><p class="mood"><b>${M.mood}</b><span>${M.feel3}</span></p></div>
+      <div class="chips">${Object.keys(CHIPS).map(k => `<button data-chip="${k}" aria-pressed="${chip === k}">${CHIPS[k]}</button>`).join('')}</div>
+    </div>
+    ${chip ? `<div class="panel">${panel(chip)}</div>` : ''}
+    <div class="b-bars">${barsHTML('b-bar', 'p-chord', true)}</div>
+    <h3>Melodic ideas · click one to trace it on the neck</h3>
+    <div class="b-licks">${LICKS.map((l, j) => `<button class="p-lick" data-li="${j}" aria-pressed="${sel.lick === j}"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(l)}</button>`).join('')}</div>`;
+  showNeck();
+}
+wire(redraw);
+</script>
+</body>
+</html>
