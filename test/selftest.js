@@ -219,5 +219,26 @@ MODES.forEach(mode => STYLES.forEach(st => api.allLicks(mode, st).forEach(l => [
 }))));
 console.log(`${areaChecks} CAGED areas, ${gripChecks} chord grips in areas checked; licks moved into an area ${lickMoves} times, ${lickStay} did not fit`);
 
+/* 11. Metal is power chords and plain triads: never a seventh or an extension, in any mode (Ryan's first test, 2026-12-04:
+      the then-empty Metal pedal left another feel's maj7 and m7 chords on screen). A feel may only be in STYLES with content
+      of its own, so a pedal can never borrow another feel's chords silently. */
+{
+  const metal = api.STYLES.find(s => s.id === 'metal');
+  if (!metal) fail('metal: feel is missing');
+  else {
+    let n = 0;
+    api.MODES.forEach(mode => {
+      const progs = api.progsFor(mode, metal);
+      if (progs.length < 5) fail(`${mode.id}/metal: only ${progs.length} progressions`);
+      progs.forEach(p => api.parseProg(p.bars).flat().forEach(tok => api.dressOptions(metal, mode, tok).forEach(t => {
+        const q = api.parseTok(t).q; n++;
+        if (!['5', '', 'm', 'dim'].includes(q)) fail(`${mode.id}/metal / ${p.name}: ${t} is not a power chord or a plain triad`);
+      })));
+    });
+    console.log(`${n} Metal chord colours checked: power chords and triads only`);
+  }
+  api.STYLES.forEach(s => { if (!api.PALETTE[s.id]) fail(`${s.id}: no chord colours`); if (!s.progs.length || !s.licks.length || !s.patterns.length) fail(`${s.id}: feel is in STYLES without content`); });
+}
+
 console.log(fails ? `\n${fails} FAILURE(S)` : '\nALL CHECKS PASSED');
 process.exit(fails ? 1 : 0);

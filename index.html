@@ -445,7 +445,6 @@ dl.part dd{margin:0; max-width:60ch}
 .b-sheet h3{margin-top:var(--space-4)}
 .b-licks{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:8px}
 .p-lick{display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; text-align:left; border:0; background:none; color:var(--color-ink); border-radius:8px; padding:8px 10px 6px; box-shadow:inset 0 0 0 1px var(--color-rule); min-width:0}
-.p-lick:hover{background:var(--color-paper-2)}
 .p-lick[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-char-deep); background:var(--color-paper-2)}
 .p-lick .lick-name{font-size:17px}
 .p-lick .tab{margin:6px 0 0} .p-lick .tab pre{font-size:11.5px}
@@ -802,7 +801,12 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .clip.mini-row .prow{--g:13px; padding-top:4px; padding-bottom:30px; row-gap:42px}
 .fx-key.off{color:var(--color-legend-dim)}
 .fx-key.off i{background:oklch(22% 0.03 350); box-shadow:inset 0 1px 1px var(--lx-black-70)}
-.slot.soon .stomp{cursor:not-allowed}
+.slot.soon .stomp{cursor:not-allowed; filter:saturate(.3) brightness(.5)}
+.slot.soon .fx-glow, .slot.soon .fx-under{display:none}
+.lx-glass{position:relative}
+.scr-soon{position:absolute; z-index:3; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; background:oklch(8% 0.01 350 / .9); border-radius:inherit;
+  font:600 22px var(--font-display); letter-spacing:.08em; text-transform:uppercase; color:var(--lx-ice); text-shadow:0 0 14px color-mix(in oklch, var(--lx-ice) 50%, transparent)}
+.scr-soon span{font:13px var(--font-mono); letter-spacing:.06em; color:var(--color-screen-dim); text-shadow:none}
 .slot .feel-new .art{display:none}
 .slot .feel-gypsy .art{inset:6px 6px 10px}
 
@@ -862,14 +866,15 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .brandtab .logo{height:16px}
 
 /* looper */
-.lx-key{padding:8px 13px 9px 23px}
-.lx-key::before{left:9px}
+.lx-keys{gap:8px}
+.lx-key{padding:8px 9px 9px 20px}   /* seven keys share the row since the looper gained Snap */
+.lx-key::before{left:7px}
 .lx-key[aria-disabled="true"]{opacity:.42; cursor:not-allowed}
-.looper{display:flex; align-items:center; gap:8px; margin-left:6px; padding-left:14px; border-left:1px solid var(--color-board-edge)}
+.looper{display:flex; align-items:center; gap:6px; margin-left:4px; padding-left:10px; border-left:1px solid var(--color-board-edge)}
 .lp-rec[aria-pressed="true"]::before, .lp-rec.wait::before{background:var(--lx-led); box-shadow:0 0 6px 1px var(--lx-led)}
 .lp-rec.wait::before{animation:lp-blink .5s steps(2,jump-none) infinite}
 @keyframes lp-blink{from{opacity:1} to{opacity:.15}}
-.lp-meter{flex:none; width:52px; height:8px; border-radius:4px; overflow:hidden; background:oklch(10% 0.004 260); box-shadow:inset 0 1px 2px var(--lx-black-70), 0 1px 0 var(--lx-white-12)}
+.lp-meter{flex:none; width:44px; height:8px; border-radius:4px; overflow:hidden; background:oklch(10% 0.004 260); box-shadow:inset 0 1px 2px var(--lx-black-70), 0 1px 0 var(--lx-white-12)}
 .lp-meter i{display:block; width:0; height:100%; background:var(--color-led-go)}
 .looper.rec .lp-meter i{background:var(--lx-led)}
 .lp-time{flex:none; min-width:66px; font:11px var(--font-mono); color:var(--color-legend-dim); white-space:nowrap}
@@ -973,15 +978,17 @@ const MODES = [
     charTip:'The 4th wants to fall to the 3rd. Land on it over the IV and V chords, and only pass through it over the I.',
     progs:[
       {name:'Front porch', bars:'1 | 1 | 4 | 4 | 1 | 1 | 5 | 1', feels:'bg ng gy rk jb', note:'I, IV and V. The IV chord is where the 4th lives.'},
-      {name:'Fifties', bars:'1 | 6 | 4 | 5', feels:'sl rk jb ng', note:'The I–vi–IV–V loop.'},
-      {name:'Four chords', bars:'1 | 5 | 6 | 4', feels:'rk jb ng sl', note:'Same four chords, reordered so it never quite stops.'},
+      {name:'Fifties', bars:'1 | 6 | 4 | 5', feels:'sl rk jb ng mt', note:'The I–vi–IV–V loop.'},
+      {name:'Four chords', bars:'1 | 5 | 6 | 4', feels:'rk jb ng sl mt', note:'Same four chords, reordered so it never quite stops.'},
       {name:'Two-five-one', bars:'2 | 5 | 1 | 1', feels:'jz gy sl fk', note:'The cadence that defines a major key.'},
       {name:'Turnaround', bars:'1 6 | 2 5 | 1 6 | 2 5', feels:'jz gy sl fk', note:'Two beats per chord, round and round.'},
       {name:'Walk up', bars:'1 | 2 | 3 | 4 | 1 | 2 | 5 | 1', feels:'bg ng jb', note:'Up the scale by step to the IV, then home through the V.'},
-      {name:'Plagal vamp', bars:'1 | 4 | 1 | 4', feels:'fk sl jb rk', note:'Just I and IV. The 4th of the key is the root of the second chord.'},
+      {name:'Plagal vamp', bars:'1 | 4 | 1 | 4', feels:'fk sl jb rk mt', note:'Just I and IV. The 4th of the key is the root of the second chord.'},
       {name:'Rhythm turn', bars:'1 6 | 2 5 | 3 6 | 2 5', feels:'jz gy', note:'The iii chord stands in for the I in bar 3.'},
       {name:'Fiddle tune', bars:'1 | 1 | 5 | 5 | 1 | 4 | 5 | 1', feels:'bg ng gy', note:'Eight bars, three chords.'},
-      {name:'Four on top', bars:'1 | 1 4 | 1 | 5 4', feels:'rk jb fk', note:'Quick IV chords on the back half of bars 2 and 4.'}
+      {name:'Four on top', bars:'1 | 1 4 | 1 | 5 4', feels:'rk jb fk mt', note:'Quick IV chords on the back half of bars 2 and 4.'},
+      {name:'Power anthem', bars:'1 | 5 | 4 | 5', feels:'mt', note:'I, V and IV. Major-key metal lives on these three.'},
+      {name:'Gallop home', bars:'1 | 1 | 4 | 5 | 1 | 1 | 6 | 5', feels:'mt', note:'Eight bars. The vi in bar 7 is the only shadow.'}
     ],
     licks:[
       {name:'Four falls to three', steps:'7 9 11 10 9 8 7 9 | 10 9 7~'},
@@ -1000,15 +1007,17 @@ const MODES = [
     charTip:'The ♭2 sits a half step above the root. Lean on it, then let it fall home. The ♭II chord is the same move in harmony.',
     tonic:{jazz:['susb9','m7']},
     progs:[
-      {name:'Spanish steps', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk', note:'Tonic and the chord a half step above it. This is the whole sound.'},
-      {name:'Climb and fall', bars:'1 | b2 | b3 | b2', feels:'rk jb ng bg gy fk', note:'Up two chords and back down through the ♭II.'},
-      {name:'Drop from four', bars:'4 | b3 | b2 | 1', feels:'bg ng rk jb gy sl', note:'Four chords falling by step to the tonic.'},
-      {name:'Over the pedal', bars:'1 | b2/1 | 1 | b2/1', feels:'fk sl jz jb rk ng', note:'Keep the tonic in the bass and move the ♭II over it.'},
-      {name:'Seven below', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng fk gy', note:'Down a step, then back in from the half step above.'},
+      {name:'Spanish steps', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk mt', note:'Tonic and the chord a half step above it. This is the whole sound.'},
+      {name:'Climb and fall', bars:'1 | b2 | b3 | b2', feels:'rk jb ng bg gy fk mt', note:'Up two chords and back down through the ♭II.'},
+      {name:'Drop from four', bars:'4 | b3 | b2 | 1', feels:'bg ng rk jb gy sl mt', note:'Four chords falling by step to the tonic.'},
+      {name:'Over the pedal', bars:'1 | b2/1 | 1 | b2/1', feels:'fk sl jz jb rk ng mt', note:'Keep the tonic in the bass and move the ♭II over it.'},
+      {name:'Seven below', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng fk gy mt', note:'Down a step, then back in from the half step above.'},
       {name:'Dark vamp', bars:'1 | 1 | b2 | b7', feels:'jz fk sl jb', note:'Two bars of tonic, then the two chords either side of it.'},
-      {name:'Six and two', bars:'1 | b6 | b2 | 1', feels:'sl jz gy bg rk', note:'The ♭VI sets up the ♭II.'},
-      {name:'Eight-bar storm', bars:'1 | 1 | b2 | b2 | b3 | b2 | 1 | 1', feels:'bg ng gy rk jb', note:'Slow harmonic rhythm. Two bars on each of the first two chords.'},
-      {name:'Sus and settle', bars:'1 | 1 | b2 | 1', feels:'jz sl fk', note:'Three bars of tonic colour around one bar of ♭II.'}
+      {name:'Six and two', bars:'1 | b6 | b2 | 1', feels:'sl jz gy bg rk mt', note:'The ♭VI sets up the ♭II.'},
+      {name:'Eight-bar storm', bars:'1 | 1 | b2 | b2 | b3 | b2 | 1 | 1', feels:'bg ng gy rk jb mt', note:'Slow harmonic rhythm. Two bars on each of the first two chords.'},
+      {name:'Sus and settle', bars:'1 | 1 | b2 | 1', feels:'jz sl fk', note:'Three bars of tonic colour around one bar of ♭II.'},
+      {name:'Half-step chug', bars:'1 | 1 | 1 | b2', feels:'mt', note:'Three bars of tonic, then one bar a half step up. The oldest move in metal.'},
+      {name:'Stab and return', bars:'1 | 1 b2 | 1 | b3 b2', feels:'mt', note:'Quick hits on the back half of bars 2 and 4.'}
     ],
     licks:[
       {name:'Half step home', steps:'7 8 7 8 9 8 7 6 | 7 8h 9 8 7~'},
@@ -1022,14 +1031,15 @@ const MODES = [
     charTip:'The ♯4 is the one note a major scale does not have. Hold it over the I chord and it floats. The major II chord carries it in the harmony.',
     tonic:{jazz:['maj7#11'], funk:['maj7#11','maj7'], soul:['maj7#11','maj7']},
     progs:[
-      {name:'Float', bars:'1 | 2 | 1 | 2', feels:'bg ng fk sl jb jz gy rk', note:'I and the major chord a whole step above it. This is the Lydian vamp.'},
-      {name:'Over the pedal', bars:'1 | 2/1 | 1 | 2/1', feels:'fk sl jz jb rk ng', note:'The II chord over a tonic bass. Nothing sounds more Lydian.'},
+      {name:'Float', bars:'1 | 2 | 1 | 2', feels:'bg ng fk sl jb jz gy rk mt', note:'I and the major chord a whole step above it. This is the Lydian vamp.'},
+      {name:'Over the pedal', bars:'1 | 2/1 | 1 | 2/1', feels:'fk sl jz jb rk ng mt', note:'The II chord over a tonic bass. Nothing sounds more Lydian.'},
       {name:'Lift', bars:'1 | 2 | 7 | 1', feels:'jz sl fk ng jb', note:'The vii chord here is minor, a half step under the tonic.'},
-      {name:'Wide sky', bars:'1 | 1 | 2 | 2 | 1 | 1 | 5 | 2', feels:'bg ng gy rk jb', note:'Ends on the II, so the loop keeps hanging.'},
+      {name:'Wide sky', bars:'1 | 1 | 2 | 2 | 1 | 1 | 5 | 2', feels:'bg ng gy rk jb mt', note:'Ends on the II, so the loop keeps hanging.'},
       {name:'Six and two', bars:'1 | 6 | 2 | 1', feels:'sl rk jb bg ng gy jz', note:'A minor vi before the bright II.'},
-      {name:'Stair', bars:'1 | 2 | 3 | 2', feels:'rk jb ng fk bg gy', note:'Up three chords by step and back one.'},
+      {name:'Stair', bars:'1 | 2 | 3 | 2', feels:'rk jb ng fk bg gy mt', note:'Up three chords by step and back one.'},
       {name:'Dream vamp', bars:'1 | 1 | 2 | 6', feels:'jz fk sl', note:'Two bars to let the tonic ring.'},
-      {name:'Five drop', bars:'1 | 5 | 2 | 1', feels:'bg rk gy ng jb', note:'The V is a plain major chord here, with no pull back to I.'}
+      {name:'Five drop', bars:'1 | 5 | 2 | 1', feels:'bg rk gy ng jb mt', note:'The V is a plain major chord here, with no pull back to I.'},
+      {name:'Bright wall', bars:'1 | 1 | 2 | 2', feels:'mt', note:'Two bars each. Put the ♯4 in the riff over the tonic: a power chord cannot say it for you.'}
     ],
     licks:[
       {name:'Sharp-four hang', steps:'7 9 10 11 10 9 10 11 | 14 13 10~'},
@@ -1045,17 +1055,18 @@ const MODES = [
     tonic:{jazz:['13','7sus4','9']},
     /* The first seven progressions and the first two licks come from the Halo Music Studio lesson "Mixolydian: A Deep Dive". */
     progs:[
-      {name:'The Classic Mixolydian Roll', bars:'1 | b7 | 4 | 1', feels:'bg ng fk sl jb jz gy rk', note:'Open, rolling, front-porch energy.'},
-      {name:'The Two-Chord Vamp', bars:'1 | b7 | 1 | b7', feels:'bg ng fk sl jb jz gy rk', note:'Hypnotic, driving, jam-ready. This is Mixolydian stripped to its essence.'},
-      {name:'The Extended Roll', bars:'1 | b7 | 4 | b7', feels:'bg ng rk jb fk sl', note:'The ♭VII keeps coming back, pulling the progression along like a current. Great for verses.'},
+      {name:'The Classic Mixolydian Roll', bars:'1 | b7 | 4 | 1', feels:'bg ng fk sl jb jz gy rk mt', note:'Open, rolling, front-porch energy.'},
+      {name:'The Two-Chord Vamp', bars:'1 | b7 | 1 | b7', feels:'bg ng fk sl jb jz gy rk mt', note:'Hypnotic, driving, jam-ready. This is Mixolydian stripped to its essence.'},
+      {name:'The Extended Roll', bars:'1 | b7 | 4 | b7', feels:'bg ng rk jb fk sl mt', note:'The ♭VII keeps coming back, pulling the progression along like a current. Great for verses.'},
       {name:'Adding Minor Color', bars:'1 | 2 | b7 | 4', feels:'bg ng sl jb jz gy rk', note:'More emotional depth. The ii adds a touch of longing before the ♭VII to IV resolution.'},
-      {name:'The Darker Side', bars:'1 | 5 | b7 | 1', feels:'bg ng fk sl jb jz gy rk', note:'The minor v is distinctly Mixolydian. In a regular major key the V is major. Here it is softer and moodier.'},
+      {name:'The Darker Side', bars:'1 | 5 | b7 | 1', feels:'bg ng fk sl jb jz gy rk mt', note:'The minor v is distinctly Mixolydian. In a regular major key the V is major. Here it is softer and moodier.'},
       {name:'Diminished walk-up', bars:'1 | 2 | 3 | 4', feels:'bg ng jb gy jz', note:'Listen to the bass walk up step by step. The diminished iii is a passing chord into the IV.'},
       {name:'Half-diminished colour', bars:'1 | 3 | 4 | b7', feels:'jz sl fk ng', note:'The iii adds a moment of dark tension before the brightness of the IV and the ♭VII.'},
-      {name:'Old-time', bars:'1 | 1 | b7 | b7 | 1 | 1 | b7 | 1', feels:'bg ng gy rk', note:'An eight-bar fiddle-tune shape on two chords.'},
-      {name:'Over the pedal', bars:'1 | b7/1 | 4/1 | 1', feels:'jb rk ng fk jz sl', note:'The bass stays on the tonic under all four bars.'},
+      {name:'Old-time', bars:'1 | 1 | b7 | b7 | 1 | 1 | b7 | 1', feels:'bg ng gy rk mt', note:'An eight-bar fiddle-tune shape on two chords.'},
+      {name:'Over the pedal', bars:'1 | b7/1 | 4/1 | 1', feels:'jb rk ng fk jz sl mt', note:'The bass stays on the tonic under all four bars.'},
       {name:'One-chord groove', bars:'1 | 1 | 1 | 4', feels:'fk sl jz jb', note:'Three bars on the dominant tonic.'},
-      {name:'Long jam', bars:'1 | 1 | 4 | 4 | 1 | 1 | b7 | 4', feels:'jb bg ng rk gy', note:'Eight bars that end away from home.'}
+      {name:'Long jam', bars:'1 | 1 | 4 | 4 | 1 | 1 | b7 | 4', feels:'jb bg ng rk gy mt', note:'Eight bars that end away from home.'},
+      {name:'Flat-seven hammer', bars:'1 | 1 | b7 | b7', feels:'mt', note:'Two bars each on the tonic and the chord a whole step below it.'}
     ],
     licks:[
       {name:'The ♭7-to-root resolution', steps:'7 8 9 10 11 10 9 6 | 8 7~'},
@@ -1070,15 +1081,17 @@ const MODES = [
     listen:[['“Man of Constant Sorrow”','Deep Aeolian weight. The melody descends and aches.'],['“O Death”, Ralph Stanley (unaccompanied)','Aeolian stripped to the bone.'],['“All Along the Watchtower”, Hendrix / Dylan','Aeolian urgency and power.'],['“Stairway to Heaven” (intro and verse), Led Zeppelin','Classic Aeolian mood.']],
     charTip:'The ♭6 is a half step above the 5th and pulls down into it. The ♭VI and iv chords both carry it.',
     progs:[
-      {name:'Minor fall', bars:'1 | b6 | b7 | 1', feels:'bg ng fk sl jb jz gy rk', note:'Down to the ♭VI, then step back up home.'},
-      {name:'Epic', bars:'1 | b6 | b3 | b7', feels:'rk jb ng bg sl', note:'Four chords, each one a brighter major than the last.'},
+      {name:'Minor fall', bars:'1 | b6 | b7 | 1', feels:'bg ng fk sl jb jz gy rk mt', note:'Down to the ♭VI, then step back up home.'},
+      {name:'Epic', bars:'1 | b6 | b3 | b7', feels:'rk jb ng bg sl mt', note:'Four chords, each one a brighter major than the last.'},
       {name:'Four and one', bars:'1 | 4 | 1 | 4', feels:'fk sl jz gy bg jb', note:'Minor i to minor iv. The iv is what separates this from Dorian.'},
-      {name:'Down the stairs', bars:'1 | b7 | b6 | b7', feels:'rk jb fk bg ng', note:'Down two steps and back up one.'},
+      {name:'Down the stairs', bars:'1 | b7 | b6 | b7', feels:'rk jb fk bg ng mt', note:'Down two steps and back up one.'},
       {name:'Soft two-five', bars:'2 | 5 | 1 | 1', feels:'jz gy sl', note:'A minor ii–v–i with every note inside the mode. No leading tone.'},
       {name:'With the leading tone', bars:'1 | 4 | 5:7 | 1', feels:'gy jz sl', note:'The V7 in bar 3 borrows a leading tone from harmonic minor. One bar outside, then home.'},
-      {name:'Lament', bars:'1 | 1 | 4 | 4 | b6 | b7 | 1 | 1', feels:'bg ng gy rk jb', note:'Eight bars with a slow climb back in bars 5 and 6.'},
+      {name:'Lament', bars:'1 | 1 | 4 | 4 | b6 | b7 | 1 | 1', feels:'bg ng gy rk jb mt', note:'Eight bars with a slow climb back in bars 5 and 6.'},
       {name:'Six-four vamp', bars:'1 | 1 | b6 | 4', feels:'fk sl jz jb', note:'Both moving chords carry the ♭6.'},
-      {name:'Minor five', bars:'1 | 5 | 4 | 1', feels:'bg ng rk gy fk', note:'All three chords are minor.'}
+      {name:'Minor five', bars:'1 | 5 | 4 | 1', feels:'bg ng rk gy fk mt', note:'All three chords are minor.'},
+      {name:'Gallop', bars:'1 | 1 | b6 | b7', feels:'mt', note:'Two bars of tonic, then ♭VI and ♭VII climbing back to it.'},
+      {name:'Six, seven, one', bars:'b6 | b7 | 1 | 1', feels:'mt', note:'Starts away from home and lands on it.'}
     ],
     licks:[
       {name:'Flat-six sigh', steps:'11 12 11 9 7 9 11 12 | 11 10 9 7~'},
@@ -1091,13 +1104,14 @@ const MODES = [
     listen:[['“Enter Sandman”, Metallica','Locrian intervals in the riff. That ♭5 does the heavy lifting.'],['“YYZ”, Rush','Touches Locrian territory with rhythmic complexity.']],
     charTip:'The ♭5 takes away the stable fifth, so the tonic chord is diminished. Treat the root as a place you visit, not a place you rest.',
     progs:[
-      {name:'Half step up', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk', note:'A diminished tonic and the major chord a half step above it.'},
-      {name:'Tritone', bars:'1 | b5 | 1 | b5', feels:'bg ng fk sl jb jz gy rk', note:'Tonic to the chord a tritone away, the least settled move there is.'},
-      {name:'Circle of tension', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng gy fk', note:'Leaves by step and returns from the half step above.'},
-      {name:'Over the pedal', bars:'1 | b2/1 | b5/1 | b2/1', feels:'jz fk sl jb rk ng', note:'Hold the tonic in the bass. Only the chords above it move.'},
-      {name:'Minor third up', bars:'1 | b3 | b2 | 1', feels:'bg ng rk gy sl jz', note:'The ♭iii is the first stable-sounding chord you meet.'},
-      {name:'Eight bars, no rest', bars:'1 | 1 | b2 | b2 | b5 | b5 | b2 | 1', feels:'bg ng gy rk jb', note:'Two bars on each chord, and none of them resolves.'},
-      {name:'Half-diminished vamp', bars:'1 | 1 | 4 | b2', feels:'jz sl fk', note:'Two bars to sit inside the tonic chord.'}
+      {name:'Half step up', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk mt', note:'A diminished tonic and the major chord a half step above it.'},
+      {name:'Tritone', bars:'1 | b5 | 1 | b5', feels:'bg ng fk sl jb jz gy rk mt', note:'Tonic to the chord a tritone away, the least settled move there is.'},
+      {name:'Circle of tension', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng gy fk mt', note:'Leaves by step and returns from the half step above.'},
+      {name:'Over the pedal', bars:'1 | b2/1 | b5/1 | b2/1', feels:'jz fk sl jb rk ng mt', note:'Hold the tonic in the bass. Only the chords above it move.'},
+      {name:'Minor third up', bars:'1 | b3 | b2 | 1', feels:'bg ng rk gy sl jz mt', note:'The ♭iii is the first stable-sounding chord you meet.'},
+      {name:'Eight bars, no rest', bars:'1 | 1 | b2 | b2 | b5 | b5 | b2 | 1', feels:'bg ng gy rk jb mt', note:'Two bars on each chord, and none of them resolves.'},
+      {name:'Half-diminished vamp', bars:'1 | 1 | 4 | b2', feels:'jz sl fk', note:'Two bars to sit inside the tonic chord.'},
+      {name:'Tritone chug', bars:'1 | 1 | b5 | b2', feels:'mt', note:'Two bars on the unstable tonic, then the tritone and the half step above home.'}
     ],
     licks:[
       {name:'Diminished tonic', steps:'7 9 11 13 14 13 11 9 | 8 7~'},
@@ -1129,7 +1143,9 @@ const QUAL = {
 };
 
 /* How each feel colours a bare scale degree, by the kind of seventh chord the mode builds there.
-   Options whose notes fall outside the mode are dropped automatically. Rock has a second, all-power-chord set. */
+   Options whose notes fall outside the mode are dropped automatically. Rock has a second, all-power-chord set.
+   Metal is power chords two times in three and plain triads otherwise: never a seventh. A diminished degree keeps its
+   diminished triad, because a power chord there would need a note from outside the mode. */
 const PALETTE = {
   bluegrass:[{maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}],
   newgrass:[{maj7:['','maj7','add9'], '7':['','7'], m7:['m7','m'], m7b5:['m7b5']}],
@@ -1138,7 +1154,8 @@ const PALETTE = {
   jamband:[{maj7:['','maj7'], '7':['','7','9'], m7:['m','m7'], m7b5:['m7b5']}],
   jazz:[{maj7:['maj7','maj7#11','69'], '7':['13','9','7'], m7:['m9','m11','m7','m69'], m7b5:['m7b5']}],
   gypsy:[{maj7:['6','69'], '7':['7','9'], m7:['m6','m7','m'], m7b5:['m7b5']}],
-  rock:[{maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}, {maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}]
+  rock:[{maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}, {maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}],
+  metal:[{maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}, {maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}, {maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}]
 };
 
 /* Feels. progs, licks, sixth and dress are the hand-written Dorian set; patterns are scale-step licks used for
@@ -1325,6 +1342,32 @@ const STYLES = [
       {name:'Low-string riff', feel:'straight eighths, palm-muted', tab:'6.5 6.5 6.8 6.5 5.5 6.5 5.9 5.7 | 6.5 6.5 6.8 6.5 5.7 4.4 4.5 4.7~'},
       {name:'Bend and answer', feel:'straight eighths', tab:'3.7b 2.5 1.5 2.8 2.7 2.5 3.7b 3.5 | 4.7 4.4h 4.5 4.7~'},
       {name:'Double-stop stabs', feel:'straight eighths', tab:'(3.5,2.5) (3.5,2.5) (3.7,2.7) (3.5,2.5) | (3.7,2.7) (3.5,2.5) (3.4,2.3) (3.5,2.5)~'}
+    ]},
+
+  /* Metal, written after Ryan's first test (he pressed the then-empty pedal and got another feel's jazz chords).
+     Root-and-fifth power chords on the low strings, riffs built on a pedal tone, no thirds stacked into sevenths. */
+  {id:'metal', name:'Metal', sub:'palm-mute chug',
+    code:'mt', lickFeel:'straight eighths, palm-muted',
+    voicingAny:'Power chords on the low strings: root and fifth, nothing else. The riff carries the mode, so put the mode’s defining note in the riff.',
+    patterns:[{name:'Pedal-tone gallop', steps:'0 0 1 0 0 2 0 0 | 3 0 0 2 0 1 0 0~'},{name:'Fifth stabs', steps:'(0,4) (0,4) 1 (0,4) | (3,7) (3,7) 2 (0,4)~'},{name:'Tremolo line', steps:'7 7 8 8 9 9 8 8 | 7 7 6 6 5 5 7~'},{name:'Run down', steps:'14 13 12 11 12 11 10 9 | 10 9 8 7 8 7 6 7~'}],
+    tempo:'4/4 · 120–180 bpm, the gallop: one long, two short',
+    count:16, pat:'D> . D D D> . D D D> . D D D> . D D',
+    hand:'All downstrokes, palm resting on the bridge so the low strings thud. Lift the palm only for the chord hits.',
+    voicing:'Power chords on the low strings. The II power chord has the Dorian 6th as its fifth, so that chord is where the mode shows.',
+    sixth:'The 6th is the fifth of the II power chord. In a riff, climb from the 5th to the 6th and fall back: that one note is the whole difference from plain minor.',
+    dress:{'1:m':['m','5']},
+    progs:[
+      {name:'Two up', bars:'1:5 | 2:5 | 1:5 | 2:5', note:'Tonic and the power chord a whole step above it. The fifth of that second chord is the Dorian 6th.'},
+      {name:'Climb', bars:'1:5 | 2:5 | b3:5 | 4:5', note:'Four power chords straight up the scale.'},
+      {name:'Riders', bars:'1:5 | b3:5 | 4:5 | 2:5', note:'Ends on the II, so it leans back into the tonic.'},
+      {name:'Long chug', bars:'1:5 | 1:5 | b7:5 | 2:5', note:'Two bars of tonic. Chug it, then hit the changes.'},
+      {name:'Full chords', bars:'1:m | 4: | 1:m | 2:m', note:'Triads for once: minor tonic, major IV, minor ii. Still no sevenths.'},
+      {name:'Eight-bar march', bars:'1:5 | 1:5 | b3:5 | 4:5 | 1:5 | 1:5 | 2:5 | b7:5', note:'Slow harmonic rhythm. The II in bar 7 is the Dorian moment.'}
+    ],
+    licks:[
+      {name:'Pedal-tone gallop', feel:'straight eighths, palm-muted', tab:'6.5 6.5 6.7 6.5 6.5 6.8 6.5 6.5 | 5.5 6.5 6.5 5.7 6.5 5.9 5.7 6.5~'},
+      {name:'Down through the 6th', feel:'straight eighths', tab:'1.5 2.8 2.7 2.5 3.7 3.5 3.4 4.7 | 3.4 3.5 3.7 2.7 2.5 3.7 4.7~'},
+      {name:'Power stabs', feel:'straight eighths, let them ring', tab:'(6.5,5.7) (6.5,5.7) (6.8,5.10) (6.5,5.7) | (5.5,4.7) (5.5,4.7) (6.7,5.9) (6.5,5.7)~'}
     ]}
 ];
 
@@ -1556,7 +1599,7 @@ Object.keys(SHAPE_SRC).forEach(f=>{ SHAPES[f]={}; Object.keys(SHAPE_SRC[f]).forE
   SHAPES[f][q]=SHAPE_SRC[f][q].map(s=>{ const [ref,o]=s.split('|'); return [+ref, o.split(' ').map(x=>x==='x'?null:+x)]; }); }); });
 const FAMILIES = {
   bluegrass:['open','barre'], newgrass:['open','barre','jazz'], funk:['top','jazz','barre'], soul:['top','jazz','barre'],
-  jamband:['open','barre','jazz'], jazz:['jazz','barre'], gypsy:['jazz','barre'], rock:['open','barre','jazz']
+  jamband:['open','barre','jazz'], jazz:['jazz','barre'], gypsy:['jazz','barre'], rock:['open','barre','jazz'], metal:['open','barre']
 };
 /* One playable shape for a chord in this feel. With a capo feel the frets are counted from the capo.
    anchor = fret position to stay close to (so the chords of one progression sit near each other). */
@@ -1735,7 +1778,7 @@ const SW = '<span class="fx-sw"><span class="washer"></span><span class="nut"></
 const SCREWS = '<span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>';
 
 const state = {mode:MODES[1], keyPc:9, key:'A', feel:'funk', bars:null, prog:null, licks:[], chord:null, lick:null, labels:'notes', area:null, layer:'scale',
-  view:'rig', pane:'licks', chip:null, bank:'A', queues:{}, keyTurn:9, litUntil:0, angles:{}};
+  view:'rig', pane:'licks', chip:null, soon:null, bank:'A', queues:{}, keyTurn:9, litUntil:0, angles:{}};
 let KEYS = keysFor(state.mode);
 let C = null;   // what the current state works out to; rebuilt at the top of every render
 let lastInput = 'mouse';   // 'key' once the keyboard is in use; decides whether a redraw puts focus back
@@ -1803,15 +1846,13 @@ function areaSubject(){
   const root=C.mi.rootPc;
   return {root, kind:area.kind, tones:TRIAD_IV[area.kind].map(i=>(root+i)%12), grip:area.grip, form:area.form, name:C.mi.byPc[root].name+(area.kind==='min'?'m':area.kind==='dim'?'dim':''), rootName:C.mi.byPc[root].name, home:true};
 }
-/* Fretboard. A lick, when one is selected, is traced in playing order. Otherwise:
+/* Fretboard. (Licks are shown as tab only: tracing them on the neck was dropped after Ryan's first test.)
    whole neck = every note of the mode, or the clicked chord fingered where the feel plays it;
    an area    = one of the five CAGED areas, shown in build order: root octaves, the chord, its arpeggio, the scale around it. */
 function neckSVG(o={}){
   const mi=C.mi, area=C.area, gap=o.gap||27, r=o.r||11.5, W=1000, nut=56, right=990, y0=26, top=y0-14, bodyH=5*gap+28, H=top+bodyH+25;
   const chordTok=state.chord!=null?C.toks[state.chord]:null, v=chordTok?C.vmap[chordTok]:null;
-  const L=state.lick!=null&&!chordTok?C.licks[state.lick]:null, pts=[];
-  if(L) L.ev.filter(e=>!e.bar).forEach(e=>e.notes.forEach(n=>pts.push([n.s,n.f+L.shift])));
-  const FR=Math.max(15,...pts.map(p=>p[1]+1));
+  const FR=15;
   const K=(right-nut)/(1-Math.pow(2,-FR/12)), fx=n=>nut+K*(1-Math.pow(2,-n/12)), sy=s=>y0+(s-1)*gap, px=f=>f===0?nut-28:(fx(f-1)+fx(f))/2;
   const lab=(t,pc)=>state.labels==='notes'?(t?t.name:pcName(state.key,mi,pc)):(t?t.deg:pretty(CHROMA_DEG[(pc-mi.rootPc+12)%12]));
   const dot=(st,f,cls,label)=>`<g class="nk-dot ${cls}${o.big?' big':''}"><circle cx="${px(f)}" cy="${sy(st)}" r="${r}"/><text x="${px(f)}" y="${sy(st)+0.5}">${label}</text></g>`;
@@ -1824,7 +1865,7 @@ function neckSVG(o={}){
   s+=`<rect class="nk-nut" x="${nut-5}" y="${top-2}" width="7" height="${bodyH+4}" rx="2"/>`;
   for(let i=1;i<=6;i++) s+=`<line class="nk-string" x1="${nut}" x2="${right}" y1="${sy(i)}" y2="${sy(i)}" stroke-width="${1+(i-1)*0.42}"/>`;
   [3,5,7,9,12,15,17,19,21].filter(f=>f<=FR).forEach(f=>{ s+=`<text class="nk-num" x="${px(f)}" y="${top+bodyH+18}">${f}</text>`; });
-  if(area && !L){
+  if(area){
     /* an area, in the layer chosen */
     const sub=areaSubject(), layer=state.layer, hit={};
     if(layer==='chord'||layer==='scale'){ if(sub.grip) sub.grip.forEach((f,i)=>{ if(f!=null) hit[(6-i)+'.'+f]=1; }); }
@@ -1844,9 +1885,9 @@ function neckSVG(o={}){
       if(v && f===0) continue;                    // the nut column is kept clear for the open and muted marks of the chord
       const pc=(TUNING[st]+f)%12, t=mi.byPc[pc], inTones=tonePcs&&tonePcs.includes(pc);
       if(!t && !inTones) continue;
-      s+=dot(st,f,(t?t.role:'out')+(v||L||(tonePcs&&!inTones)?' dim':''),lab(t,pc));
+      s+=dot(st,f,(t?t.role:'out')+(v||(tonePcs&&!inTones)?' dim':''),lab(t,pc));
     }
-    if(v && !L){
+    if(v){
       if(v.capo>0) s+=`<rect class="nk-capo" x="${px(v.capo)-6}" y="${top+3}" width="12" height="${bodyH-6}" rx="6"/>`;
       v.frets.forEach((f,i)=>{
         const st=6-i;
@@ -1856,18 +1897,10 @@ function neckSVG(o={}){
       });
     }
   }
-  if(L){
-    if(area) s+=`<rect class="nk-area" x="${area.lo===0?nut-46:fx(area.lo-1)+2}" y="${top-5}" width="${fx(area.hi)-(area.lo===0?nut-46:fx(area.lo-1)+2)-2}" height="${bodyH+10}" rx="7"/>`;
-    s+=`<polyline class="nk-path" points="${pts.map(p=>px(p[1])+','+sy(p[0])).join(' ')}"/>`;
-    const seen={}; let order=0;   // each place on the neck is numbered once, in the order it is first played
-    pts.forEach(p=>{ const k=p.join('.'); if(k in seen) return; seen[k]=1; const t=mi.byPc[(TUNING[p[0]]+p[1])%12]; s+=dot(p[0],p[1],(t?t.role:'out')+' hit',++order); });
-  }
   return s+'</svg>';
 }
 function neckCaption(){
   const {m,mi,keyP,area}=C, tok=state.chord!=null?C.toks[state.chord]:null;
-  if(state.lick!=null && !tok && state.licks[state.lick]){ const l=state.licks[state.lick], x=C.licks[state.lick];
-    return `<b>${l.name}</b>: follow the numbers along the line.${area?(x.stays?' It does not fit the '+area.form+' area, so it is shown where it was written.':' Moved into the '+area.form+' area.'):''} Click the lick again to clear it.`; }
   if(area){ const sub=areaSubject(), chord=`${sub.rootName} ${TRIAD_WORD[sub.kind]}`.trim()+(sub.kind==='pow'?' (root and fifth)':''), form=formName(sub.form,sub.kind==='pow'?'maj':sub.kind);
     const lead=`${sub.home?'':'<b>'+sub.name+'</b> · '}<b>${area.form} area</b> · frets ${area.lo}–${area.hi}`;
     if(state.layer==='roots') return `${lead} · Step 1, roots: every ${sub.rootName} here.`;
@@ -1959,6 +1992,7 @@ function shapesHTML(){   // one diagram per different chord, for charts too long
   return C.toks.filter(t=>C.vmap[t]&&!(t in seen)&&(seen[t]=1)).map(t=>`<figure><figcaption>${chordInfo(state.key,C.m,t).name}${C.area?' · '+C.vmap[t].form+(C.vmap[t].kind==='min'?'m':C.vmap[t].kind==='dim'?'dim':''):''}</figcaption>${diagramSVG(C.vmap[t],C.mi,degNote(state.key,parseTok(t).deg).pc)}</figure>`).join('');
 }
 function tabHTML(i){ const x=C.licks[i]; return `<div class="tab">${renderTab(x.ev, x.shift).map(t=>`<pre>${t}</pre>`).join('')}</div>`; }   // the lick where the current area puts it
+function lickNote(i){ const l=state.licks[i], x=C.licks[i]; return [l.note, C.area&&x.stays?'Does not fit the '+C.area.form+' area, so it is written where it was first played.':''].filter(Boolean).join(' '); }
 function rhythmHTML(){
   const s=C.s;
   return `<div class="rhythm" style="--n:${s.count}">${s.pat.split(' ').map((p,i)=>`<div class="${i%(s.count/4)===0?'beat':''}"><small>${COUNTS[s.count][i]}</small><b class="${p.endsWith('>')?'acc':''}${p[0]==='.'?' rest':''}">${SYM[p[0]]}</b></div>`).join('')}</div>`;
@@ -1988,15 +2022,15 @@ function displayHTML(){
   let side='';
   if(state.pane==='licks'){
     const i=state.lick==null?0:state.lick, l=state.licks[i];
-    side = l ? `<div class="lick-nums">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}" aria-label="Lick ${j+1}: ${x.name}" title="${x.name}">${j+1}</button>`).join('')}<span class="scr-dim">${state.lick==null?'tap a number to trace it on the neck':'traced on the neck'}</span></div>
-      <div class="scr-lname">${l.name}<span class="scr-dim">· ${l.feel}</span></div>${tabHTML(i)}${l.note?`<p class="scr-dim">${l.note}</p>`:''}` : '<p class="scr-dim">No licks for this pairing yet.</p>';
+    side = l ? `<div class="lick-nums">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${i===j}" aria-label="Lick ${j+1}: ${x.name}" title="${x.name}">${j+1}</button>`).join('')}</div>
+      <div class="scr-lname">${l.name}<span class="scr-dim">· ${l.feel}</span></div>${tabHTML(i)}${lickNote(i)?`<p class="scr-dim">${lickNote(i)}</p>`:''}` : '<p class="scr-dim">No licks for this pairing yet.</p>';
   } else if(state.pane==='backing'){
     side=`<div class="scr-dim">${s.tempo}</div>${rhythmHTML()}<div class="scr-dim">↓ down · ↑ up · × scratch · B bass · bright = accent</div><dl class="scr-dl"><dt>Rhythm hand</dt><dd>${s.hand}</dd></dl>`;
   } else {
     side=`<div class="pm">${polySVG(m,state.key,158)}<div class="pm-mood">${m.mood}</div><div class="scr-dim">${m.feel3}</div></div>`;
   }
   return `<div class="lx-unit">${SCREWS}
-    <div class="lx-glass"><div class="screen a2-screen"><div class="scr-pane">${chords}</div><div class="scr-pane">${side}</div></div></div>
+    <div class="lx-glass"><div class="screen a2-screen"><div class="scr-pane">${chords}</div><div class="scr-pane">${side}</div></div>${state.soon?`<div class="scr-soon">${state.soon} is not written yet<span>still on ${feel().name}</span></div>`:''}</div>
     <div class="lx-keys" role="group" aria-label="Display pane and looper">${PANES.map(p=>`<button class="lx-key" data-pane="${p[0]}" data-fk="pane:${p[0]}" aria-pressed="${state.pane===p[0]}">${p[1]}</button>`).join('')}${looperHTML()}<span class="lx-badge">${LOGO}</span></div></div>`;
 }
 function viewRig(){
@@ -2014,8 +2048,8 @@ function viewSheet(){
     <p class="prog-note">${state.prog.note||''}</p>
     <div class="b-bars">${barsHTML('b-bar','p-chord',true)}</div>
     <p class="key-line">colour = home · white with a heavy ring = ${m.charLabel} · thin ring round a dot = that chord's root · dashed = outside the mode · × muted · ○ open. Click a chord to finger it on the neck.${C.area?' With the '+C.area.form+' area chosen, every chord is drawn as its CAGED form there: the triad it is built on.':''}</p>
-    <h3>Melodic ideas · click one to trace it on the neck</h3>
-    <div class="b-licks">${state.licks.map((l,j)=>`<button class="p-lick" data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(j)}${l.note?`<p class="lick-note">${l.note}</p>`:''}</button>`).join('')}</div>
+    <h3>Melodic ideas</h3>
+    <div class="b-licks">${state.licks.map((l,j)=>`<div class="p-lick"><div class="lick-name">${l.name}</div><div class="lick-feel">${l.feel}</div>${tabHTML(j)}${lickNote(j)?`<p class="lick-note">${lickNote(j)}</p>`:''}</div>`).join('')}</div>
     <p class="key-line">h hammer-on · p pull-off · / slide · b bend to the next scale note · ~ ring</p>`;
   return `<section class="board v-sheet" aria-label="Pedalboard and lead sheet">${frame()}
     <div class="b2-left">${ctlMini()}${pedalRow(5)}${underHTML()}<div class="lx-keys loopbar">${looperHTML()}</div></div>
@@ -2030,9 +2064,9 @@ function viewNeck(){
       <div class="c-bars">${barsHTML('c-bar','c-chordbtn',false)}</div></article>
     <section class="neck" aria-label="Fretboard">${neckBlock({gap:30, r:13, big:true})}</section>
     <div class="c-under">
-      <article class="sheet c-card" aria-label="Melodic ideas"><h3>Melodic ideas · pick one to trace it on the neck</h3>
-        ${l?`<div class="chips left">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${state.lick===j}">${x.name}</button>`).join('')}</div>
-        <div class="lick-feel" style="margin-top:8px">${l.name} · ${l.feel}</div>${tabHTML(li)}${l.note?`<p class="lick-note">${l.note}</p>`:''}`:'<p class="empty">No licks for this pairing yet.</p>'}</article>
+      <article class="sheet c-card" aria-label="Melodic ideas"><h3>Melodic ideas</h3>
+        ${l?`<div class="chips left">${state.licks.map((x,j)=>`<button data-li="${j}" data-fk="li:${j}" aria-pressed="${li===j}">${x.name}</button>`).join('')}</div>
+        <div class="lick-feel" style="margin-top:8px">${l.name} · ${l.feel}</div>${tabHTML(li)}${lickNote(li)?`<p class="lick-note">${lickNote(li)}</p>`:''}`:'<p class="empty">No licks for this pairing yet.</p>'}</article>
       <article class="sheet c-card" aria-label="Backing part"><h3>Backing part</h3><p class="meta">${s.tempo}</p>${rhythmHTML()}
         ${chipsHTML(set,side,' left')}${state.chip&&state.chip!=='backing'?`<div class="panel">${chipText(state.chip)}</div>`:`<div class="panel"><p>${s.hand}</p></div>`}</article>
     </div>`;
@@ -2116,26 +2150,30 @@ function layoutRows(){
 /* ---------- looper ----------
    Record the player's own backing from the microphone, loop it without a gap, solo over it. Nothing leaves the browser.
    The sound is captured as raw samples (not a compressed recording), so the loop is exactly as long as the take.
-   States: empty -> asking (waiting for the microphone) -> recording -> playing <-> stopped.
-   Rec during a take ends it and starts the loop; Rec while waiting for the microphone cancels. Clear first cancels a take
-   in progress, otherwise throws the loop away. A take that fails or is too short never replaces the loop already there.
-   Once allowed, the microphone is kept ready so the next take starts the instant Rec is pressed; it is let go on Clear,
-   when the page is hidden, and after three minutes without a take. loop.take numbers the takes so that anything still
-   waiting on the microphone knows when it has been overtaken. */
-const LOOP_MAX = 240, LOOP_IDLE = 180000;     // longest take in seconds; how long the microphone is kept ready, in ms
-const loop = {state:'empty', ctx:null, stream:null, mic:null, node:null, nodeP:null, out:null, src:null, buf:null, chunks:[], chans:1, frames:0, level:0, playStart:0, raf:0, take:0, idle:0, said:''};
+   States: empty -> asking (waiting for the microphone) -> armed (waiting for the first note) -> recording -> playing <-> stopped.
+   There is no count-in: Rec arms, the take starts by itself with the first note, Rec again ends it, and the dead air at both
+   ends is trimmed. Rec before a note has been played cancels. Clear first cancels a take in progress, otherwise throws the
+   loop away. A take that fails or is too short never replaces the loop already there.
+   Once allowed, the microphone is kept ready for ten minutes after the last take, so the browser is not asked again in the
+   middle of a session (opened as a file, a browser forgets the answer; from the local address or a website it remembers).
+   loop.take numbers the takes so that anything still waiting on the microphone knows when it has been overtaken. */
+const LOOP_MAX = 240, LOOP_IDLE = 600000, LOOP_PRE = 0.25, LOOP_ARM = 120000;   // longest take (s); how long the microphone stays ready (ms); sound kept from just before the first note (s); how long Rec waits for a first note (ms)
+const loop = {state:'empty', ctx:null, stream:null, mic:null, node:null, nodeP:null, out:null, src:null, buf:null, raw:null, cut:false, chunks:[], chans:1, frames:0,
+  pre:[], preFrames:0, heard:0, floor:0, thr:0.02, hint:0, level:0, playStart:0, raf:0, take:0, idle:0, armT:0, said:''};
+const loopBusy = () => loop.state==='recording'||loop.state==='asking'||loop.state==='armed';
 function loopTime(sec){ sec=Math.max(0,sec); return Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0'); }
 function looperHTML(){
-  const st=loop.state, has=!!loop.buf, busy=st==='recording'||st==='asking';
+  const st=loop.state, has=!!loop.buf, busy=loopBusy();
   return `<div class="looper${st==='recording'?' rec':''}" role="group" aria-label="Looper">
-    <button class="lx-key lp-rec${st==='asking'?' wait':''}" data-loop="rec" data-fk="loop:rec" aria-pressed="${st==='recording'}" title="${st==='recording'?'Stop recording and start the loop (R)':st==='asking'?'Waiting for the microphone. Press again to cancel (R)':'Record a loop from the microphone (R). Press again on the beat to close the loop.'}">Rec</button>
+    <button class="lx-key lp-rec${st==='asking'||st==='armed'?' wait':''}" data-loop="rec" data-fk="loop:rec" aria-pressed="${st==='recording'}" title="${st==='recording'?'End the take and start the loop (R)':st==='armed'?'Ready: recording starts with your first note. Press again to cancel (R)':st==='asking'?'Waiting for the microphone. Press again to cancel (R)':'Record a loop (R). Recording starts with your first note. Press again to end it.'}">Rec</button>
     <button class="lx-key" data-loop="play" data-fk="loop:play" aria-pressed="${st==='playing'}"${has&&!busy?'':' aria-disabled="true"'} title="Play or stop the loop (P)">Loop</button>
+    <button class="lx-key" data-loop="snap" data-fk="loop:snap" aria-pressed="${loop.cut}" title="${loop.cut?'Snap is on: the loop ends on your last hit, so the next round starts in time. Press to end it where the sound ends instead (E)':'Snap is off: the loop ends where the sound ends. Press to end it on your last hit instead, so the next round starts in time (E)'}">Snap</button>
     <button class="lx-key" data-loop="clear" data-fk="loop:clear"${has||busy?'':' aria-disabled="true"'} title="${busy?'Cancel this take':'Throw the loop away'}">Clear</button>
-    <span class="lp-meter" aria-hidden="true"><i></i></span><span class="lp-time">${st==='asking'?'mic…':st==='recording'?'0:00':has?loopTime(loop.buf.duration):'no loop'}</span></div>`;
+    <span class="lp-meter" aria-hidden="true"><i></i></span><span class="lp-time">${st==='asking'?'mic…':st==='armed'?'play…':st==='recording'?'0:00':has?loopTime(loop.buf.duration):'no loop'}</span></div>`;
 }
 /* Redraw only the looper (it changes from audio events, not from clicks on the board) and say the new state for screen readers. */
 function loopPaint(){
-  const say={asking:'Waiting for the microphone', recording:'Recording', playing:'Loop playing', stopped:'Loop stopped', empty:'No loop'}[loop.state];
+  const say={asking:'Waiting for the microphone', armed:'Ready. Recording starts when you play', recording:'Recording', playing:'Loop playing', stopped:'Loop stopped', empty:'No loop'}[loop.state];
   if(say!==loop.said){ loop.said=say; $('live').textContent=say; }
   const el=document.querySelector('.looper'); if(!el) return;
   const a=document.activeElement, fk=lastInput==='key'&&a&&el.contains(a)?a.getAttribute('data-fk'):null;   // focus goes back only for keyboard users, as in render()
@@ -2146,9 +2184,10 @@ function loopPaint(){
 function loopTick(){
   cancelAnimationFrame(loop.raf);
   const step=()=>{
-    const el=document.querySelector('.looper'), live=loop.state==='recording'||loop.state==='playing';
+    const el=document.querySelector('.looper'), live=loop.state==='recording'||loop.state==='playing'||loop.state==='armed';
     if(el){ const bar=el.querySelector('.lp-meter i'), t=el.querySelector('.lp-time');
-      if(loop.state==='recording'){ bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%'; t.textContent=loopTime(loop.frames/loop.ctx.sampleRate); }
+      if(loop.state==='armed') bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%';
+      else if(loop.state==='recording'){ bar.style.width=Math.min(100,Math.round(Math.sqrt(loop.level)*100))+'%'; t.textContent=loopTime(Math.max(0,loop.frames-loop.hint)/loop.ctx.sampleRate); }
       else if(loop.state==='playing'){ const d=loop.buf.duration, pos=(loop.ctx.currentTime-loop.playStart)%d; bar.style.width=(pos/d*100).toFixed(1)+'%'; t.textContent=loopTime(pos)+' / '+loopTime(d); } }
     if(live) loop.raf=requestAnimationFrame(step);
   };
@@ -2160,10 +2199,29 @@ function loopReleaseMic(){
   if(loop.stream){ loop.stream.getTracks().forEach(t=>{ t.onended=null; t.stop(); }); loop.stream=null; }
   loop.level=0;
 }
-function loopKeepWarm(){ clearTimeout(loop.idle); loop.idle=setTimeout(()=>{ if(loop.state!=='recording'&&loop.state!=='asking') loopReleaseMic(); }, LOOP_IDLE); }
-/* Every block of samples from the microphone. */
+function loopKeepWarm(){ clearTimeout(loop.idle); loop.idle=setTimeout(()=>{ if(!loopBusy()) loopReleaseMic(); }, LOOP_IDLE); }
+function loopDisarm(){ clearTimeout(loop.armT); loop.pre=[]; loop.preFrames=0; loop.chunks=[]; loop.frames=0; }
+/* Every block of samples from the microphone. While Rec is waiting for the first note, the last quarter second is kept so the
+   pick attack is never clipped, and "quiet" is measured for a moment so that hum or room noise does not start the take. */
 function loopData(chs, peak){
-  loop.level=peak; if(loop.state!=='recording') return;
+  loop.level=peak;
+  if(loop.state==='armed'){
+    const sr=loop.ctx.sampleRate, n=chs[0].length; loop.heard+=n;
+    if(loop.heard<=sr*0.05) return;                                        // a microphone that has just opened can click
+    const settling=loop.heard<=sr*0.17;
+    if(settling && peak>loop.floor) loop.floor=peak;
+    const thr=settling?0.06:Math.min(0.15,Math.max(0.012,loop.floor*3.5));
+    if(peak<thr){
+      loop.pre.push(chs); loop.preFrames+=n;
+      while(loop.pre.length>1 && loop.preFrames-loop.pre[0][0].length>=sr*LOOP_PRE) loop.preFrames-=loop.pre.shift()[0].length;
+      return;
+    }
+    clearTimeout(loop.armT);                                               // the first note
+    loop.thr=thr; loop.chunks=loop.pre; loop.frames=loop.preFrames; loop.hint=loop.preFrames; loop.pre=[]; loop.preFrames=0;
+    loop.chans=1; for(const c of loop.chunks) if(c.length>loop.chans) loop.chans=c.length;
+    loop.state='recording'; loopPaint();
+  }
+  if(loop.state!=='recording') return;
   loop.chunks.push(chs); loop.frames+=chs[0].length; if(chs.length>loop.chans) loop.chans=chs.length;
   if(loop.frames>=loop.ctx.sampleRate*LOOP_MAX){ toast('That is the longest loop this can hold ('+LOOP_MAX/60+' minutes).'); loopFinish(); }
 }
@@ -2185,7 +2243,7 @@ async function loopNode(){
 function loopBack(){ loop.state=loop.buf?'stopped':'empty'; loopPaint(); }   // out of a take, back to whatever was there before it
 async function loopRec(){
   if(loop.state==='recording'){ loopFinish(); return; }
-  if(loop.state==='asking'){ loop.take++; loopBack(); return; }           // pressed again while waiting for the microphone: cancel
+  if(loop.state==='asking'||loop.state==='armed'){ const was=loop.state; loop.take++; loopDisarm(); if(was==='armed') loopKeepWarm(); loopBack(); return; }   // pressed again before a note was played: cancel
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast('This browser cannot record from a microphone here.'); return; }
   loopStopPlay();
   const take=++loop.take; loop.state='asking'; loopPaint();
@@ -2195,7 +2253,7 @@ async function loopRec(){
     if(loop.ctx.state!=='running') await loop.ctx.resume();
     stream=loop.stream&&loop.stream.active?loop.stream:await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});   // music, not speech: no processing
     if(take!==loop.take){ if(stream!==loop.stream) stream.getTracks().forEach(t=>t.stop()); return; }   // cancelled or cleared while the permission box was open
-    if(stream!==loop.stream){ loopReleaseMic(); loop.stream=stream; stream.getTracks().forEach(t=>{ t.onended=()=>{ if(loop.stream!==stream) return; const rec=loop.state==='recording'; if(rec) loopFinish(); else if(loop.state==='asking'){ loop.take++; loopBack(); } loopReleaseMic(); toast('The microphone went away'+(rec?'; the take ends here.':'.')); }; }); }
+    if(stream!==loop.stream){ loopReleaseMic(); loop.stream=stream; stream.getTracks().forEach(t=>{ t.onended=()=>{ if(loop.stream!==stream) return; const rec=loop.state==='recording'; if(rec) loopFinish(); else if(loop.state==='asking'||loop.state==='armed'){ loop.take++; loopDisarm(); loopBack(); } loopReleaseMic(); toast('The microphone went away'+(rec?'; the take ends here.':'.')); }; }); }
     await (loop.nodeP||(loop.nodeP=loopNode()));
     if(take!==loop.take) return;                                           // a newer press owns the microphone now
     if(!loop.mic){ loop.mic=loop.ctx.createMediaStreamSource(loop.stream); loop.mic.connect(loop.node); }
@@ -2205,29 +2263,68 @@ async function loopRec(){
     toast(err&&err.name==='NotAllowedError'?'The microphone is blocked for this page. Allow it in the browser to record a loop.':err&&err.name==='NotFoundError'?'No microphone was found.':'The microphone could not be opened.');
     return;
   }
-  loop.chunks=[]; loop.frames=0; loop.chans=1; loop.state='recording'; loopPaint();
+  /* armed: nothing is kept until the first note arrives */
+  loopDisarm(); loop.heard=0; loop.floor=0; loop.chans=1; loop.hint=0; loop.state='armed'; loopPaint();
+  loop.armT=setTimeout(()=>{ if(loop.state==='armed'&&take===loop.take){ loop.take++; loopDisarm(); loopKeepWarm(); loopBack(); toast('No sound came in. Check the input, then press Rec again.'); } }, LOOP_ARM);
 }
-/* End the take: build the loop from the samples, soften its two ends by a few milliseconds so the seam does not click, and start it.
-   A guitar plugged into one side of a stereo interface would loop on one speaker only, so a take with one silent side becomes mono. */
+/* End the take. The samples are joined, a take with one silent side becomes mono (a guitar plugged into one side of a stereo
+   interface would otherwise loop on one speaker), and the front is trimmed to just before the first note. That trimmed take
+   is kept whole (loop.raw) so the two ways of ending it can be swapped by ear without playing it again. */
 function loopFinish(){
   if(loop.state!=='recording') return;
-  const sr=loop.ctx.sampleRate, n=loop.frames, chunks=loop.chunks, chans=Math.min(2,loop.chans);
+  const sr=loop.ctx.sampleRate, n=loop.frames, chunks=loop.chunks, chans=Math.min(2,loop.chans), hint=loop.hint, thr=loop.thr;
   loop.chunks=[]; loop.frames=0; loopKeepWarm();
-  if(n<sr*0.3){ loopBack(); toast('That take was too short to loop.'); return; }
-  let buf;
+  let raw=null, made=null;
   try{
     const data=[], peak=[];
     for(let ch=0;ch<chans;ch++){ const d=new Float32Array(n); let o=0, pk=0; for(const c of chunks){ const x=c[ch]||c[0]; d.set(o+x.length>n?x.subarray(0,n-o):x,o); o+=x.length; if(o>=n) break; }
       for(let k=0;k<n;k+=3){ const v=d[k]<0?-d[k]:d[k]; if(v>pk) pk=v; } data.push(d); peak.push(pk); }
     const use=chans===2&&Math.min(peak[0],peak[1])<Math.max(peak[0],peak[1])*0.03?[data[peak[0]>=peak[1]?0:1]]:data;
-    const fade=Math.min(Math.floor(sr*0.004),Math.floor(n/4));
-    buf=loop.ctx.createBuffer(use.length,n,sr);
-    use.forEach((d,ch)=>{ for(let k=0;k<fade;k++){ const g=k/fade; d[k]*=g; d[n-1-k]*=g; } buf.copyToChannel(d,ch); });
+    const mag=k=>{ let v=0; for(const d of use){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } return v; };
+    let a=Math.max(0,hint-Math.floor(sr*0.03)); while(a<n && mag(a)<thr) a++;
+    const start=Math.max(0,a-Math.floor(sr*0.008));                        // 8 ms of air before the first note
+    raw={ch:use.map(d=>d.subarray(start)), sr, thr, pk:Math.max(peak[0],peak[1]||0)};
+    made=loopBuild(raw, loop.cut);
   }catch(err){ loopBack(); toast('That take could not be turned into a loop.'); return; }
-  loop.buf=buf; loop.state='stopped'; loopPlay();
+  if(!made){ loopBack(); toast('That take was too short to loop.'); return; }
+  loop.raw=raw; loop.buf=made.buf; loop.state='stopped'; loopPlay();
+  if(loop.cut && made.how!=='hit') toast('No clear last hit to snap to, so this loop ends where the sound ends.');
+}
+/* Cut a loop out of a trimmed take. Two endings:
+   sound = where the playing dies away (the silence before Rec was pressed again is dropped);
+   hit   = just before the last attack, for players who end by landing on the "one" of the next round, so the loop comes round in time.
+   Both ends are softened by a few milliseconds so the seam does not click. Returns null when what is left is too short. */
+function loopBuild(raw, snap){
+  const sr=raw.sr, ch=raw.ch, n=ch[0].length;
+  const mag=k=>{ let v=0; for(const d of ch){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } return v; };
+  let end=0, how='sound';
+  if(snap){ end=loopLastHit(raw); if(end) how='hit'; }
+  if(!end){ const q=Math.max(raw.thr*0.5, raw.pk*0.04); let k=n-1; while(k>0 && mag(k)<q) k--; end=Math.min(n,k+Math.floor(sr*0.06)); }
+  if(end<sr*0.3) return null;
+  const fade=Math.min(Math.floor(sr*0.004),Math.floor(end/4)), buf=loop.ctx.createBuffer(ch.length,end,sr);
+  ch.forEach((d,i)=>{ const x=d.slice(0,end); for(let k=0;k<fade;k++){ const g=k/fade; x[k]*=g; x[end-1-k]*=g; } buf.copyToChannel(x,i); });
+  return {buf, how};
+}
+/* Where the last picked or strummed attack of a take begins, in samples (0 = none found). Loudness is read in 5 ms steps; an attack
+   is a step that jumps well above everything in the 60 ms before it and is a real part of the playing, not a string squeak. */
+function loopLastHit(raw){
+  const sr=raw.sr, ch=raw.ch, n=ch[0].length, hop=Math.max(1,Math.floor(sr*0.005)), H=Math.floor(n/hop), env=new Float32Array(H);
+  for(let h=0;h<H;h++){ let v=0; for(const d of ch) for(let k=h*hop, e=k+hop; k<e; k++){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } env[h]=v; }
+  const mag=k=>{ let v=0; for(const d of ch){ const x=d[k]<0?-d[k]:d[k]; if(x>v) v=x; } return v; };
+  const least=Math.max(raw.thr, raw.pk*0.12), first=Math.ceil(0.5*sr/hop);
+  for(let h=H-3;h>=first;h--){
+    let before=0; for(let j=Math.max(0,h-13);j<h-1;j++) if(env[j]>before) before=env[j];
+    const now=Math.max(env[h],env[h+1],env[h+2]);
+    if(now<least || now<before*1.7 || env[h]<before*1.25) continue;
+    let base=0; for(let j=Math.max(0,h-16);j<h-3;j++) if(env[j]>base) base=env[j];
+    const q=Math.max(base*1.4, now*0.12), stop=Math.min(n,(h+1)*hop); let k=Math.max(0,(h-3)*hop); while(k<stop && mag(k)<q) k++;
+    const cut=k-Math.floor(sr*0.008);                                      // the same 8 ms of air the front of the take has, so the loop is exactly first hit to last hit
+    return cut>=sr*0.5?cut:0;
+  }
+  return 0;
 }
 function loopPlay(){
-  if(!loop.buf || loop.state==='recording' || loop.state==='asking') return;
+  if(!loop.buf || loopBusy()) return;
   loopStopPlay();
   if(loop.ctx.state!=='running') loop.ctx.resume();
   const src=loop.ctx.createBufferSource(); src.buffer=loop.buf; src.loop=true; src.connect(loop.out); src.start();
@@ -2238,17 +2335,27 @@ function loopStopPlay(){
   if(loop.state==='playing'){ loop.state='stopped'; loopPaint(); }
 }
 function loopToggle(){
-  if(loop.state==='recording'||loop.state==='asking'){ toast('Finish the take first: press Rec.'); return; }
+  if(loopBusy()){ toast(loop.state==='recording'?'Finish the take first: press Rec.':'Rec is waiting for your first note. Press Rec to cancel.'); return; }
   if(!loop.buf){ toast('Record a loop first: press Rec, play, then press Rec again.'); return; }
   if(loop.state==='playing') loopStopPlay(); else loopPlay();
 }
-function loopClear(){
-  if(loop.state==='recording'||loop.state==='asking'){ loop.take++; loop.chunks=[]; loop.frames=0; loopKeepWarm(); loopBack(); return; }   // first press cancels the take and keeps the loop
-  loop.take++;
-  loopStopPlay(); loopReleaseMic();
-  loop.buf=null; loop.state='empty'; loopPaint();
+/* Swap the ending. With a loop in hand it is cut again from the same take, so the two endings can be compared by ear. */
+function loopSnap(){
+  loop.cut=!loop.cut;
+  if(loop.raw && !loopBusy()){
+    let made=null; try{ made=loopBuild(loop.raw, loop.cut); }catch(e){}
+    if(made){ const was=loop.state==='playing'; loopStopPlay(); loop.buf=made.buf; if(was) loopPlay();
+      const len=made.buf.duration.toFixed(1)+' s';
+      toast(!loop.cut?'Loop ends where the sound ends ('+len+').':made.how==='hit'?'Loop ends on your last hit ('+len+').':'No clear last hit to snap to; the loop still ends where the sound ends.'); }
+  } else toast(loop.cut?'Snap on: the next loop will end on your last hit.':'Snap off: the next loop will end where the sound ends.');
+  loopPaint();
 }
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden && loop.state!=='recording' && loop.state!=='asking') loopReleaseMic(); });
+function loopClear(){
+  if(loopBusy()){ loop.take++; loopDisarm(); loopKeepWarm(); loopBack(); return; }   // first press cancels the take and keeps the loop
+  loop.take++;
+  loopStopPlay(); loopKeepWarm();
+  loop.buf=null; loop.raw=null; loop.state='empty'; loopPaint();
+}
 
 /* ---------- actions ---------- */
 let toastTimer=0;
@@ -2271,9 +2378,14 @@ function generate(){
   render(); announce();
   return true;
 }
+let soonTimer=0;
 function setFeel(id){
   const f=FEELS.find(x=>x.id===id); if(!f) return;
-  if(!f.style){ toast(`${f.name}: the changes for this pedal are not written yet`); return; }
+  clearTimeout(soonTimer);
+  if(!f.style){   // say so where the player is looking (the display), not only in a passing message
+    state.soon=f.name; soonTimer=setTimeout(()=>{ state.soon=null; render(); },3200);
+    toast(`${f.name} is not written yet. Still on ${feel().name}.`); render(); return; }
+  state.soon=null;
   const was=state.feel; state.feel=id;
   if(!generate()) state.feel=was;
 }
@@ -2304,14 +2416,14 @@ document.addEventListener('click', e=>{
   else if(d.step) stepKey(+d.step);
   else if(d.mstep) stepMode(+d.mstep);
   else if(d.view) setView(d.view);
-  else if(d.loop){ if(b.getAttribute('aria-disabled')==='true'){ if(d.loop==='play') loopToggle(); } else if(d.loop==='rec') loopRec(); else if(d.loop==='play') loopToggle(); else loopClear(); }
+  else if(d.loop){ if(b.getAttribute('aria-disabled')==='true'){ if(d.loop==='play') loopToggle(); } else if(d.loop==='rec') loopRec(); else if(d.loop==='play') loopToggle(); else if(d.loop==='snap') loopSnap(); else loopClear(); }
   else if(d.pane){ state.pane=d.pane; render(); }
   else if(d.chip){ state.chip=state.chip===d.chip?null:d.chip; render(); }
   else if(d.area!=null){ state.area=d.area||null; render(); }
-  else if(d.layer){ state.layer=d.layer; state.lick=null; render(); }
+  else if(d.layer){ state.layer=d.layer; render(); }
   else if(d.lbl){ state.labels=d.lbl; render(); }
-  else if(d.ci!=null){ const i=+d.ci; state.chord=state.chord===i?null:i; if(state.chord!=null) state.lick=null; render(); }
-  else if(d.li!=null){ const i=+d.li; state.lick=state.lick===i?null:i; if(state.lick!=null) state.chord=null; render(); }
+  else if(d.ci!=null){ const i=+d.ci; state.chord=state.chord===i?null:i; render(); }
+  else if(d.li!=null){ state.lick=+d.li; render(); }   // which lick's tab is on show
 });
 document.addEventListener('keydown', e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
@@ -2327,6 +2439,7 @@ document.addEventListener('keydown', e=>{
   else if(k==='a' || k==='A'){ const order=[null].concat(C.areas.map(x=>x.form)); state.area=order[(order.indexOf(C.area?state.area:null)+(e.shiftKey?order.length-1:1))%order.length]; render(); }
   else if(k==='r' || k==='R') loopRec();
   else if(k==='p' || k==='P') loopToggle();
+  else if(k==='e' || k==='E') loopSnap();
   else if(k==='v' || k==='V') setView(VIEWS[(VIEWS.findIndex(x=>x[0]===state.view)+1)%VIEWS.length][0]);
   else if(k==='ArrowRight'){ e.preventDefault(); stepKey(1); }
   else if(k==='ArrowLeft'){ e.preventDefault(); stepKey(-1); }
