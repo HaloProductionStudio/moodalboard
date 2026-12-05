@@ -112,24 +112,25 @@ SPREAD = {'rock', 'metal', 'blues', 'country', 'jamaica', 'jazz', 'soul', 'funk'
 #   width: 1 = as panned, 0 = mono (the 1960s rooms were mixed in mono); gain: per-part level changes for this family only.
 FAMILY_MIX = {
     ('soul', 0): {'verb': (0.45, 0.28), 'dry': ('bass',), 'presence': 2.0, 'width': 0.6, 'gain': {'bass': 1.1}},
-    ('soul', 1): {'verb': (0.30, 0.14), 'dry': ('bass',), 'lp': 9000, 'width': 0.5},
-    ('soul', 2): {'verb': (0.50, 0.24), 'dry': ('bass', 'drums')},
+    ('soul', 1): {'verb': (0.30, 0.14), 'dry': ('bass',), 'lp': 9000, 'width': 0.5, 'gain': {'bass': 0.85, 'guitar': 1.2}},
+    ('soul', 2): {'verb': (0.50, 0.24), 'dry': ('bass', 'drums'), 'gain': {'bass': 0.85, 'wurli': 1.25, 'organ': 0.75}},
     ('soul', 3): {'verb': (0.15, 0.07), 'dry': ('bass',), 'lp': 8000, 'width': 0.5, 'gain': {'drums': 1.0}},
     ('soul', 4): {'verb': (0.55, 0.24), 'dry': ('bass',)},
     ('soul', 5): {'verb': (0.50, 0.24), 'dry': ('bass', 'drums')},
-    ('funk', 1): {'gain': {'organ': 1.5}},                                     # The Meters: sparse and dry, the organ a lead voice
-    ('funk', 3): {'gain': {'horns': 1.1}},                                     # Tower of Power: the driest of all, horns forward
+    ('funk', 1): {'gain': {'organ': 2.4, 'bass': 0.8}},                                     # The Meters: sparse and dry, the organ a lead voice
+    ('funk', 3): {'gain': {'horns': 1.25, 'organ': 1.8, 'bass': 0.8}},                                     # Tower of Power: the driest of all, horns forward
     ('blues', 0): {'verb': (0.30, 0.12), 'dry': ('bass',), 'width': 0.6},      # Chess: one hard room, near mono
     ('blues', 1): {'verb': (0.35, 0.12), 'dry': ('bass',)},
     ('blues', 2): {'verb': (0.45, 0.18), 'dry': ('bass',)},                    # slow blues: a short plate on most things
     ('blues', 3): {'verb': (0.30, 0.10), 'dry': ('bass',)},
     ('blues', 4): {'verb': (0.35, 0.12), 'dry': ('bass',)},
-    ('blues', 5): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('blues', 5): {'verb': (0.35, 0.12), 'dry': ('bass',), 'gain': {'bass': 0.8}},
     ('blues', 6): {'verb': (0.35, 0.12), 'dry': ('bass',)},
-    ('jazz', 0): {'verb': (0.30, 0.10), 'dry': ('bass',)},
-    ('jazz', 1): {'verb': (0.30, 0.10), 'dry': ('bass',)},
-    ('jazz', 2): {'verb': (0.30, 0.10), 'dry': ('bass',)},
-    ('jazz', 3): {'verb': (0.30, 0.10), 'dry': ('bass',)},
+    ('jazz', 0): {'verb': (0.30, 0.10), 'dry': ('bass',), 'gain': {'bass': 0.65}},
+    ('jazz', 1): {'verb': (0.30, 0.10), 'dry': ('bass',), 'gain': {'bass': 0.55, 'piano': 1.15}},
+    ('jazz', 2): {'verb': (0.30, 0.10), 'dry': ('bass',), 'gain': {'bass': 0.5}},
+    ('jazz', 3): {'verb': (0.30, 0.10), 'dry': ('bass',), 'gain': {'bass': 0.4, 'piano': 1.1}},
+    ('jazz', 5): {'gain': {'rhodes': 1.6, 'ebass': 0.8}},
     ('jazz', 4): {'verb': (0.45, 0.16), 'dry': ('bass',)},
     ('jazz', 6): {'verb': (0.30, 0.10), 'dry': ('bass',)},
     ('rock', 0): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},

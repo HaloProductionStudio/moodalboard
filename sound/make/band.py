@@ -321,7 +321,7 @@ def jazz_drums(chart, song, seed=11):
                 p.add(t + e * 0.5, 0.1, HAT, 50 if e % 2 == 0 else 38, loose=0.005, feel=5)
             for st in BOSSA_CLAVE[b % 2]:
                 p.add(t + st * 0.25, 0.15, STICK, 84, loose=0.004, feel=4)
-            for beat, vel in ((0.0, 72), (1.5, 52), (2.0, 68), (3.5, 52)):
+            for beat, vel in ((0.0, 50), (1.5, 36), (2.0, 46), (3.5, 36)):         # a soft heartbeat, well under the rim
                 p.add(t + beat, 0.2, KICK, vel, loose=0.004, feel=4)
             continue
         if fam == JAZZ_FUNK:
@@ -336,7 +336,8 @@ def jazz_drums(chart, song, seed=11):
         for beat in (1, 3):                                           # hi-hat shut with the foot on two and four
             p.add(t + beat, 0.1, HAT_FOOT, int(92 * soft), loose=0.004, feel=4)
         for beat in range(4):                                         # the bass drum "feathered": felt, not heard
-            p.add(t + beat, 0.1, KICK, 24, loose=0.006, feel=4)
+            if not (fam == MODAL and k == 3 and beat == 3):
+                p.add(t + beat, 0.1, KICK, 24, loose=0.006, feel=4)
         if fam in (TWO_FEEL, JBALLAD):
             continue
         if k == 1:                                                    # a little left-hand conversation on the snare
@@ -467,7 +468,7 @@ def jazz_piano(chart, song, seed=13):
         _touches(p, chart, song, ((0.0, 0.5, 70), (1.5, 0.4, 64)), 55, 72)
         return p
     if fam == JBALLAD:                                                # long chords, a soft second touch
-        _touches(p, chart, song, ((0.0, 2.3, 60), (2.5, 1.3, 50)), 55, 72)
+        _touches(p, chart, song, ((0.0, 1.9, 60), (2.5, 1.1, 50)), 55, 72)
         return p
     if fam == BOSSA:                                                  # the guitar's pattern on the piano: a two-bar syncopation
         _touches(p, chart, song, ((0.0, 0.4, 66), (1.0, 0.4, 60), (2.5, 0.4, 62)), 55, 72, only=(0, 2))
@@ -521,7 +522,7 @@ def jazz_piano(chart, song, seed=13):
             early.add((b + 1) % bars)
     # the chart loops: if its last bar announced bar one early, bar one must not state the chord again
     if 0 in early:
-        p.notes = [n for n in p.notes if not (n[0] < 0.2 and n[1] > 1.0)]
+        p.notes = [n for n in p.notes if not n[0] < 0.2]
     return p
 
 
@@ -654,16 +655,20 @@ def rock_bass(chart, song, seed=22):
     for i, (b, half, r, q, pedal) in enumerate(sl):
         t = b * 4.0 + half * 2.0
         root, third, fifth, seventh, under, nxt = bass_frame(song, sl, i)
-        turn = half == 1 or len(chart[b]) == 2
-        if fam == 4:
+        two = len(chart[b]) == 2
+        turn = half == 1 and not two
+        if two:                                                       # two chords in the bar: each one starts on its own root
+            short = 0.3 if fam == 1 else 0.42
+            line = [(0.0, 0.42, root), (0.5, short, root), (1.0, 0.42, root), (1.5, short, under if nxt != root else root)]
+        elif fam == 4:
             line = [(0.0, 0.9, root), (1.5, 0.45, root)] if not turn else [(0.0, 0.9, root + fifth), (1.0, 0.45, root), (1.5, 0.45, under if nxt != root else root)]
         elif fam == 1:
             six = song.above(root + fifth)
-            line = [(0.0, 0.45, root), (0.5, 0.4, root), (1.0, 0.45, root + fifth), (1.5, 0.4, six)] if not turn else [(0.0, 0.45, root + (seventh if seventh != fifth else 12)), (0.5, 0.4, six), (1.0, 0.45, root + fifth), (1.5, 0.4, under if nxt != root else root)]
+            line = [(0.0, 0.45, root), (0.5, 0.3, root), (1.0, 0.45, root + fifth), (1.5, 0.3, six)] if not turn else [(0.0, 0.45, root + (seventh if seventh != fifth else 12)), (0.5, 0.3, six), (1.0, 0.45, root + fifth), (1.5, 0.3, under if nxt != root else root)]
         else:
             notes = [root, root, root, root]
             if turn:
-                notes[2] = root + (12 if song.variant % 2 else fifth)
+                notes[2] = root + (12 if song.variant // 6 % 2 else fifth)
                 if nxt != root:
                     notes[3] = under
             line = [(j * 0.5, 0.42, nn) for j, nn in enumerate(notes)]
@@ -699,7 +704,7 @@ def _rock_gtr(chart, song, seed, second):
         elif fam == 1:
             six = song.above(root + chord_tones(q)[1])
             for j in range(4):
-                chord(t + j * 0.5, 0.42, [root, six] if j == 2 else five, 100 if j % 2 == 0 else 86)
+                chord(t + j * 0.5, 0.42 if j % 2 == 0 else 0.3, [root, six] if j == 2 else five, 100 if j % 2 == 0 else 86)
         elif fam == 2:
             for j in range(4):
                 e = half * 4 + j
@@ -808,10 +813,10 @@ def _metal_gtr(chart, song, seed):
         elif fam == 1:                                                # thrash: sixteenths on the low string, chords landing three-three-two
             for st in range(8):
                 loud = half * 8 + st in (0, 6, 12)
-                hit(st * 0.25, 0.3 if loud else 0.14, loud)
+                hit(st * 0.25, 0.22 if loud else 0.14, loud)
         elif fam == 2:                                                # half-time stomp: in unison with the kick
             for st in [x - half * 8 for x in METAL_STOMP if half * 8 <= x < half * 8 + 8]:
-                hit(st * 0.25, 0.45 if st == 0 else 0.22, True)
+                hit(st * 0.25, 0.22, True)
         elif fam == 3:                                                # double kick: big chords held over the feet, the string chugging into the turn
             if half == 0:
                 hit(0.0, 1.9)
@@ -927,10 +932,10 @@ def motown_bass(chart, song, seed=42):
         if half == 0:
             targets = [root, root + fifth]
         elif whole:
-            targets = [root + 12 if song.variant % 2 else top, under if nxt != root else root + fifth]
+            targets = [root + 12 if song.variant // 6 % 2 else top, under if nxt != root else root + fifth]
         else:
             targets = [root, under if nxt != root else root + fifth]
-        after = bass_note(song.pc(sl[(i + 1) % len(sl)][2] if sl[(i + 1) % len(sl)][4] is None else sl[(i + 1) % len(sl)][4])) if half == 1 or not whole else (root + 12 if song.variant % 2 else top)
+        after = bass_note(song.pc(sl[(i + 1) % len(sl)][2] if sl[(i + 1) % len(sl)][4] is None else sl[(i + 1) % len(sl)][4])) if half == 1 or not whole else (root + 12 if song.variant // 6 % 2 else top)
         for k, n in enumerate(targets):
             p.add(t + k, 0.70, n, 104 if (half == 0 and k == 0) else 90, loose=0.003, feel=4)
             to = targets[k + 1] if k + 1 < len(targets) else after
@@ -961,7 +966,7 @@ def soul_bass(chart, song, seed=42):
         step = walk_into(song, nxt, 1)[0]
         sev = root + (seventh if seventh != fifth else 12)
         if not whole:
-            line = [(0.0, 0.9, root, 100), (1.0, 0.45, root + fifth, 84)] + ([(1.5, 0.4, step, 76)] if change else [])
+            line = [(0.0, 0.9, root, 100), (1.0, 0.45, root + fifth, 84)] + ([(third_of(1, 2) if fam == BALLAD else 1.5, 0.3, step, 76)] if change else [])
         elif fam == STAX:
             line = [(0.0, 1.2, root, 102), (2.0, 0.45, root, 92), (2.5, 0.4, root + fifth, 84)] + ([(3.5, 0.4, step, 80)] if change else [(3.0, 0.6, root, 86)])
         elif fam == SHOALS:
@@ -1084,8 +1089,8 @@ def soul_vibes(chart, song, seed=57):
 
 def soul_guitar(chart, song, seed=58):
     """One clean electric guitar, a different job in each house. Motown: the "chick", a high chord cut dead on two and
-    four. Stax: the same chop a hair late, and in the gaps at the end of a line two notes a sixth apart sliding up a step
-    of the mode. Muscle Shoals: a soft chop. Hi: quiet broken chords, no chops at all."""
+    four. Stax: the same chop a hair late, and in the gap at the end of the second bar two notes a sixth apart sliding up a
+    step of the mode. Muscle Shoals: a soft chop. Hi: quiet broken chords, no chops at all."""
     p = Part(seed)
     fam = song.fam
     if fam not in (MOTOWN, STAX, SHOALS, HI):
@@ -1103,7 +1108,7 @@ def soul_guitar(chart, song, seed=58):
                     for j, nn in enumerate([v[0], v[1], v[-1], v[1]]):
                         p.add(base + j * 0.5, 0.45, nn, 56, loose=0.006, feel=5)
                 continue
-            gap = fam == STAX and k in (1, 3) and half == 1           # the fill takes the place of the chop
+            gap = fam == STAX and k == 1 and half == 1                # the fill takes the place of the chop
             if not gap:
                 for j, nn in enumerate(v):
                     p.add(base + 1.0 + (0.03 if fam == STAX else 0.0) + j * 0.005, 0.12, nn, 88 if fam == MOTOWN else 80 if fam == STAX else 66, loose=0.004, feel=4)
@@ -1143,16 +1148,14 @@ def soul_strings(chart, song, seed=45):
                     if lean:
                         p.add(t + 3.0, 0.95, song.above(top) + (nn - top), 60, loose=0.01, feel=4)
             else:
-                v = voicing(song.pc(r), q, prev, low=62, high=79)
-                prev = v
-                for nn in v[1:]:
+                for nn in guide_pair(song, r, q, 64):
                     p.add(t, span - 0.05, nn, 54, loose=0.01, feel=4)
     return p
 
 
 def soul_horns(chart, song, seed=46):
-    """Motown: a two-note answer in octaves in bar two, a stab and a held chord in bar four. Stax: two punches answering
-    in bar two (a hair late), a held chord under bar three, a long chord rising into the top. Muscle Shoals and the
+    """Motown: a two-note answer in octaves in bar two, a stab and a held chord in bar four. Stax: a held chord
+    under bar three and two punches (a hair late) at the end of bar four; bar two is left to the guitar. Muscle Shoals and the
     ballad: one swell at the end of the line. Hi: soft short punctuation, low. Philadelphia: a punch, then a swell."""
     p = Part(seed)
     fam = song.fam
@@ -1163,11 +1166,16 @@ def soul_horns(chart, song, seed=46):
         nonlocal prev
         t = b * 4.0 + beat
         p.notes.append((max(0.0, t - 0.12), 0.06, HORN_STACCATO if short else HORN_SUSTAIN, 100))
+        rest = 0.0
+        if not short and len(row) == 2 and beat < 2.0 < beat + length:      # a held chord lets go where the bar changes chord
+            rest, length = beat + length - 2.0, 2.0 - beat - 0.08
         r, q, _ = row[0] if beat < 2 or len(row) == 1 else row[1]
         v = voicing(song.pc(r), q, prev, low=low, high=high)
         prev = v
         for nn in v:
             p.add(t, length, nn, vel, loose=0.004, feel=4)
+        if rest > 0.3:
+            chord(b, row, 2.0, rest, vel, False)
 
     for b, row in enumerate(chart):
         t, k = b * 4.0, b % 4
@@ -1183,13 +1191,11 @@ def soul_horns(chart, song, seed=46):
                 chord(b, row, 1.5, 0.14, 100, True)
                 chord(b, row, 2.5, 1.2, 88, False)
         elif fam == STAX:
-            if k == 1:
-                chord(b, row, 2.53, 0.14, 96, True)
-                chord(b, row, 3.03, 0.3, 104, True)
-            elif k == 2:
+            if k == 2:                                                # bar two belongs to the guitar's sixths
                 chord(b, row, 0.0, 3.6, 66, False)
             elif k == 3:
-                chord(b, row, 2.0, 1.8, 90, False)
+                chord(b, row, 2.53, 0.14, 96, True)
+                chord(b, row, 3.03, 0.3, 104, True)
         elif fam in (SHOALS, BALLAD):
             if k == 3:
                 chord(b, row, 0.0, 3.4, 76, False)
@@ -1405,7 +1411,7 @@ def blues_bass(chart, song, seed=62):
             elif fam == 4:                                            # rhumba: root, fifth, octave with the kick
                 pass
             else:
-                p.add(t + kbeat, 0.5, nn, 100 if kbeat == 0 else 90, loose=0.006, feel=5)
+                p.add(t + kbeat, 0.45, nn, 100 if kbeat == 0 else 90, loose=0.006, feel=5)
                 p.add(t + kbeat + 0.5, 0.4, nn, 80, loose=0.006, feel=5)
         if fam == 4:
             for beat, nn, vel in ((0.0, root, 102), (1.5, root + fifth, 88), (3.0, root + 12 if root + 12 <= 52 else root, 92)) if whole else ((0.0, root, 100), (1.5, under if nxt != root else root + fifth, 86)):
@@ -1435,6 +1441,8 @@ def blues_piano(chart, song, seed=63):
                             p.add(base + third_of(beat, part), 0.28, nn, 62 if part == 0 else 50, loose=0.008, feel=5)
             elif fam == 4:
                 for beat, vel in ((0.0, 72), (0.75, 60), (1.5, 68)):
+                    if k == 3 and half == 1 and beat > 0.5:
+                        continue                                      # the fill has the end of the line to itself
                     for nn in v:
                         p.add(base + beat, 0.3, nn, vel, loose=0.006, feel=5)
             else:
@@ -1448,8 +1456,14 @@ def blues_piano(chart, song, seed=63):
             v = voicing(song.pc(r), q, prev, low=64, high=84)
             steps = [v[-1], song.below(v[-1]), v[1] if len(v) > 2 else v[0]]
             for j, nn in enumerate(steps):
-                p.add(t + (third_of(3, j) if fam in (0, 1, 2, 5, 6) else 3.0 + j * 0.25), 0.3, nn, 78 - j * 6, loose=0.008, feel=5)
+                p.add(t + (third_of(3, j) if fam in (0, 1, 2, 5, 6) else 3.0 + j * 0.25), 0.3 if fam in (0, 1, 2, 5, 6) else 0.22, nn, 78 - j * 6, loose=0.008, feel=5)
     return p
+
+
+def guide_pair(song, r, q, low):
+    """The two notes that name a chord, its third and its seventh (or their stand-ins), in the octave from `low` up."""
+    third, fifth, seventh = chord_tones(q)
+    return sorted(low + (song.pc(r) + x - low) % 12 for x in (third, seventh))
 
 
 def blues_horns(chart, song, seed=65):
@@ -1462,7 +1476,6 @@ def blues_horns(chart, song, seed=65):
     n = len(chart)
     if fam not in (1, 2, 3, 6):
         return p
-    prev = None
     for b, row in enumerate(chart):
         t = b * 4.0
         if n >= 12 and b < 4:
@@ -1473,17 +1486,13 @@ def blues_horns(chart, song, seed=65):
             p.notes.append((max(0.0, t - 0.1), 0.06, HORN_SUSTAIN, 100))
             span = 4.0 / len(row)
             for i, (r, q, _) in enumerate(row):
-                v = voicing(song.pc(r), q, prev, low=58, high=75)
-                prev = v
-                for nn in v[-2:]:
+                for nn in guide_pair(song, r, q, 60):
                     p.add(t + i * span + 0.02, span - 0.3, nn, 66, loose=0.006, feel=4)
             continue
         p.notes.append((max(0.0, t - 0.1), 0.06, HORN_STACCATO, 100))
-        for beat in ((1.5, 2.5) if b % 2 == 0 else (0.0, 1.5)):
+        for beat in ((1.5, 2.5) if b % 2 == 0 else (0.5, 2.5)):
             r, q, _ = row[0] if beat < 2 or len(row) == 1 else row[1]
-            v = voicing(song.pc(r), q, prev, low=58, high=75)
-            prev = v
-            for nn in v[-2:]:
+            for nn in guide_pair(song, r, q, 60):
                 p.add(t + beat, 0.16, nn, 92, loose=0.004, feel=4)
     return p
 
@@ -1629,8 +1638,8 @@ def country_guitar(chart, song, seed=73):
         fifth = chord_tones(q)[1]
         boom = root if half == 0 or len(chart[b]) == 2 else (root + fifth if root + fifth <= 52 else root + fifth - 12)
         if fam == 5:
-            for j, nn in enumerate(([boom] + v + v[::-1])[:6]):
-                p.add(t + j / 3.0, 0.5, nn, 74 if j == 0 else 58, loose=0.006, feel=5)
+            for j, nn in enumerate(([boom] + v + v[-2::-1] + v[1:2])[:6]):
+                p.add(t + j / 3.0, 0.3, nn, 74 if j == 0 else 58, loose=0.006, feel=5)
         elif fam == 6:
             for e in range(4):
                 strum(p, t + e * 0.5, v if e % 2 else [boom] + v, 58 if e % 2 else 90 if e == 2 else 78, up=e % 2 == 1)
@@ -1672,7 +1681,7 @@ def country_piano(chart, song, seed=75):
         elif k == 3:
             x = v[-1]
             for j in range(3 if fam == 5 else 4):
-                p.add(t + (third_of(3, j) if fam == 5 else 2.0 + j * 0.5), 0.4, x, 76 - j * 4, loose=0.006, feel=5)
+                p.add(t + (third_of(3, j) if fam == 5 else 2.0 + j * 0.5), 0.3, x, 76 - j * 4, loose=0.006, feel=5)
                 x = song.below(x)
     return p
 
@@ -1727,8 +1736,8 @@ def jamaica_drums(chart, song, seed=81):
 
 
 def jamaica_bass(chart, song, seed=82):
-    """A two-bar riff whose shape moves with the chords: sparse, with a real rest in every bar, chord tones only, and
-    played a touch behind the beat. One drop leaves beat one of every second bar empty."""
+    """A two-bar riff whose shape moves with the chords: sparse, with a real rest in every bar, chord tones with one step of the
+    mode into a new chord, and played a touch behind the beat. One drop leaves beat one of every second bar empty."""
     p = Part(seed)
     fam = song.fam
     if fam == SKA:
@@ -1813,8 +1822,8 @@ def jamaica_piano(chart, song, seed=84):
 
 
 def jamaica_horns(chart, song, seed=85):
-    """One drop and steppers: one long unison note in octaves under the third bar of each line, then the note of the mode
-    below the coming root under the fourth. Ska: the section chops on the off-beats through the last bar of each line."""
+    """One drop and steppers: the chord's root held in octaves under the third and fourth bars of each line, with the note
+    of the mode below the coming root on the last beat. Ska: the section chops on the off-beats through the last bar of each line."""
     p = Part(seed)
     fam = song.fam
     if fam in (ROCKERS, ROCKSTEADY):
@@ -1833,13 +1842,16 @@ def jamaica_horns(chart, song, seed=85):
                         p.add(t + beat + 0.5, 0.14, nn, 92, loose=0.004, feel=4)
         elif k in (2, 3):
             p.notes.append((max(0.0, t - 0.1), 0.06, HORN_SUSTAIN, 100))
-            r = row[0][0]
-            root = 57 + (song.pc(r) - 57) % 12
-            if k == 3:
-                nxt = chart[(b + 1) % len(chart)][0][0]
-                root = song.below(57 + (song.pc(nxt) - 57) % 12)
-            for nn in (root, root + 12):
-                p.add(t + 0.02, 3.3, nn, 78, loose=0.004, feel=4)
+            span = 4.0 / len(row)
+            for i, (r, q, _) in enumerate(row):
+                root = 57 + (song.pc(r) - 57) % 12
+                last = k == 3 and i == len(row) - 1
+                for nn in (root, root + 12):
+                    p.add(t + i * span + 0.02, span - (1.15 if last else 0.3), nn, 78, loose=0.004, feel=4)
+                if last:                                              # one beat of the note that leads home
+                    lead = song.below(57 + (song.pc(chart[(b + 1) % len(chart)][0][0]) - 57) % 12)
+                    for nn in (lead, lead + 12):
+                        p.add(t + 3.0, 0.9, nn, 74, loose=0.004, feel=4)
     return p
 
 
@@ -1909,7 +1921,7 @@ def funk_bass(chart, song, seed=2):
                 if st % 2:
                     line.append((st * 0.25, 0.07, root, 42))
                 else:
-                    line.append((st * 0.25, 0.2, root + 12 if st in (6, 14) and root + 12 <= 52 else step if st == 14 and change else root, 102 if st == 0 else 90))
+                    line.append((st * 0.25, 0.2, step if st == 14 and change else root + 12 if st in (6, 14) and root + 12 <= 52 else root, 102 if st == 0 else 90))
         else:                                                         # a two-bar figure
             line = [(0.0, 0.7, root, 104), (1.5, 0.2, root + 12 if root + 12 <= 52 else fif, 82), (1.75, 0.2, sev, 80), (2.5, 0.4, root, 90), (3.0, 0.4, fif, 86), (3.5, 0.4, sev, 84)] if b % 2 == 0 else \
                    [(0.0, 0.7, root, 104), (2.0, 0.4, fif, 88), (2.5, 0.2, sev, 82), (2.75, 0.2, root + 12 if root + 12 <= 52 else fif, 80), (3.5, 0.4, step if change else root, 84)]
@@ -1952,6 +1964,26 @@ def funk_congas(chart, song, seed=7):
     return p
 
 
+def smooth_bass(notes):
+    """No leap of more than an octave: a note that far from the one before it is moved an octave towards it, when that
+    keeps it on the instrument (28-52). The lead-in notes are written in the bottom octave whatever the line was doing."""
+    out = []
+    for s_, l, n, v in sorted(notes):
+        if out:
+            prev = out[-1][2]
+            if n - prev > 12 and n - 12 >= 28:
+                n -= 12
+            elif prev - n > 12 and n + 12 <= 52:
+                n += 12
+        out.append((s_, l, n, v))
+    if len(out) > 2:                                                  # the chart loops: its last note leads back to its first,
+        s_, l, n, v = out[-1]                                         # so it takes the octave that sits best between its two neighbours
+        before, first = out[-2][2], out[0][2]
+        best = min((x for x in (n - 12, n, n + 12) if 28 <= x <= 52), key=lambda x: (max(abs(x - before), abs(first - x)), abs(x - n)))
+        out[-1] = (s_, l, best, v)
+    return out
+
+
 def swing(notes, amount, unit):
     """Push the off-beat late. unit 0.5 swings sixteenths (funk), unit 1.0 swings eighths (jazz).
     0.5 = straight, 0.54 = loose, 0.66 = triplets."""
@@ -1973,8 +2005,8 @@ FEELS = {
              'sits_out': ('clav', 'horns', 'rhodes', 'organ', 'congas'),
              'parts': {'drums': funk_drums, 'bass': funk_bass, 'clav': funk_clav, 'horns': funk_horns, 'rhodes': funk_rhodes, 'organ': funk_organ,
                        'congas': funk_congas}},
-    # Swing is wider at slower tempos and straighter at faster ones (measured on ride cymbals: about 2.6 to 1 at 132, near
-    # 3 to 1 on a ballad, under 2 to 1 by 200), and the comping instruments play straighter than the ride ('straighter').
+    # Swing is wider at slower tempos and straighter at faster ones (measured on ride cymbals: 2.3 to 3.1 to 1 around 132, near
+    # 3 to 1 on a ballad, under 2 to 1 by 200; 0.70 here is 2.3 to 1), and the comping instruments play straighter than the ride ('straighter').
     'jazz': {'tempo': 132, 'swing': (0.70, 1.0),
              'families': [{'name': 'medium swing', 'tempo': 132}, {'name': 'two-feel', 'tempo': 120, 'swing': (0.71, 1.0)}, {'name': 'modal', 'tempo': 144, 'swing': (0.69, 1.0)},
                           {'name': 'bossa', 'tempo': 132, 'swing': STRAIGHT}, {'name': 'ballad', 'tempo': 66, 'swing': (0.74, 1.0)},
@@ -2020,6 +2052,9 @@ FEELS = {
 }
 
 
+SMOOTH = {'rock', 'country', 'soul', 'jamaica', 'jazz', 'funk', 'blues'}
+
+
 def family(feel, variant):
     """Which of a feel's families a chart gets (from its own number), with that family's tempo and swing."""
     f = FEELS[feel]
@@ -2041,7 +2076,10 @@ def build(feel, bars, key_pc, passes=2, mode_semis=None, variant=0):
         amount, unit = fam['swing']
         if name in f.get('straighter', ()) and unit == 1.0:
             amount = max(0.5, amount - 0.05)                           # soloists and compers swing less than the ride cymbal
-        once = swing(fn(chart, song).notes, amount, unit)
+        raw = fn(chart, song).notes
+        if name in ('bass', 'ebass', 'ubass') and feel in SMOOTH and not (feel == 'funk' and fam['name'] == 'James Brown'):
+            raw = smooth_bass(raw)                                     # (the James Brown bass is left exactly as Ryan approved it)
+        once = swing(raw, amount, unit)
         once = [(s if s < beats else s - beats, l, n, v) for (s, l, n, v) in once]   # a note pushed past the last bar line belongs to the top of the chart
         notes = []
         for k in range(passes):

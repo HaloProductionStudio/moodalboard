@@ -115,6 +115,41 @@ How the NI lane works (all in `sound/`):
 - Licence rule built into `render.py`: only the full mix is kept, never single instruments.
 - The whole model, when every feel has a band: about 440 loops and 85 MB per feel, so roughly 8,000 loops and 1.5 GB for 18 feels. Too big to ship inside the app; the app only fetches the loop on screen (about 190 KB), so the library belongs on storage beside the site.
 
+### The channel-A run (2026-12-04 night, unattended at Ryan's word: "run everything for ALL pedals we have on this channel")
+
+Every pedal on channel A now has a band. **None of what is listed here as new has been heard by anyone.** It was written from the research digests, checked note by note against the mode, and balanced by measurement against the Funk mix Ryan approved; his ear is the only judge.
+
+| Pedal | Feels the charts are dealt (the Band key names the one playing) | Who is in the band | State |
+|---|---|---|---|
+| Funk | James Brown (every second chart, the band he approved), Meters, Tower of Power, Headhunters | drums, bass, clavinet, horns, Rhodes, organ, congas: each house its own line-up | @FUNK@ |
+| Jazz | medium swing, two-feel, modal, bossa, ballad, jazz-funk, up | drums, upright or electric bass, piano or Rhodes | @JAZZ@ |
+| Blues | Chicago shuffle, Texas shuffle, slow blues, boogie, rhumba, half-time shuffle, flat tire | drums, upright bass, piano, organ, and now horns in four of the feels; a room for each | @BLUES@ |
+| Soul | Motown, Stax, Muscle Shoals, Hi, Philadelphia, 12/8 ballad | by house: tambourine, congas, vibes, clean guitar, piano, Wurlitzer, Rhodes, organ, strings, horns come and go | @SOUL@ |
+| Jam Band | rolling, lope, half-time | drums, bass, organ, piano | 540 loops (unchanged this run) |
+| Country (new pedal) | train beat, two-beat, country shuffle, Bakersfield, outlaw, 12/8 ballad, country rock | drums, upright or electric bass, acoustic guitar, piano (slip-note fills), strings standing in for fiddle and steel, organ | @COUNTRY@ |
+| Reggae (new pedal) | one drop, rockers, steppers, rocksteady, ska | drums, bass (upright for ska), organ bubble, piano bang, horns. The guitar chop is left to the player on purpose | @JAMAICA@ |
+| Rock (redone) | muscle rock, boogie shuffle, slow burn (70s kit, one rhythm guitar on the left, the right side left open for the player); arena, four on the floor, driving eighths (80s kit with a plate on it, the guitar doubled left and right) | drums, bass, overdriven rhythm guitar. No keyboards | @ROCK@ |
+| Metal (redone) | gallop, thrash, half-time stomp, double kick, heavy drive | drums, bass, two rhythm guitars (two separate performances, left and right) | @METAL@ |
+
+What changed underneath:
+
+- **A part may sit out.** Each feel lists the parts that are not in every family (`sits_out` in `band.py`), so a house has its own line-up. `render.py` skips an instrument with nothing to play.
+- **A room per family** (`FAMILY_MIX` in `render.py`): a reverb send with the bass kept out of it, how wide the picture is (the 1960s rooms are near mono), a presence lift (Motown) or a darker top (Stax, Hi), and per-family level changes. The numbers are first guesses from the research, set without hearing them.
+- **The Band key shows the feel** ("Band · Stax"), and the list the app reads carries it (`fam`).
+- **Jazz swing follows the tempo** (wider on the ballad, straighter when fast), and the piano swings a little less than the ride, as measured on records.
+- `make/probe.py <patch>` maps a saved instrument key by key (which keys sound, how long, how bright, what pitch). `make/tune.py <feel>` plays one Dorian chart through every family, keeps the instruments in `sound/.work`, and `tune.py <feel> mix` re-balances from those in seconds.
+- New saved instruments in `sound/patches/`: `ct_guitar` (factory Acoustic Picked), `g_funk`, `g_elek`, `g_jazz` (factory electric guitars), `tamb` (Drum Lab tambourine, key 58), `congas` (Cuba Conga Set: open 66, low open 54, muted 61, slap 67), `vibes`, `rock80_drums` (Abbey Road 80s Chrome), `organ_m3`, `fiddle`, `bari` (loaded, not yet used).
+- **Trap:** `kload.py` must be given the instrument path with backslashes. With forward slashes Kontakt ignores the drop and nothing is saved.
+- **Trap:** changing a feel's families changes its tempos, and the looper locks to the tempo in the list. After any change to families, bounce that feel again (`--redo`) before trusting `tracks/index.json`.
+- The first Soul and Jazz loops (the ones Ryan played with) are kept in `sound/tracks_old/` (`soul-v1`, `jazz-v1`), not listed by the app. Putting one back is a folder move and `python render.py --index`, but the list will then carry the new families' tempos, so move the old `band.py` back with it or bounce again.
+- Research the parts were written from: `RESEARCH-soul.md`, `RESEARCH-rock-metal.md`, `RESEARCH-jamaica.md` (with flamenco and classical notes for later pedals), `RESEARCH-jazz-gypsy-latin.md`, `RESEARCH-country-roots.md`, plus second passes in `RESEARCH-funk.md` and `RESEARCH-blues.md`.
+
+An independent review of the new part-writing code (2026-12-04 night) found sixteen defects before the final bounce; all were fixed first: strokes of the same pitch running into each other (Rock shuffle, Metal stomp and thrash, the Country ballad guitar), a Reggae horn note held against the chord under it, long horn chords held across a chord change, bass lead-ins that jumped more than an octave (a smoothing pass now keeps every bass within about an octave of its last note, except the James Brown bass, left exactly as approved), a Tower of Power lead-in that never played, guide tones that were not the third and seventh, and others. The reviewer's check script is kept at `sound/make/audit.py` (`python audit.py <feel>`: overlaps, leaps, smears, off-grid notes).
+
+**Rock and Metal guitars are an interim sound.** They are Kontakt's own two factory rock guitars (already amped; nothing else on this PC would load unattended: the Session Guitarist instruments stop at a welcome screen). Ryan said these two feels need tones that are legit. The research ranks the routes: (1) Ryan records his own DI chugs and power chords and they are re-amped, (2) a sampled DI guitar library made for this (Shreddage 3 Stratus about $149, Heavier7Strings about $199: purchases, his call), (3) amp captures over either. Hear one Rock and one Metal chart before deciding anything.
+
+Not done in this run, on purpose: dub (needs echo throws written into the mix), the organ-trio and gypsy-jazz houses (no organ bass or gypsy rhythm guitar sample), Jam Band houses (Dead, Allman, Phish: researched, not written), the Suno lane, any download.
+
 Queued by Ryan during the test, not started (each is its own piece of work):
 
 - Lessons on Django Reinhardt for the Gypsy Jazz feel.
