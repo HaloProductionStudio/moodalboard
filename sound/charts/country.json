@@ -1,0 +1,365 @@
+{
+ "feel": "country",
+ "tempoText": "Train beat, two-beat or shuffle · 62–132 bpm",
+ "modes": [
+  {
+   "id": "ionian",
+   "name": "Ionian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Front porch",
+     "bars": "1: | 1: | 4: | 4: | 1: | 1: | 5: | 1:"
+    },
+    {
+     "name": "Fifties",
+     "bars": "1: | 6:m | 4: | 5:"
+    },
+    {
+     "name": "Four chords",
+     "bars": "1: | 5: | 6:m | 4:"
+    },
+    {
+     "name": "Walk up",
+     "bars": "1: | 2:m | 3:m | 4: | 1: | 2:m | 5: | 1:"
+    },
+    {
+     "name": "Plagal vamp",
+     "bars": "1: | 4: | 1: | 4:"
+    },
+    {
+     "name": "Fiddle tune",
+     "bars": "1: | 1: | 5: | 5: | 1: | 4: | 5: | 1:"
+    },
+    {
+     "name": "Four on top",
+     "bars": "1: | 1: 4: | 1: | 5: 4:"
+    }
+   ]
+  },
+  {
+   "id": "dorian",
+   "name": "Dorian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Lonesome road",
+     "bars": "1:m | 1:m | 4: | 4: | 1:m | 1:m | b7: | 1:m"
+    },
+    {
+     "name": "Train song",
+     "bars": "1:m | 1:m | b7: | b7: | 1:m | 4: | b7: | 1:m"
+    },
+    {
+     "name": "Outlaw vamp",
+     "bars": "1:m | 4: | 1:m | 4:"
+    },
+    {
+     "name": "Walk to the three",
+     "bars": "1:m | b3: | 4: | 1:m"
+    },
+    {
+     "name": "Honky-tonk turn",
+     "bars": "1:m | 4: | 1:m | 5:m | 1:m | 4: | b7: | 1:m"
+    }
+   ]
+  },
+  {
+   "id": "phrygian",
+   "name": "Phrygian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Spanish steps",
+     "bars": "1:m | b2: | 1:m | b2:"
+    },
+    {
+     "name": "Drop from four",
+     "bars": "4:m | b3: | b2: | 1:m"
+    },
+    {
+     "name": "Seven below",
+     "bars": "1:m | b7:m | b2: | 1:m"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1:m | b6: | b2: | 1:m"
+    },
+    {
+     "name": "Eight-bar storm",
+     "bars": "1:m | 1:m | b2: | b2: | b3: | b2: | 1:m | 1:m"
+    }
+   ]
+  },
+  {
+   "id": "lydian",
+   "name": "Lydian",
+   "semis": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "keys": [
+    "C",
+    "Db",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "Gb",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Float",
+     "bars": "1: | 2: | 1: | 2:"
+    },
+    {
+     "name": "Wide sky",
+     "bars": "1: | 1: | 2: | 2: | 1: | 1: | 5: | 2:"
+    },
+    {
+     "name": "Six and two",
+     "bars": "1: | 6:m | 2: | 1:"
+    },
+    {
+     "name": "Stair",
+     "bars": "1: | 2: | 3:m | 2:"
+    },
+    {
+     "name": "Five drop",
+     "bars": "1: | 5: | 2: | 1:"
+    }
+   ]
+  },
+  {
+   "id": "mixolydian",
+   "name": "Mixolydian",
+   "semis": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "Eb",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "Ab",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "The Classic Mixolydian Roll",
+     "bars": "1: | b7: | 4: | 1:"
+    },
+    {
+     "name": "The Two-Chord Vamp",
+     "bars": "1: | b7: | 1: | b7:"
+    },
+    {
+     "name": "The Extended Roll",
+     "bars": "1: | b7: | 4: | b7:"
+    },
+    {
+     "name": "Adding Minor Color",
+     "bars": "1: | 2:m | b7: | 4:"
+    },
+    {
+     "name": "The Darker Side",
+     "bars": "1: | 5:m | b7: | 1:"
+    },
+    {
+     "name": "Old-time",
+     "bars": "1: | 1: | b7: | b7: | 1: | 1: | b7: | 1:"
+    },
+    {
+     "name": "Long jam",
+     "bars": "1: | 1: | 4: | 4: | 1: | 1: | b7: | 4:"
+    }
+   ]
+  },
+  {
+   "id": "aeolian",
+   "name": "Aeolian",
+   "semis": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "Bb",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Minor fall",
+     "bars": "1:m | b6: | b7: | 1:m"
+    },
+    {
+     "name": "Epic",
+     "bars": "1:m | b6: | b3: | b7:"
+    },
+    {
+     "name": "Four and one",
+     "bars": "1:m | 4:m | 1:m | 4:m"
+    },
+    {
+     "name": "Lament",
+     "bars": "1:m | 1:m | 4:m | 4:m | b6: | b7: | 1:m | 1:m"
+    },
+    {
+     "name": "Minor five",
+     "bars": "1:m | 5:m | 4:m | 1:m"
+    }
+   ]
+  },
+  {
+   "id": "locrian",
+   "name": "Locrian",
+   "semis": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "keys": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ],
+   "charts": [
+    {
+     "name": "Half step up",
+     "bars": "1:dim | b2: | 1:dim | b2:"
+    },
+    {
+     "name": "Tritone",
+     "bars": "1:dim | b5: | 1:dim | b5:"
+    },
+    {
+     "name": "Circle of tension",
+     "bars": "1:dim | b7:m | b2: | 1:dim"
+    },
+    {
+     "name": "Minor third up",
+     "bars": "1:dim | b3:m | b2: | 1:dim"
+    },
+    {
+     "name": "Eight bars, no rest",
+     "bars": "1:dim | 1:dim | b2: | b2: | b5: | b5: | b2: | 1:dim"
+    }
+   ]
+  }
+ ]
+}

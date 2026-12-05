@@ -990,16 +990,16 @@ const MODES = [
     listen:[['“Amazing Grace”','Pure Ionian resolution. Every note feels like it belongs.'],['“Blue Ridge Cabin Home”, Flatt & Scruggs','Ionian sunshine in the bluegrass tradition.'],['“Here Comes the Sun”, The Beatles','Relief, warmth returning. Textbook Ionian emotion.']],
     charTip:'The 4th wants to fall to the 3rd. Land on it over the IV and V chords, and only pass through it over the I.',
     progs:[
-      {name:'Front porch', bars:'1 | 1 | 4 | 4 | 1 | 1 | 5 | 1', feels:'bg ng gy rk jb bl', note:'I, IV and V. The IV chord is where the 4th lives.'},
-      {name:'Fifties', bars:'1 | 6 | 4 | 5', feels:'sl rk jb ng mt bl', note:'The I–vi–IV–V loop.'},
-      {name:'Four chords', bars:'1 | 5 | 6 | 4', feels:'rk jb ng sl mt', note:'Same four chords, reordered so it never quite stops.'},
+      {name:'Front porch', bars:'1 | 1 | 4 | 4 | 1 | 1 | 5 | 1', feels:'bg ng gy rk jb bl ct', note:'I, IV and V. The IV chord is where the 4th lives.'},
+      {name:'Fifties', bars:'1 | 6 | 4 | 5', feels:'sl rk jb ng mt bl ct rg', note:'The I–vi–IV–V loop.'},
+      {name:'Four chords', bars:'1 | 5 | 6 | 4', feels:'rk jb ng sl mt ct rg', note:'Same four chords, reordered so it never quite stops.'},
       {name:'Two-five-one', bars:'2 | 5 | 1 | 1', feels:'jz gy sl fk', note:'The cadence that defines a major key.'},
       {name:'Turnaround', bars:'1 6 | 2 5 | 1 6 | 2 5', feels:'jz gy sl fk', note:'Two beats per chord, round and round.'},
-      {name:'Walk up', bars:'1 | 2 | 3 | 4 | 1 | 2 | 5 | 1', feels:'bg ng jb', note:'Up the scale by step to the IV, then home through the V.'},
-      {name:'Plagal vamp', bars:'1 | 4 | 1 | 4', feels:'fk sl jb rk mt bl', note:'Just I and IV. The 4th of the key is the root of the second chord.'},
+      {name:'Walk up', bars:'1 | 2 | 3 | 4 | 1 | 2 | 5 | 1', feels:'bg ng jb ct', note:'Up the scale by step to the IV, then home through the V.'},
+      {name:'Plagal vamp', bars:'1 | 4 | 1 | 4', feels:'fk sl jb rk mt bl ct rg', note:'Just I and IV. The 4th of the key is the root of the second chord.'},
       {name:'Rhythm turn', bars:'1 6 | 2 5 | 3 6 | 2 5', feels:'jz gy', note:'The iii chord stands in for the I in bar 3.'},
-      {name:'Fiddle tune', bars:'1 | 1 | 5 | 5 | 1 | 4 | 5 | 1', feels:'bg ng gy', note:'Eight bars, three chords.'},
-      {name:'Four on top', bars:'1 | 1 4 | 1 | 5 4', feels:'rk jb fk mt bl', note:'Quick IV chords on the back half of bars 2 and 4.'},
+      {name:'Fiddle tune', bars:'1 | 1 | 5 | 5 | 1 | 4 | 5 | 1', feels:'bg ng gy ct', note:'Eight bars, three chords.'},
+      {name:'Four on top', bars:'1 | 1 4 | 1 | 5 4', feels:'rk jb fk mt bl ct rg', note:'Quick IV chords on the back half of bars 2 and 4.'},
       {name:'Power anthem', bars:'1 | 5 | 4 | 5', feels:'mt', note:'I, V and IV. Major-key metal lives on these three.'},
       {name:'Gallop home', bars:'1 | 1 | 4 | 5 | 1 | 1 | 6 | 5', feels:'mt', note:'Eight bars. The vi in bar 7 is the only shadow.'},
       {name:'Major twelve', bars:'1 | 1 | 1 | 1 | 4 | 4 | 1 | 1 | 5 | 4 | 1 | 5', feels:'bl', note:'The twelve-bar form on I, IV and V. The last bar turns it round.'}
@@ -1021,14 +1021,14 @@ const MODES = [
     charTip:'The ♭2 sits a half step above the root. Lean on it, then let it fall home. The ♭II chord is the same move in harmony.',
     tonic:{jazz:['susb9','m7']},
     progs:[
-      {name:'Spanish steps', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk mt bl', note:'Tonic and the chord a half step above it. This is the whole sound.'},
+      {name:'Spanish steps', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'Tonic and the chord a half step above it. This is the whole sound.'},
       {name:'Climb and fall', bars:'1 | b2 | b3 | b2', feels:'rk jb ng bg gy fk mt', note:'Up two chords and back down through the ♭II.'},
-      {name:'Drop from four', bars:'4 | b3 | b2 | 1', feels:'bg ng rk jb gy sl mt bl', note:'Four chords falling by step to the tonic.'},
-      {name:'Over the pedal', bars:'1 | b2/1 | 1 | b2/1', feels:'fk sl jz jb rk ng mt', note:'Keep the tonic in the bass and move the ♭II over it.'},
-      {name:'Seven below', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng fk gy mt', note:'Down a step, then back in from the half step above.'},
-      {name:'Dark vamp', bars:'1 | 1 | b2 | b7', feels:'jz fk sl jb bl', note:'Two bars of tonic, then the two chords either side of it.'},
-      {name:'Six and two', bars:'1 | b6 | b2 | 1', feels:'sl jz gy bg rk mt bl', note:'The ♭VI sets up the ♭II.'},
-      {name:'Eight-bar storm', bars:'1 | 1 | b2 | b2 | b3 | b2 | 1 | 1', feels:'bg ng gy rk jb mt', note:'Slow harmonic rhythm. Two bars on each of the first two chords.'},
+      {name:'Drop from four', bars:'4 | b3 | b2 | 1', feels:'bg ng rk jb gy sl mt bl ct', note:'Four chords falling by step to the tonic.'},
+      {name:'Over the pedal', bars:'1 | b2/1 | 1 | b2/1', feels:'fk sl jz jb rk ng mt rg', note:'Keep the tonic in the bass and move the ♭II over it.'},
+      {name:'Seven below', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng fk gy mt ct rg', note:'Down a step, then back in from the half step above.'},
+      {name:'Dark vamp', bars:'1 | 1 | b2 | b7', feels:'jz fk sl jb bl rg', note:'Two bars of tonic, then the two chords either side of it.'},
+      {name:'Six and two', bars:'1 | b6 | b2 | 1', feels:'sl jz gy bg rk mt bl ct rg', note:'The ♭VI sets up the ♭II.'},
+      {name:'Eight-bar storm', bars:'1 | 1 | b2 | b2 | b3 | b2 | 1 | 1', feels:'bg ng gy rk jb mt ct', note:'Slow harmonic rhythm. Two bars on each of the first two chords.'},
       {name:'Sus and settle', bars:'1 | 1 | b2 | 1', feels:'jz sl fk', note:'Three bars of tonic colour around one bar of ♭II.'},
       {name:'Half-step chug', bars:'1 | 1 | 1 | b2', feels:'mt', note:'Three bars of tonic, then one bar a half step up. The oldest move in metal.'},
       {name:'Stab and return', bars:'1 | 1 b2 | 1 | b3 b2', feels:'mt', note:'Quick hits on the back half of bars 2 and 4.'},
@@ -1046,14 +1046,14 @@ const MODES = [
     charTip:'The ♯4 is the one note a major scale does not have. Hold it over the I chord and it floats. The major II chord carries it in the harmony.',
     tonic:{jazz:['maj7#11'], funk:['maj7#11','maj7'], soul:['maj7#11','maj7']},
     progs:[
-      {name:'Float', bars:'1 | 2 | 1 | 2', feels:'bg ng fk sl jb jz gy rk mt bl', note:'I and the major chord a whole step above it. This is the Lydian vamp.'},
+      {name:'Float', bars:'1 | 2 | 1 | 2', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'I and the major chord a whole step above it. This is the Lydian vamp.'},
       {name:'Over the pedal', bars:'1 | 2/1 | 1 | 2/1', feels:'fk sl jz jb rk ng mt', note:'The II chord over a tonic bass. Nothing sounds more Lydian.'},
-      {name:'Lift', bars:'1 | 2 | 7 | 1', feels:'jz sl fk ng jb', note:'The vii chord here is minor, a half step under the tonic.'},
-      {name:'Wide sky', bars:'1 | 1 | 2 | 2 | 1 | 1 | 5 | 2', feels:'bg ng gy rk jb mt', note:'Ends on the II, so the loop keeps hanging.'},
-      {name:'Six and two', bars:'1 | 6 | 2 | 1', feels:'sl rk jb bg ng gy jz bl', note:'A minor vi before the bright II.'},
-      {name:'Stair', bars:'1 | 2 | 3 | 2', feels:'rk jb ng fk bg gy mt', note:'Up three chords by step and back one.'},
-      {name:'Dream vamp', bars:'1 | 1 | 2 | 6', feels:'jz fk sl bl', note:'Two bars to let the tonic ring.'},
-      {name:'Five drop', bars:'1 | 5 | 2 | 1', feels:'bg rk gy ng jb mt bl', note:'The V is a plain major chord here, with no pull back to I.'},
+      {name:'Lift', bars:'1 | 2 | 7 | 1', feels:'jz sl fk ng jb rg', note:'The vii chord here is minor, a half step under the tonic.'},
+      {name:'Wide sky', bars:'1 | 1 | 2 | 2 | 1 | 1 | 5 | 2', feels:'bg ng gy rk jb mt ct', note:'Ends on the II, so the loop keeps hanging.'},
+      {name:'Six and two', bars:'1 | 6 | 2 | 1', feels:'sl rk jb bg ng gy jz bl ct rg', note:'A minor vi before the bright II.'},
+      {name:'Stair', bars:'1 | 2 | 3 | 2', feels:'rk jb ng fk bg gy mt ct', note:'Up three chords by step and back one.'},
+      {name:'Dream vamp', bars:'1 | 1 | 2 | 6', feels:'jz fk sl bl rg', note:'Two bars to let the tonic ring.'},
+      {name:'Five drop', bars:'1 | 5 | 2 | 1', feels:'bg rk gy ng jb mt bl ct', note:'The V is a plain major chord here, with no pull back to I.'},
       {name:'Bright wall', bars:'1 | 1 | 2 | 2', feels:'mt', note:'Two bars each. Put the ♯4 in the riff over the tonic: a power chord cannot say it for you.'},
       {name:'Bright eight', bars:'1 | 1 | 2 | 2 | 1 | 1 | 5 | 2', feels:'bl', note:'Eight bars: the major II does the job the IV does in a blues.'}
     ],
@@ -1071,17 +1071,17 @@ const MODES = [
     tonic:{jazz:['13','7sus4','9']},
     /* The first seven progressions and the first two licks come from the Halo Music Studio lesson "Mixolydian: A Deep Dive". */
     progs:[
-      {name:'The Classic Mixolydian Roll', bars:'1 | b7 | 4 | 1', feels:'bg ng fk sl jb jz gy rk mt bl', note:'Open, rolling, front-porch energy.'},
-      {name:'The Two-Chord Vamp', bars:'1 | b7 | 1 | b7', feels:'bg ng fk sl jb jz gy rk mt bl', note:'Hypnotic, driving, jam-ready. This is Mixolydian stripped to its essence.'},
-      {name:'The Extended Roll', bars:'1 | b7 | 4 | b7', feels:'bg ng rk jb fk sl mt bl', note:'The ♭VII keeps coming back, pulling the progression along like a current. Great for verses.'},
-      {name:'Adding Minor Color', bars:'1 | 2 | b7 | 4', feels:'bg ng sl jb jz gy rk', note:'More emotional depth. The ii adds a touch of longing before the ♭VII to IV resolution.'},
-      {name:'The Darker Side', bars:'1 | 5 | b7 | 1', feels:'bg ng fk sl jb jz gy rk mt bl', note:'The minor v is distinctly Mixolydian. In a regular major key the V is major. Here it is softer and moodier.'},
+      {name:'The Classic Mixolydian Roll', bars:'1 | b7 | 4 | 1', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'Open, rolling, front-porch energy.'},
+      {name:'The Two-Chord Vamp', bars:'1 | b7 | 1 | b7', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'Hypnotic, driving, jam-ready. This is Mixolydian stripped to its essence.'},
+      {name:'The Extended Roll', bars:'1 | b7 | 4 | b7', feels:'bg ng rk jb fk sl mt bl ct rg', note:'The ♭VII keeps coming back, pulling the progression along like a current. Great for verses.'},
+      {name:'Adding Minor Color', bars:'1 | 2 | b7 | 4', feels:'bg ng sl jb jz gy rk ct', note:'More emotional depth. The ii adds a touch of longing before the ♭VII to IV resolution.'},
+      {name:'The Darker Side', bars:'1 | 5 | b7 | 1', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'The minor v is distinctly Mixolydian. In a regular major key the V is major. Here it is softer and moodier.'},
       {name:'Diminished walk-up', bars:'1 | 2 | 3 | 4', feels:'bg ng jb gy jz', note:'Listen to the bass walk up step by step. The diminished iii is a passing chord into the IV.'},
       {name:'Half-diminished colour', bars:'1 | 3 | 4 | b7', feels:'jz sl fk ng', note:'The iii adds a moment of dark tension before the brightness of the IV and the ♭VII.'},
-      {name:'Old-time', bars:'1 | 1 | b7 | b7 | 1 | 1 | b7 | 1', feels:'bg ng gy rk mt', note:'An eight-bar fiddle-tune shape on two chords.'},
+      {name:'Old-time', bars:'1 | 1 | b7 | b7 | 1 | 1 | b7 | 1', feels:'bg ng gy rk mt ct', note:'An eight-bar fiddle-tune shape on two chords.'},
       {name:'Over the pedal', bars:'1 | b7/1 | 4/1 | 1', feels:'jb rk ng fk jz sl mt', note:'The bass stays on the tonic under all four bars.'},
-      {name:'One-chord groove', bars:'1 | 1 | 1 | 4', feels:'fk sl jz jb bl', note:'Three bars on the dominant tonic.'},
-      {name:'Long jam', bars:'1 | 1 | 4 | 4 | 1 | 1 | b7 | 4', feels:'jb bg ng rk gy mt bl', note:'Eight bars that end away from home.'},
+      {name:'One-chord groove', bars:'1 | 1 | 1 | 4', feels:'fk sl jz jb bl rg', note:'Three bars on the dominant tonic.'},
+      {name:'Long jam', bars:'1 | 1 | 4 | 4 | 1 | 1 | b7 | 4', feels:'jb bg ng rk gy mt bl ct rg', note:'Eight bars that end away from home.'},
       {name:'Flat-seven hammer', bars:'1 | 1 | b7 | b7', feels:'mt', note:'Two bars each on the tonic and the chord a whole step below it.'},
       {name:'Mixolydian twelve', bars:'1 | 1 | 1 | 1 | 4 | 4 | 1 | 1 | 5 | 4 | 1 | 1', feels:'bl', note:'The twelve-bar blues inside the mode: the I is a dominant chord, the v is minor.'},
       {name:'Quick change', bars:'1 | 4 | 1 | 1 | 4 | 4 | 1 | 1 | 5 | 4 | 1 | 5', feels:'bl', note:'Twelve bars with the IV arriving early, in bar 2.'}
@@ -1099,15 +1099,15 @@ const MODES = [
     listen:[['“Man of Constant Sorrow”','Deep Aeolian weight. The melody descends and aches.'],['“O Death”, Ralph Stanley (unaccompanied)','Aeolian stripped to the bone.'],['“All Along the Watchtower”, Hendrix / Dylan','Aeolian urgency and power.'],['“Stairway to Heaven” (intro and verse), Led Zeppelin','Classic Aeolian mood.']],
     charTip:'The ♭6 is a half step above the 5th and pulls down into it. The ♭VI and iv chords both carry it.',
     progs:[
-      {name:'Minor fall', bars:'1 | b6 | b7 | 1', feels:'bg ng fk sl jb jz gy rk mt bl', note:'Down to the ♭VI, then step back up home.'},
-      {name:'Epic', bars:'1 | b6 | b3 | b7', feels:'rk jb ng bg sl mt', note:'Four chords, each one a brighter major than the last.'},
-      {name:'Four and one', bars:'1 | 4 | 1 | 4', feels:'fk sl jz gy bg jb bl', note:'Minor i to minor iv. The iv is what separates this from Dorian.'},
-      {name:'Down the stairs', bars:'1 | b7 | b6 | b7', feels:'rk jb fk bg ng mt', note:'Down two steps and back up one.'},
+      {name:'Minor fall', bars:'1 | b6 | b7 | 1', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'Down to the ♭VI, then step back up home.'},
+      {name:'Epic', bars:'1 | b6 | b3 | b7', feels:'rk jb ng bg sl mt ct', note:'Four chords, each one a brighter major than the last.'},
+      {name:'Four and one', bars:'1 | 4 | 1 | 4', feels:'fk sl jz gy bg jb bl ct rg', note:'Minor i to minor iv. The iv is what separates this from Dorian.'},
+      {name:'Down the stairs', bars:'1 | b7 | b6 | b7', feels:'rk jb fk bg ng mt rg', note:'Down two steps and back up one.'},
       {name:'Soft two-five', bars:'2 | 5 | 1 | 1', feels:'jz gy sl', note:'A minor ii–v–i with every note inside the mode. No leading tone.'},
       {name:'With the leading tone', bars:'1 | 4 | 5:7 | 1', feels:'gy jz sl', note:'The V7 in bar 3 borrows a leading tone from harmonic minor. One bar outside, then home.'},
-      {name:'Lament', bars:'1 | 1 | 4 | 4 | b6 | b7 | 1 | 1', feels:'bg ng gy rk jb mt bl', note:'Eight bars with a slow climb back in bars 5 and 6.'},
-      {name:'Six-four vamp', bars:'1 | 1 | b6 | 4', feels:'fk sl jz jb bl', note:'Both moving chords carry the ♭6.'},
-      {name:'Minor five', bars:'1 | 5 | 4 | 1', feels:'bg ng rk gy fk mt bl', note:'All three chords are minor.'},
+      {name:'Lament', bars:'1 | 1 | 4 | 4 | b6 | b7 | 1 | 1', feels:'bg ng gy rk jb mt bl ct rg', note:'Eight bars with a slow climb back in bars 5 and 6.'},
+      {name:'Six-four vamp', bars:'1 | 1 | b6 | 4', feels:'fk sl jz jb bl rg', note:'Both moving chords carry the ♭6.'},
+      {name:'Minor five', bars:'1 | 5 | 4 | 1', feels:'bg ng rk gy fk mt bl ct rg', note:'All three chords are minor.'},
       {name:'Gallop', bars:'1 | 1 | b6 | b7', feels:'mt', note:'Two bars of tonic, then ♭VI and ♭VII climbing back to it.'},
       {name:'Six, seven, one', bars:'b6 | b7 | 1 | 1', feels:'mt', note:'Starts away from home and lands on it.'},
       {name:'Minor twelve', bars:'1 | 1 | 1 | 1 | 4 | 4 | 1 | 1 | b6 | 5 | 1 | 1', feels:'bl', note:'The minor blues: ♭VI down to the minor v in bars 9 and 10.'}
@@ -1123,13 +1123,13 @@ const MODES = [
     listen:[['“Enter Sandman”, Metallica','Locrian intervals in the riff. That ♭5 does the heavy lifting.'],['“YYZ”, Rush','Touches Locrian territory with rhythmic complexity.']],
     charTip:'The ♭5 takes away the stable fifth, so the tonic chord is diminished. Treat the root as a place you visit, not a place you rest.',
     progs:[
-      {name:'Half step up', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk mt bl', note:'A diminished tonic and the major chord a half step above it.'},
-      {name:'Tritone', bars:'1 | b5 | 1 | b5', feels:'bg ng fk sl jb jz gy rk mt bl', note:'Tonic to the chord a tritone away, the least settled move there is.'},
-      {name:'Circle of tension', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng gy fk mt', note:'Leaves by step and returns from the half step above.'},
+      {name:'Half step up', bars:'1 | b2 | 1 | b2', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'A diminished tonic and the major chord a half step above it.'},
+      {name:'Tritone', bars:'1 | b5 | 1 | b5', feels:'bg ng fk sl jb jz gy rk mt bl ct rg', note:'Tonic to the chord a tritone away, the least settled move there is.'},
+      {name:'Circle of tension', bars:'1 | b7 | b2 | 1', feels:'rk jb bg ng gy fk mt ct', note:'Leaves by step and returns from the half step above.'},
       {name:'Over the pedal', bars:'1 | b2/1 | b5/1 | b2/1', feels:'jz fk sl jb rk ng mt', note:'Hold the tonic in the bass. Only the chords above it move.'},
-      {name:'Minor third up', bars:'1 | b3 | b2 | 1', feels:'bg ng rk gy sl jz mt bl', note:'The ♭iii is the first stable-sounding chord you meet.'},
-      {name:'Eight bars, no rest', bars:'1 | 1 | b2 | b2 | b5 | b5 | b2 | 1', feels:'bg ng gy rk jb mt', note:'Two bars on each chord, and none of them resolves.'},
-      {name:'Half-diminished vamp', bars:'1 | 1 | 4 | b2', feels:'jz sl fk bl', note:'Two bars to sit inside the tonic chord.'},
+      {name:'Minor third up', bars:'1 | b3 | b2 | 1', feels:'bg ng rk gy sl jz mt bl ct rg', note:'The ♭iii is the first stable-sounding chord you meet.'},
+      {name:'Eight bars, no rest', bars:'1 | 1 | b2 | b2 | b5 | b5 | b2 | 1', feels:'bg ng gy rk jb mt ct', note:'Two bars on each chord, and none of them resolves.'},
+      {name:'Half-diminished vamp', bars:'1 | 1 | 4 | b2', feels:'jz sl fk bl rg', note:'Two bars to sit inside the tonic chord.'},
       {name:'Tritone chug', bars:'1 | 1 | b5 | b2', feels:'mt', note:'Two bars on the unstable tonic, then the tritone and the half step above home.'},
       {name:'Uneasy eight', bars:'1 | 1 | b5 | b5 | 1 | 1 | b2 | 1', feels:'bl', note:'Eight bars that never find a resting chord.'}
     ],
@@ -1176,7 +1176,9 @@ const PALETTE = {
   gypsy:[{maj7:['6','69'], '7':['7','9'], m7:['m6','m7','m'], m7b5:['m7b5']}],
   rock:[{maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}, {maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}],
   metal:[{maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}, {maj7:['5'], '7':['5'], m7:['5'], m7b5:['dim']}, {maj7:[''], '7':[''], m7:['m'], m7b5:['dim']}],
-  blues:[{maj7:['6',''], '7':['9','7','13'], m7:['m7','m9'], m7b5:['m7b5']}]
+  blues:[{maj7:['6',''], '7':['9','7','13'], m7:['m7','m9'], m7b5:['m7b5']}],
+  country:[{maj7:['','6'], '7':['','7'], m7:['m','m7'], m7b5:['dim']}],
+  jamaica:[{maj7:['','maj7'], '7':['','7'], m7:['m','m7'], m7b5:['m7b5']}]
 };
 
 /* Feels. progs, licks, sixth and dress are the hand-written Dorian set; patterns are scale-step licks used for
@@ -1414,6 +1416,55 @@ const STYLES = [
       {name:'Box with the 6th', feel:'shuffle eighths', tab:'3.5 3.7 2.5 2.7 2.8 2.7 2.5 3.7 | 3.5 4.7 4.4 4.7~'},
       {name:'Bend to the 6th', feel:'shuffle eighths, slow bends', tab:'2.5b 2.5 1.5 2.8 2.5b 2.5 3.7 3.5 | 4.7 3.5 4.7~'},
       {name:'Boogie on the low strings', feel:'shuffle eighths, palm on the bridge', tab:'(6.5,5.7) (6.5,5.7) (6.5,5.9) (6.5,5.7) | (5.5,4.7) (5.5,4.7) (5.5,4.9) (5.5,4.7)~'}
+    ]},
+
+  /* Country, written 2026-12-04 (first draft: Ryan's ear is the judge). Triads with a walking bass note under them; the band
+     tracks deal out train beat, two-beat, shuffle, Bakersfield, outlaw, a 12/8 ballad and country rock. */
+  {id:'country', name:'Country', sub:'boom-chick',
+    code:'ct', lickFeel:'straight eighths, snapped',
+    voicingAny:'Open-position triads, with a 6th or a plain 7th for colour where the mode offers one. Bass note first, then the strum.',
+    patterns:[{name:'Bass walk-up', steps:'0 1 2 3 | 3 4 5 7~'},{name:'Snap run', steps:'7 9 10 9 7 6 5 6 | 7 8 9 7~'},{name:'Rolling thirds', steps:'7 9 8 10 9 11 10 12 | 11 9 7~'}],
+    tempo:'Train beat, two-beat or shuffle · 62–132 bpm',
+    count:8, pat:'B . D U B . D U',
+    hand:'Bass note on 1 and 3, the root and then the fifth, with a short down-up strum between. Rest the palm on the bridge for the verse and lift it for the chorus.',
+    voicing:'Open minor triads for the i and a plain major IV. Walk the bass up through the mode into each new chord.',
+    sixth:'The 6th is the third of the major IV chord. Slide into it from a fret below when the IV arrives, the way a steel player would.',
+    progs:[
+      {name:'Lonesome road', bars:'1:m | 1:m | 4: | 4: | 1:m | 1:m | b7: | 1:m', note:'Eight bars. The major IV in bars 3 and 4 is the Dorian colour.'},
+      {name:'Train song', bars:'1:m | 1:m | b7: | b7: | 1:m | 4: | b7: | 1:m', note:'Long stretches on one chord, then a quick turn home. Built for the train beat.'},
+      {name:'Outlaw vamp', bars:'1:m | 4: | 1:m | 4:', note:'Two chords, a bar each: minor i to major IV and back.'},
+      {name:'Walk to the three', bars:'1:m | b3: | 4: | 1:m', note:'Up to the ♭III, on to the IV, then home.'},
+      {name:'Honky-tonk turn', bars:'1:m | 4: | 1:m | 5:m | 1:m | 4: | b7: | 1:m', note:'The minor v in bar 4 where a V7 would be. No leading tone anywhere.'}
+    ],
+    licks:[
+      {name:'Sixths down the neck', feel:'straight eighths, two strings at once', tab:'(3.11,1.10) (3.11,1.10) (3.9,1.8) (3.9,1.8) (3.7,1.7) (3.7,1.7) (3.5,1.5)~'},
+      {name:'Snap run', feel:'straight eighths, snapped', tab:'4.7 3.5 3.7 3.5 4.7 4.5 4.4 4.5 | 4.7 3.4 3.5 4.7~'},
+      {name:'Walk-up to the IV', feel:'straight quarters, low strings', tab:'6.5 6.7 6.8 5.5 | 5.5 5.7 5.9 4.7~'}
+    ]},
+
+  /* Reggae, written 2026-12-04 (first draft: Ryan's ear is the judge). Counted slow: the chop on every "and", the drop on
+     two and four. The band tracks deal out one drop, rockers, steppers, rocksteady and ska. */
+  {id:'jamaica', name:'Reggae', sub:'one drop',
+    code:'rg', lickFeel:'laid back, short notes',
+    voicingAny:'Three-note shapes on the top three strings, cut short. Triads first, a 7th where the mode offers one.',
+    patterns:[{name:'Riddim line', steps:'0 0 4 3 | 5 4 0~'},{name:'Triad climb', steps:'7 9 11 9 8 10 12 10 | 7~'},{name:'Sing it back', steps:'11 12 13 12 11 10 9 10 | 11~'}],
+    tempo:'One drop, rockers, steppers or ska · 68–84 bpm, ska 120',
+    count:8, pat:'. D . D . D . D',
+    hand:'Chop the chord on the “and” of every beat and choke it at once with the fretting hand. Leave beat one empty.',
+    voicing:'Minor triads on the top three strings for the i; the IV stays major. Keep every chord short.',
+    sixth:'The 6th is the third of the major IV. In a bass-style line, save it for the last note before the IV arrives.',
+    progs:[
+      {name:'Two-chord riddim', bars:'1:m | 4: | 1:m | 4:', note:'Minor i to major IV, a bar each. The Dorian riddim.'},
+      {name:'Roots vamp', bars:'1:m | 1:m | 4: | 4:', note:'Two bars on each chord. Room for the bass to sing.'},
+      {name:'Step up, step back', bars:'1:m | 2:m | 1:m | 2:m', note:'Two minor chords a whole step apart. The ii is the chord that holds the 6th.'},
+      {name:'Seven below', bars:'1:m | b7: | 1:m | b7:', note:'Down a whole step to the ♭VII and back.'},
+      {name:'Rocksteady eight', bars:'1:m | 1:m | 4: | 4: | 1:m | 1:m | b7: | 4:', note:'Eight bars. The ♭VII in bar 7 leans back into the IV.'},
+      {name:'Lovers turn', bars:'1:m7 | 4: | b3:maj7 | 4:', note:'A softer shape: the ♭III major 7 between two major IV chords.'}
+    ],
+    licks:[
+      {name:'Bass-line lead', feel:'eighths with rests, low strings', tab:'6.5 6.5 5.7 5.5 | 5.9 5.7 6.5~'},
+      {name:'Bubble arpeggio', feel:'straight eighths, short', tab:'3.5 2.5 1.5 2.5 3.7 2.7 1.5 2.7 | 3.5 2.5 1.5~'},
+      {name:'Melodica line', feel:'laid back, let it sing', tab:'2.5 2.7 2.8 2.7 2.5 3.7 3.5 3.7 | 2.5~'}
     ]}
 ];
 
@@ -1645,7 +1696,8 @@ Object.keys(SHAPE_SRC).forEach(f=>{ SHAPES[f]={}; Object.keys(SHAPE_SRC[f]).forE
   SHAPES[f][q]=SHAPE_SRC[f][q].map(s=>{ const [ref,o]=s.split('|'); return [+ref, o.split(' ').map(x=>x==='x'?null:+x)]; }); }); });
 const FAMILIES = {
   bluegrass:['open','barre'], newgrass:['open','barre','jazz'], funk:['top','jazz','barre'], soul:['top','jazz','barre'],
-  jamband:['open','barre','jazz'], jazz:['jazz','barre'], gypsy:['jazz','barre'], rock:['open','barre','jazz'], metal:['open','barre'], blues:['open','barre','jazz']
+  jamband:['open','barre','jazz'], jazz:['jazz','barre'], gypsy:['jazz','barre'], rock:['open','barre','jazz'], metal:['open','barre'], blues:['open','barre','jazz'],
+  country:['open','barre'], jamaica:['barre','jazz']
 };
 /* One playable shape for a chord in this feel. With a capo feel the frets are counted from the capo.
    anchor = fret position to stay close to (so the chords of one progression sit near each other). */

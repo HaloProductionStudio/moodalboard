@@ -25,6 +25,8 @@ import zlib
 import numpy as np
 from scipy import signal
 
+from pedalboard import Reverb
+
 import band
 import kload
 
@@ -40,12 +42,18 @@ BANDS = {
     'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.55, -0.30),
              'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
     'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
-    'rock': {'drums': ('rock_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.62, 0.0), 'organ': ('rock_organ', 0.45, 0.30), 'piano': ('rock_piano', 0.55, -0.28)},
-    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.70, 0.0)},
-    'soul': {'drums': ('soul_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.90, 0.0), 'wurli': ('soul_wurli', 0.55, -0.25), 'organ': ('soul_organ', 0.26, 0.35),
-             'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
+    'rock': {'drums': ('rock_drums', 1.00, 0.0), 'drums80': ('rock80_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.72, 0.0),
+             'gtr': ('g_rhythmrock', 0.70, -0.60), 'gtr2': ('g_rock', 0.62, 0.60)},
+    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.70, 0.0), 'gtr': ('g_rhythmrock', 0.62, -0.70), 'gtr2': ('g_rock', 0.62, 0.70)},
+    'soul': {'drums': ('soul_drums', 1.00, 0.0), 'tamb': ('tamb', 0.34, 0.20), 'congas': ('congas', 0.40, -0.35), 'bass': ('funk_bass', 0.90, 0.0),
+             'piano': ('rock_piano', 0.46, -0.20), 'wurli': ('soul_wurli', 0.55, -0.25), 'rhodes': ('funk_rhodes', 0.30, 0.25), 'organ': ('soul_organ', 0.28, 0.35),
+             'vibes': ('vibes', 0.30, 0.30), 'guitar': ('g_funk', 0.36, 0.40), 'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
     'jamband': {'drums': ('jam_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'organ': ('jam_organ', 0.36, 0.30), 'piano': ('jam_piano', 0.48, -0.28)},
     'blues': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.55, 0.0), 'piano': ('rock_piano', 0.62, -0.25), 'organ': ('soul_organ', 0.28, 0.30)},
+    'jamaica': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.95, 0.0), 'ubass': ('jazz_bass', 0.60, 0.0), 'organ': ('jam_organ', 0.30, 0.30),
+                'piano': ('rock_piano', 0.45, -0.25), 'horns': ('funk_horns', 0.42, 0.10)},
+    'country': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.46, 0.0), 'ebass': ('rock_bass', 0.52, 0.0), 'guitar': ('ct_guitar', 0.62, -0.30),
+                'piano': ('rock_piano', 0.52, 0.28), 'pad': ('soul_strings', 0.20, 0.15), 'organ': ('soul_organ', 0.24, 0.30)},
 }
 # Some instruments are played from written pitch, not sounding pitch. The Scarbee bass sounds an octave below the key pressed
 # (as bass guitar music is written) and is silent below its low C: found 2026-12-04 when every low A came out as nothing.
@@ -59,9 +67,12 @@ SHIFT = {'funk_bass': 12, 'jazz_bass': 12, 'rock_bass': 12}     # the factory Ja
 # Feels with no entry (funk, jazz, soul) were balanced before this existed and are left as they were.
 TONE = {
     ('rock', 'drums'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8)],
-    ('rock', 'bass'): [('hp', 35), ('lows', 0.7), ('peak', 250, 2, 0.8), ('grit', 0.25)],
-    ('rock', 'organ'): [('hp', 80)],
-    ('rock', 'piano'): [('hp', 80)],
+    ('rock', 'drums80'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8)],
+    ('rock', 'bass'): [('hp', 35), ('lows', 0.8), ('peak', 120, 2, 0.8), ('lp', 4000)],      # warm: round bottom, no clank
+    ('rock', 'gtr'): [('hp', 85), ('lp', 8000)],
+    ('rock', 'gtr2'): [('hp', 85), ('lp', 8000)],
+    ('metal', 'gtr'): [('hp', 90), ('peak', 240, -2, 1.0), ('peak', 750, -3, 0.8), ('peak', 6000, 3, 0.8), ('lp', 10000)],
+    ('metal', 'gtr2'): [('hp', 90), ('peak', 240, -2, 1.0), ('peak', 750, -3, 0.8), ('peak', 6000, 3, 0.8), ('lp', 10000)],
     ('metal', 'drums'): [('hp', 75), ('lows', 0.28), ('peak', 340, -5, 1.0), ('peak', 3600, 4, 0.8), ('peak', 7200, 3, 0.8)],
     ('metal', 'bass'): [('hp', 60), ('lows', 0.7), ('lp', 7500), ('peak', 300, -3, 1.0), ('peak', 2500, 3, 0.8), ('grit', 0.45)],
     ('blues', 'drums'): [('hp', 40), ('lows', 0.7), ('peak', 3500, 2, 0.8)],
@@ -71,11 +82,58 @@ TONE = {
     ('jamband', 'drums'): [('hp', 40), ('lows', 0.6), ('peak', 3500, 2, 0.8)],
     ('jamband', 'organ'): [('hp', 80)],
     ('jamband', 'piano'): [('hp', 80)],
+    ('soul', 'guitar'): [('hp', 150)],
+    ('soul', 'vibes'): [('hp', 200)],
+    ('soul', 'tamb'): [('hp', 400)],
+    ('soul', 'congas'): [('hp', 100)],
+    ('soul', 'piano'): [('hp', 100)],
+    ('jamaica', 'drums'): [('hp', 40), ('lows', 0.8), ('peak', 3500, 2, 0.8)],
+    ('jamaica', 'bass'): [('hp', 35), ('lp', 700)],                    # thick, the highs rolled right off
+    ('jamaica', 'ubass'): [('hp', 40)],
+    ('jamaica', 'organ'): [('hp', 100)],
+    ('jamaica', 'piano'): [('hp', 150)],
+    ('country', 'drums'): [('hp', 40), ('lows', 0.7), ('peak', 3500, 2, 0.8)],
+    ('country', 'bass'): [('hp', 40)],
+    ('country', 'ebass'): [('hp', 40), ('lows', 0.8)],
+    ('country', 'guitar'): [('hp', 90), ('peak', 6000, 3, 0.7)],
+    ('country', 'piano'): [('hp', 100)],
+    ('country', 'pad'): [('hp', 150)],
+    ('country', 'organ'): [('hp', 100)],
 }
-MASTER_HP = {'metal': 45, 'rock': 30, 'blues': 30, 'jamband': 30}     # the whole mix is filtered under this (Hz)
+MASTER_HP = {'metal': 45, 'rock': 30, 'blues': 30, 'jamband': 30, 'country': 30, 'jamaica': 30, 'soul': 30}     # the whole mix is filtered under this (Hz)
 # Feels whose families are dealt out in turn down each mood's list of charts (so every mood gets the full variety), rather than
 # picked from the chart's name. Feels bounced before this existed keep the old way so their files still match.
-SPREAD = {'rock', 'metal', 'blues'}
+SPREAD = {'rock', 'metal', 'blues', 'country', 'jamaica'}
+# The room each family is mixed in, where the research names one (../RESEARCH-soul.md, -country-roots.md, -rock-metal.md).
+#   verb: (size of the space 0-1, how much of it is heard); dry: the parts kept out of it (a bass is never sent to an echo chamber);
+#   presence: a lift at 5 kHz in dB (Motown mixed bright for radio); lp: roll the top off above this (Stax and Hi are dark);
+#   width: 1 = as panned, 0 = mono (the 1960s rooms were mixed in mono); gain: per-part level changes for this family only.
+FAMILY_MIX = {
+    ('soul', 0): {'verb': (0.45, 0.28), 'dry': ('bass',), 'presence': 2.0, 'width': 0.6, 'gain': {'bass': 1.1}},
+    ('soul', 1): {'verb': (0.30, 0.14), 'dry': ('bass',), 'lp': 9000, 'width': 0.5},
+    ('soul', 2): {'verb': (0.50, 0.24), 'dry': ('bass', 'drums')},
+    ('soul', 3): {'verb': (0.15, 0.07), 'dry': ('bass',), 'lp': 8000, 'width': 0.5, 'gain': {'drums': 1.0}},
+    ('soul', 4): {'verb': (0.55, 0.24), 'dry': ('bass',)},
+    ('soul', 5): {'verb': (0.50, 0.24), 'dry': ('bass', 'drums')},
+    ('rock', 0): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},
+    ('rock', 1): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},
+    ('rock', 4): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},
+    ('rock', 2): {'verb': (0.55, 0.24), 'dry': ('bass', 'gtr', 'gtr2')},
+    ('rock', 3): {'verb': (0.55, 0.24), 'dry': ('bass', 'gtr', 'gtr2')},
+    ('rock', 5): {'verb': (0.55, 0.24), 'dry': ('bass', 'gtr', 'gtr2')},
+    ('jamaica', 0): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('jamaica', 1): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('jamaica', 2): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('jamaica', 3): {'verb': (0.40, 0.14), 'dry': ('bass',), 'width': 0.7},
+    ('jamaica', 4): {'verb': (0.40, 0.18), 'dry': ('ubass',), 'width': 0.5},
+    ('country', 0): {'verb': (0.45, 0.20), 'dry': ('bass', 'ebass')},
+    ('country', 1): {'verb': (0.45, 0.22), 'dry': ('bass', 'ebass'), 'width': 0.7},
+    ('country', 2): {'verb': (0.45, 0.22), 'dry': ('bass', 'ebass'), 'width': 0.7},
+    ('country', 3): {'verb': (0.20, 0.08), 'dry': ('bass', 'ebass')},
+    ('country', 4): {'verb': (0.40, 0.14), 'dry': ('bass', 'ebass', 'drums')},
+    ('country', 5): {'verb': (0.55, 0.26), 'dry': ('bass', 'ebass')},
+    ('country', 6): {'verb': (0.35, 0.14), 'dry': ('bass', 'ebass')},
+}
 LOUD = 0.16                                    # average level of the finished mix (about -16 dB), before the peaks are rounded off
 
 
@@ -122,18 +180,36 @@ def playing_level(a):
     return float(np.sqrt((a[:, on] ** 2).mean())) if on.any() else 0.0
 
 
-def mixdown(stems, feel):
-    """stems = {part: (2, n) array}. Balance by level, sum, bring up to a sensible loudness and round the peaks off."""
+def mixdown(stems, feel, fam=0):
+    """stems = {part: (2, n) array}. Balance by level, sum, put the band in its room, bring it up to a sensible loudness
+    and round the peaks off."""
     n = max(a.shape[1] for a in stems.values())
     mix = np.zeros((2, n))
+    room = FAMILY_MIX.get((feel, fam), {})
+    send = np.zeros((2, n))
     stems = {name: tone(a, TONE[(feel, name)]) if (feel, name) in TONE else a for name, a in stems.items()}
-    ref = playing_level(stems['drums'])
+    ref = playing_level(stems['drums'] if 'drums' in stems else stems['drums80'])
     for name, a in stems.items():
         patch, level, pan = BANDS[feel][name]
-        g = level * ref / max(playing_level(a), 1e-9)
+        g = level * room.get('gain', {}).get(name, 1.0) * ref / max(playing_level(a), 1e-9)
         left, right = min(1.0, 1.0 - pan), min(1.0, 1.0 + pan)
         mix[0, :a.shape[1]] += a[0] * g * left
         mix[1, :a.shape[1]] += a[1] * g * right
+        if 'verb' in room and name not in room.get('dry', ()):
+            send[0, :a.shape[1]] += a[0] * g * left
+            send[1, :a.shape[1]] += a[1] * g * right
+    if 'verb' in room:
+        size, amount = room['verb']
+        wet = np.asarray(Reverb(room_size=size, damping=0.55, wet_level=1.0, dry_level=0.0, width=1.0)(send.astype(np.float32), SR), dtype=np.float64)
+        wet = signal.sosfilt(signal.butter(2, 250, btype='high', fs=SR, output='sos'), wet, axis=1)      # no low end in the echo
+        mix += amount * wet
+    if 'width' in room:
+        mid, side = (mix[0] + mix[1]) / 2, (mix[0] - mix[1]) / 2 * room['width']
+        mix = np.stack([mid + side, mid - side])
+    if 'presence' in room:
+        mix = signal.sosfilt(peaking(5000, room['presence'], 0.7), mix, axis=1)
+    if 'lp' in room:
+        mix = signal.sosfilt(signal.butter(2, room['lp'], btype='low', fs=SR, output='sos'), mix, axis=1)
     if feel in MASTER_HP:
         mix = signal.sosfilt(signal.butter(2, MASTER_HP[feel], btype='high', fs=SR, output='sos'), mix, axis=1)
     mix *= LOUD / max(rms(mix), 1e-9)
@@ -158,6 +234,8 @@ def play_chart(players, feel, bars, key_pc, mode_semis, variant=0):
     n = 2 * one + SR                                           # two passes and a second of ring-out
     stems, problems = {}, []
     for name, plugin in players.items():
+        if not parts[name]:
+            continue                                           # this instrument is not in this chart's line-up
         patch = BANDS[feel][name][0]
         up = SHIFT.get(patch, 0)
         msgs = [(bytes([0xB0, 123, 0]), 0.0)]                  # all notes off: nothing hangs over from the chart before
@@ -176,7 +254,7 @@ def play_chart(players, feel, bars, key_pc, mode_semis, variant=0):
             problems.append('%s: %d notes made no sound' % (name, mute))
         stems[name] = a
     kload.pump(0.3)
-    mix = mixdown(stems, feel)
+    mix = mixdown(stems, feel, band.family(feel, variant)['index'])
     loop = mix[:, one:2 * one].copy()                          # the second time through
     # The two passes are the same performance, but a sampler never plays a note quite the same way twice, so a long bass
     # note can arrive at the bar line in a different part of its wave. The last few milliseconds are therefore blended
@@ -233,7 +311,7 @@ def write_index():
                 nbars = len(j['bars'].split('|'))
                 entries.append({'feel': feel, 'mode': j['mode'], 'key': j['key'], 'prog': j['prog'], 'file': j['file'], 'bpm': tempo, 'bars': nbars})
     os.makedirs(OUT, exist_ok=True)
-    tmp = os.path.join(OUT, 'index.json.part')
+    tmp = os.path.join(OUT, 'index.json.%d.part' % os.getpid())      # one per process: several feels can bounce at once
     with open(tmp, 'w', encoding='utf-8') as fh:
         json.dump(entries, fh, separators=(',', ':'))
     os.replace(tmp, os.path.join(OUT, 'index.json'))           # swapped in whole: the app never reads half a list

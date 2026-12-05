@@ -27,10 +27,10 @@ for feel in band.FEELS:
                         allowed |= {(key + r + i) % 12 for i in band.COMP[q]} | {(key + r) % 12, (key + r + band.chord_tones(q)[1]) % 12, (key + r + band.chord_tones(q)[2]) % 12}
                 for name, notes in parts.items():
                     total += len(notes)
-                    if not notes:
+                    if not notes and name not in band.FEELS[feel].get('sits_out', ()):
                         bad += 1
                         print('EMPTY', feel, mode['id'], chart['name'], name)
-                    if name == 'drums':
+                    if name in ('drums', 'drums80', 'tamb', 'congas', 'perc'):       # unpitched: their keys choose a sound, not a note
                         continue
                     for s, l, n, v in notes:
                         if name == 'horns' and n in (band.HORN_STACCATO, band.HORN_SUSTAIN):
@@ -39,7 +39,7 @@ for feel in band.FEELS:
                             bad += 1
                             if bad < 15:
                                 print('OUTSIDE', feel, mode['id'], chart['name'], 'key', key, name, 'beat %.2f note %d' % (s, n))
-                        if name == 'bass' and not 28 <= n <= 55:
+                        if name in ('bass', 'ebass') and not 28 <= n <= 55:
                             bad += 1
                             if bad < 15:
                                 print('RANGE', feel, mode['id'], chart['name'], 'key', key, 'bass note', n)
