@@ -134,6 +134,8 @@ Every pedal on channel A now has a band. **None of what is listed here as new ha
 
 Result of the final bounce: 4,344 loops across nine feels, about 45 minutes with eight feels bouncing side by side, no silent notes and no rough joins reported; 483 loops sampled, every one the exact length its tempo and bar count give; the app finds a loop for every chart of every channel-A pedal in every mood and key (4,344 of 4,344); the Band key was pressed in a test browser on Country, Reggae, Rock and Soul and each played.
 
+**First verdict (Ryan, 2026-12-05): "some real loud bass on this jazz track".** Measured: the Jazz loops carried far more low end than the Funk mix he approved, and much of it came from the kit's bass drum, not only the upright. Both are now trimmed under 150 Hz (`TONE` for jazz in `render.py`), the bass sits lower in every Jazz feel, and all 432 Jazz loops were bounced again. Which Jazz feel he was on is not known yet. Other feels that read bass-heavy on the same measure, left alone until he hears them: the Blues shuffles, some Country and Metal feels, the Meters and Tower of Power funk houses.
+
 What changed underneath:
 
 - **A part may sit out.** Each feel lists the parts that are not in every family (`sits_out` in `band.py`), so a house has its own line-up. `render.py` skips an instrument with nothing to play.

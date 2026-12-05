@@ -346,7 +346,7 @@ def jazz_drums(chart, song, seed=11):
             p.add(t + 1.5, 0.1, SNARE, 36, loose=0.01, feel=6)
             p.add(t + 3.5, 0.1, SNARE, 62, loose=0.008, feel=5)
             if fam == MODAL:
-                p.add(t + 3.0, 0.2, KICK, 84, loose=0.006, feel=4)    # a "bomb" under the turn
+                p.add(t + 3.0, 0.2, KICK, 66, loose=0.006, feel=4)    # a "bomb" under the turn
     return p
 
 
