@@ -54,3 +54,46 @@ Google Magenta's Groove MIDI Dataset (CC BY 4.0) has only about four files label
 - The exact sticking of the Chicago double shuffle (Sam Lay, Fred Below), where Chris Layton's "rub" falls, Earl Palmer's rhumba pattern, stop-time placement.
 - Any measured long-short ratio for a blues shuffle.
 - Anything specific on several named players (Odie Payne, S.P. Leary, Willie Smith, Johnnie Johnson, Lafayette Leake, Katie Webster).
+
+---
+
+# Second pass: the bands, the instruments and the rooms (2026-12-04, deep research)
+
+Sourcing note: line-ups and recording history are well documented; part-writing beyond what is above is mostly working practice and should be checked by ear.
+
+## The houses
+
+| House | Line-up | What marks it | Feel and tempo |
+|---|---|---|---|
+| **Chess Chicago** | two guitars, amplified harmonica, piano, upright bass, drums | drums forward ("drum, drum and more drum"), bass often barely audible, the snare carries the shuffle, harp plays long horn-like lines; one-chord vamps are part of the style | double shuffle about 100 to 130; slow 12/8 at 66 to 72 (documented) |
+| **West Side** | guitar, one or two tenor saxes, piano, second guitar, bass, drums | minor twelve-bars, tremolo second guitar, sax pads, a rhumba verse breaking into a shuffle for the solo | slow minor 12/8 |
+| **Texas** | trio, or guitar, piano, bass, drums; T-Bone adds trumpet and tenor | kick on 1 and 3, bass goes root to third with passing notes at each change; ninth chords | Texas shuffle about 115 to 135; slow 12/8 at 66 |
+| **Stax (Albert King)** | guitar, Hammond or piano, rhythm guitar, electric bass, drums, trumpet, tenors, baritone | riff-led rather than twelve-bar; bass doubles the riff; a wallet taped to the snare; head arrangements | straight funk-blues about 85 to 105 |
+| **B.B. King's band** | guitar, two tenors, trumpet, piano or organ, electric bass, drums | horn riffs and punctuation; the backwards ("flat tire") shuffle; the slow minor ballad with Wurlitzer and strings | shuffle; slow minor in four |
+| **Jump / West Coast** | sax, bass, drums, piano and/or guitar; "three horns and a rhythm section" | jazz ride with a broken snare part, boogie bass, short horn riffs | about 140 to 190 |
+| **Hooker / hill country** | guitar, perhaps a second guitar, drums, often no bass | one chord, a stomp on every beat | boogie about 120 to 170 |
+| **British blues** | guitar, Hammond or piano, bass, drums, sometimes three horns | everything tracked at once, very loud guitar bleeding into the drums | shuffle, slow 12/8 |
+| **New Orleans** | piano, tenor, baritone, bass, drums | the three-three-two figure played by bass, guitar and baritone in unison; straight, not swung; right-hand triplets on the piano | about 100 to 130 |
+| **Soul-blues** | full brass and saxes, piano, guitar, bass, drums | trumpet-led hits and pads, arranged | shuffle and slow 12/8 |
+
+Forms worth adding: the minor twelve-bar (i i i i | iv iv i i | bVI V i i), the quick change, several eight-bar forms, stop-time (a hit on beat one of each bar with silence between, usually the first four bars).
+
+## Instruments and tone
+
+- **Bass:** upright into the early 1960s, then electric (Precision with flatwounds and a foam mute). Long notes when the drummer is on the ride, short notes when on the hi-hat.
+- **Piano with a bass player (documented):** stay in the middle of the keyboard; left hand plays only the third and flat seventh; right hand a stack of fourths (the same shape serves I and IV); never play the shuffle bass line. Sit an octave away from the guitar, and only one of the two drives the rhythm. Leave fills to a horn when there is one.
+- **Organ:** Hammond M3 or B3. Registrations (documented, Mike Finnigan): behind a soloist 80 3600 000; comping 88 8800 000 with the Leslie slow; rarely left on fast for long. Leslie fast for the last four bars only.
+- **Harmonica:** cross harp for Mixolydian (harp a fourth above the key), third position for Dorian and minor blues; a bullet microphone into a small driven amp.
+- **Horns:** one trumpet and a tenor or two, sometimes a baritone. The standard part is a two-bar riff repeated unchanged through the chorus; mostly unison or octaves, harmony saved for phrase ends and held notes; each change anticipated by a beat. Under a lead: nothing, then pads of third and seventh, then the riff, then shout figures.
+
+## The rooms
+
+- **Chess:** hard, edgy, voices and drums forward; slapback of roughly 100 ms; echo chamber (the bathroom and "sewer pipe" stories are lore). Mono.
+- **Sun:** mono, the whole band in one room, tape slap made between two machines.
+- **Stax:** dry close drums in a small booth, one overhead, bass, kick and snare sharing a track; "big, deep yet raw".
+- **Later records:** short plate (under a second) on most things; one microphone per amp; little or no compression.
+- Slapback in general: 60 to 250 ms with no repeats.
+
+## Leaving room for the guitarist
+
+The one documented play-along convention is Jamey Aebersold's: rhythm section only, piano and bass on opposite sides so either can be turned down, a count-off. Common complaints about backing tracks (practice, unsourced): stiff shuffles, parts that never vary, a keyboard in the guitar's register, no ending.
