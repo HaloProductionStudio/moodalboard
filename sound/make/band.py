@@ -63,7 +63,8 @@ class Song:
     def __init__(self, key_pc, mode_semis, variant=0):
         self.key = key_pc
         self.scale = {(key_pc + s) % 12 for s in mode_semis}
-        self.variant = variant        # which of a feel's beat families this chart gets (the same chart always gets the same one)
+        self.variant = variant        # the chart's own number (from its name), so the same chart always gets the same treatment
+        self.fam = 0                  # which of the feel's families (beat, tempo, swing) this chart gets; set by build()
 
     def pc(self, semis):
         return (self.key + semis) % 12
@@ -491,36 +492,64 @@ def pad(p, chart, song, low, high, vel, bars=None, lift=None, gap=0.1):
 # ---------------------------------------------------------------- rock
 # Straight eighths, big kit, the bass pumping under an organ. Three beat families; bar 4 of every sentence ends with a short fill.
 def rock_drums(chart, song, seed=21):
-    """Three families: the straight eight; the laid-back one with the hi-hat lifted off the backbeat; the kick-heavy one with ghost notes.
-    The backbeat sits late by the amounts measured on classic rock records (beat two about 1.5 percent of a beat, beat four a little less)."""
+    """Six rock feels (see FEELS['rock']['families']). The backbeat sits late by the amounts measured on classic rock records
+    (beat two about 1.5 percent of a beat, beat four a little less; more on the laid-back feel)."""
     p = Part(seed)
-    fam = song.variant % 3
-    kicks = ([0, 8, 10], [0, 7, 8, 10], [0, 3, 8, 10, 11])[fam]
+    fam = song.fam
     for b in range(len(chart)):
         t, k = b * 4.0, b % 4
         fill = k == 3
-        kit(p, t, kick=kicks, snare=[4, 12, 14] if fill else [4, 12], ghost=[7, 15] if fam == 2 and not fill else [],
-            lift=[4, 12] if fam == 1 else [], bark=[10] if fill else [2] if fam == 2 and k == 1 else [],
-            hat=8, crash=k == 0, kv=108, sv=114, late=(0.008, 0.022, 0.012)[fam])
-        if fill:
+        if fam == 0:                                                  # straight eight
+            kit(p, t, kick=[0, 8, 10], snare=[4, 12, 14] if fill else [4, 12], bark=[10] if fill else [], hat=8, crash=k == 0, kv=108, sv=114, late=0.008)
+        elif fam == 1:                                                # laid back: hat lifts off the backbeat, snare late
+            kit(p, t, kick=[0, 7, 8, 10], snare=[4, 12, 14] if fill else [4, 12], lift=[4, 12], hat=8, crash=k == 0, kv=106, sv=112, late=0.022)
+        elif fam == 2:                                                # kick heavy, with ghost notes and a hat bark
+            kit(p, t, kick=[0, 3, 8, 10, 11], snare=[4, 12, 14] if fill else [4, 12], ghost=[] if fill else [7, 15], bark=[10] if fill else [2] if k == 1 else [], hat=8, crash=k == 0, kv=110, sv=116, late=0.012)
+        elif fam == 3:                                                # tom groove: the floor tom keeps time instead of the hi-hat
+            kit(p, t, kick=[0, 4, 8, 12], snare=[4, 12], hat=None, crash=k == 0, kv=104, sv=112, late=0.008)
+            for e in range(8):
+                if not (e in (2, 6)):
+                    p.add(t + e * 0.5, 0.3, FLOOR_TOM, 92 if e % 2 == 0 else 76, loose=0.005, feel=5)
+            if fill:
+                p.add(t + 3.5, 0.2, SNARE, 108)
+        elif fam == 4:                                                # half-time shuffle: written in eighths, swung to triplets by build()
+            kit(p, t, kick=[0, 10] + ([14] if fill else []), snare=[8], hat=8, bark=[2] if k == 1 else [], crash=k == 0, kv=106, sv=116, hv=(92, 70))
+            for beat in range(4):                                     # the ghost note on the middle of each triplet
+                if not (beat == 2):
+                    p.add(t + beat + 1 / 3, 0.1, SNARE, 26, loose=0.006, feel=5)
+        else:                                                         # driving: four on the floor, hats opening on the "ands"
+            kit(p, t, kick=[0, 4, 8, 12], snare=[4, 12, 14] if fill else [4, 12], bark=[2, 6, 10, 14] if k >= 2 and not fill else [14] if not fill else [10], hat=8, crash=k == 0, kv=108, sv=114, late=0.006)
+        if fill and fam in (0, 1, 2, 5):
             p.add(t + 3.75, 0.2, KICK, 100)
     return p
 
 
 def rock_bass(chart, song, seed=22):
-    """Eighth notes on the root, the fifth or octave turning it over, a step of the mode into the next chord."""
+    """Mostly eighth notes on the root with the fifth or octave turning it over and a step of the mode into the next chord.
+    The laid-back feel leaves holes; the shuffle walks root, fifth, sixth; the tom groove sits on long notes."""
     p = Part(seed)
     sl = slots(chart)
+    fam = song.fam
     for i, (b, half, r, q, pedal) in enumerate(sl):
         t = b * 4.0 + half * 2.0
         root, third, fifth, seventh, under, nxt = bass_frame(song, sl, i)
-        line = [root, root, root, root]
-        if half == 1 or len(chart[b]) == 2:
-            line[2] = root + (12 if song.variant % 2 else fifth)
-            if nxt != root:
-                line[3] = under
-        for k, n in enumerate(line):
-            p.add(t + k * 0.5, 0.42, n, 104 if k == 0 else 92, loose=0.004, feel=5)
+        turn = half == 1 or len(chart[b]) == 2
+        if fam == 1:                                                  # root, a hole, the push, the fifth
+            line = [(0.0, 0.9, root), (1.5, 0.45, root)] if not turn else [(0.0, 0.9, root + fifth), (1.0, 0.45, root), (1.5, 0.45, under if nxt != root else root)]
+        elif fam == 3:
+            line = [(0.0, 1.8, root)] if not turn else [(0.0, 1.3, root), (1.5, 0.45, under if nxt != root else root + fifth)]
+        elif fam == 4:                                                # shuffle: root root fifth sixth, in swung eighths
+            six = song.above(root + fifth)
+            line = [(0.0, 0.45, root), (0.5, 0.4, root), (1.0, 0.45, root + fifth), (1.5, 0.4, six)] if not turn else [(0.0, 0.45, root + (seventh if seventh != fifth else 12)), (0.5, 0.4, six), (1.0, 0.45, root + fifth), (1.5, 0.4, under if nxt != root else root)]
+        else:
+            notes = [root, root, root, root]
+            if turn:
+                notes[2] = root + (12 if song.variant % 2 else fifth)
+                if nxt != root:
+                    notes[3] = under
+            line = [(k * 0.5, 0.42, n) for k, n in enumerate(notes)]
+        for beat, length, n in line:
+            p.add(t + beat, length, n, 104 if beat == 0 else 92, loose=0.004, feel=5)
     return p
 
 
@@ -547,43 +576,50 @@ def rock_piano(chart, song, seed=24):
 
 # ---------------------------------------------------------------- metal
 # Drums and bass only: the guitar is the player's. Three families: the gallop, the thrash "skank" beat, a half-time stomp.
-METAL_STOMP = [0, 1, 3, 6, 7, 10, 13]                                 # the half-time family's kick, which the bass doubles note for note
+METAL_STOMP = [0, 1, 3, 6, 7, 10, 13]                                 # the half-time feel's kick, which the bass doubles note for note
 
 
 def metal_drums(chart, song, seed=31):
-    """Normal time, double time and half time, as metal drummers name them: the gallop (kick and bass share one long, two short),
-    the thrash "skank" (kick and snare trading eighths under an eighth-note cymbal), and the half-time stomp (snare on three only,
-    quarter-note cymbal, a syncopated kick). Even strokes, tight to the grid: nothing lazy about it."""
+    """Heavy metal as it was up to about 1990 (Ryan's ruling: New Wave of British Heavy Metal, early thrash, a touch of
+    Pantera, nothing later, so no blast beats). Five feels: the gallop, the thrash "skank", a half-time stomp, double kick,
+    and the early heavy drive. Even strokes, tight to the grid."""
     p = Part(seed)
-    fam = song.variant % 3
+    fam = song.fam
     for b in range(len(chart)):
         t, k = b * 4.0, b % 4
-        if fam == 0:
+        if fam == 0:                                                  # gallop: one long, two short on every beat; snare on two and four
             kick = [0, 2, 3, 6, 7, 8, 10, 11, 14, 15]
             if k == 3:
                 kick = [0, 2, 3, 6, 7] + list(range(8, 16))           # both feet running into the turn
             kit(p, t, kick=kick, snare=[4, 12], hat=8, crash=k == 0, kv=116, sv=122, hv=(108, 92), tight=True)
-        elif fam == 1:
+        elif fam == 1:                                                # skank: kick and snare trading eighths under an eighth-note cymbal
             kit(p, t, kick=[0, 4, 8, 12] + ([14, 15] if k == 3 else []), snare=[2, 6, 10, 14] if k != 3 else [2, 6, 10], hat=8, ride=True, crash=k == 0, kv=116, sv=120, hv=(106, 94), tight=True)
-        else:
+        elif fam == 2:                                                # half-time stomp: snare on three only, quarter-note cymbal, a syncopated kick
             kit(p, t, kick=METAL_STOMP + ([14, 15] if k == 3 else []), snare=[8], hat=4, ride=True, bell=True, crash=k == 0, kv=118, sv=124, hv=(110, 100), tight=True)
+        elif fam == 3:                                                # double kick: both feet in sixteenths the whole way, snare on two and four
+            kit(p, t, kick=[x for x in range(16) if x not in (4, 12)], snare=[4, 12] + ([14] if k == 3 else []), hat=4, ride=True, bell=k >= 2, crash=k == 0, kv=114, sv=124, hv=(110, 100), tight=True)
+        else:                                                         # the early heavy drive: eighth-note hats half open, kick pushing into three
+            kit(p, t, kick=[0, 6, 8, 10] + ([15] if k == 3 else []), snare=[4, 12], bark=[2, 6, 10, 14] if k >= 2 else [], hat=8, crash=k == 0, kv=114, sv=120, hv=(106, 88), tight=True)
     return p
 
 
 def metal_bass(chart, song, seed=32):
-    """The bass is the low string of the riff: it plays the kick's rhythm on the root and leans into the next chord at the very end."""
+    """The bass is the low string of the riff: it plays the kick's rhythm on the root and leans into the next chord at the very end.
+    Under the double kick it holds steady eighths, as a pick bassist would."""
     p = Part(seed)
     sl = slots(chart)
-    fam = song.variant % 3
+    fam = song.fam
     for i, (b, half, r, q, pedal) in enumerate(sl):
         t = b * 4.0 + half * 2.0
         root, third, fifth, seventh, under, nxt = bass_frame(song, sl, i)
         if fam == 0:
             steps = [0, 2, 3, 4, 6, 7]                                # the gallop, twice per half bar
-        elif fam == 1:
-            steps = [0, 2, 4, 6]                                      # straight eighths
-        else:
+        elif fam == 2:
             steps = [x - half * 8 for x in METAL_STOMP if half * 8 <= x < half * 8 + 8]   # in unison with the kick
+        elif fam == 4:
+            steps = [0, 2, 4, 6] if half == 0 else [0, 2, 4, 6, 7]    # eighths, with the push
+        else:
+            steps = [0, 2, 4, 6]                                      # straight eighths
         for k, s_ in enumerate(steps):
             n = root
             if s_ == steps[-1] and nxt != root and (half == 1 or len(chart[b]) == 2):
@@ -598,7 +634,7 @@ def soul_drums(chart, song, seed=41):
     """Three houses. Motown: the snare on all four beats, not hard, the kick talking in between. Stax: one and three on the kick,
     two and four fat and a little late, no fills. Hi: the hi-hat lifts off the backbeat and a floor tom lands with the snare."""
     p = Part(seed)
-    fam = song.variant % 3
+    fam = song.fam
     for b in range(len(chart)):
         t, k = b * 4.0, b % 4
         if fam == 0:
@@ -706,7 +742,7 @@ def jam_drums(chart, song, seed=51):
     """Lightly swung and loose. The sentence grows: hi-hat for two bars, ride cymbal for two. Three families: the rolling one,
     a lope with ghost notes, and a half-time open feel (snare on three only) for the wide-open vamps."""
     p = Part(seed)
-    fam = song.variant % 3
+    fam = song.fam
     for b in range(len(chart)):
         t, k = b * 4.0, b % 4
         if fam == 0:
@@ -774,6 +810,158 @@ def jam_piano(chart, song, seed=54):
     return p
 
 
+# ---------------------------------------------------------------- blues
+# Six blues feels (FEELS['blues']['families']). The shuffles are written in plain eighths and swung to triplets by build();
+# the slow blues is written straight onto the triplet grid (three to a beat). Drums, upright bass, piano and organ.
+def third_of(beat, partial):
+    return beat + partial / 3.0
+
+
+def blues_drums(chart, song, seed=61):
+    p = Part(seed)
+    fam = song.fam
+    n = len(chart)
+    for b in range(n):
+        t, k = b * 4.0, b % 4
+        last = b == n - 1                                             # the turnaround bar of the form
+        if fam == 0:                                                  # Chicago shuffle: the cymbal shuffles, the snare shuffles softly under its own backbeat
+            kit(p, t, kick=[0, 8], snare=[4, 12], hat=8, ride=k >= 2, kv=96, sv=108, hv=(92, 74))
+            for e in (1, 3, 5, 7):
+                p.add(t + e * 0.5, 0.1, SNARE, 30, loose=0.006, feel=5)
+            if last:
+                p.add(t + 3.5, 0.15, SNARE, 84)
+        elif fam == 1:                                                # Texas shuffle: the bass drum on all four, the backbeat hit hard
+            kit(p, t, kick=[0, 4, 8, 12], snare=[4, 12], hat=8, kv=100, sv=116, hv=(96, 78))
+            if last:
+                for e in (5, 6, 7):
+                    p.add(t + e * 0.5, 0.15, SNARE, 80 + e * 4)
+        elif fam == 2:                                                # slow blues in 12/8: the cymbal plays every triplet
+            for beat in range(4):
+                for part in range(3):
+                    p.add(t + third_of(beat, part), 0.2, RIDE if k >= 2 else HAT, 84 if part == 0 else 58, loose=0.006, feel=6)
+            p.add(t + 0.0, 0.3, KICK, 98, loose=0.003)
+            p.add(t + third_of(1, 2), 0.2, KICK, 76)                  # the pickup into three
+            p.add(t + 2.0, 0.3, KICK, 94)
+            for beat in (1, 3):
+                p.add(t + beat + 0.012, 0.3, SNARE, 108, loose=0.004, feel=4)
+            if last:
+                for part in range(3):
+                    p.add(t + third_of(3, part), 0.15, SNARE, 70 + part * 12)
+        elif fam == 3:                                                # straight-eighth boogie
+            kit(p, t, kick=[0, 6, 8] + ([14] if last else []), snare=[4, 12], hat=8, bark=[14] if k == 3 else [], kv=104, sv=112, late=0.008, hv=(94, 72))
+        elif fam == 4:                                                # rhumba blues: the kick plays the three-side, the snare answers with a rim
+            kit(p, t, kick=[0, 6, 12], stick=[4, 10], hat=8, ride=True, kv=98, hv=(84, 64))
+            p.add(t + 3.5, 0.2, FLOOR_TOM, 84)
+        else:                                                         # half-time shuffle: ghost notes inside the triplet, backbeat on three
+            kit(p, t, kick=[0, 10] + ([14] if last else []), snare=[8], hat=8, kv=100, sv=112, hv=(90, 70))
+            for beat in range(4):
+                if beat != 2:
+                    p.add(t + beat + 1 / 3, 0.1, SNARE, 26, loose=0.006, feel=5)
+    return p
+
+
+def blues_bass(chart, song, seed=62):
+    """The boogie line: root, third, fifth, sixth going up, and back down from the seventh, a note to each beat (doubled in
+    the shuffles). The sixth is the note of the mode above the chord's fifth, so the line never leaves the mode.
+    Slow blues: roots and fifths, with a pickup on the last triplet before each strong beat."""
+    p = Part(seed)
+    sl = slots(chart)
+    fam = song.fam
+    going_up = True
+    for i, (b, half, r, q, pedal) in enumerate(sl):
+        whole = len(chart[b]) == 1
+        if whole and half == 1:
+            continue
+        t = b * 4.0 + half * 2.0
+        root, third, fifth, seventh, under, _ = bass_frame(song, sl, i)
+        nxt_i = (i + (2 if whole else 1)) % len(sl)
+        nb = sl[nxt_i]
+        nxt = bass_note(song.pc(nb[2] if nb[4] is None else nb[4]))
+        under = song.below(nxt)
+        if under < 28:
+            under += 12
+        mid = root + (third if third else fifth)
+        six = song.above(root + fifth)
+        sev = root + (seventh if seventh != fifth else 12)
+        if fam == 2:                                                  # slow blues
+            if whole:
+                line = [(0.0, 0.9, root, 100), (third_of(1, 2), 0.3, song.below(root + fifth), 64), (2.0, 0.9, root + fifth, 90), (third_of(3, 2), 0.3, under if nxt != root else song.below(root + 12), 70)]
+            else:
+                line = [(0.0, 0.9, root, 98), (third_of(1, 2), 0.3, under if nxt != root else root + fifth, 70)]
+            for beat, length, nn, vel in line:
+                p.add(t + beat, length, nn, vel, loose=0.008, feel=5)
+            continue
+        if whole:
+            walk = [root, mid, root + fifth, six] if going_up else [sev, six, root + fifth, mid]
+            if nxt != root:
+                walk[3] = under if abs(under - walk[2]) <= 7 else under + 12 if under + 12 <= 55 else under
+            if not going_up and walk[0] > 52:
+                walk = [x - 12 for x in walk]
+        else:
+            walk = [root, under if nxt != root else root + fifth]
+        going_up = not going_up if whole else going_up
+        for kbeat, nn in enumerate(walk):
+            while nn > 55:
+                nn -= 12
+            if fam in (0, 1, 5):                                      # shuffles: each note twice, long-short
+                p.add(t + kbeat, 0.5, nn, 100 if kbeat == 0 else 90, loose=0.006, feel=5)
+                p.add(t + kbeat + 0.5, 0.3, nn, 72, loose=0.008, feel=5)
+            elif fam == 4:                                            # rhumba: root, fifth, octave with the kick
+                pass
+            else:
+                p.add(t + kbeat, 0.5, nn, 100 if kbeat == 0 else 90, loose=0.006, feel=5)
+                p.add(t + kbeat + 0.5, 0.4, nn, 80, loose=0.006, feel=5)
+        if fam == 4:
+            for beat, nn, vel in ((0.0, root, 102), (1.5, root + fifth, 88), (3.0, root + 12 if root + 12 <= 52 else root, 92)) if whole else ((0.0, root, 100), (1.5, under if nxt != root else root + fifth, 86)):
+                p.add(t + beat, 0.9, nn, vel, loose=0.006, feel=5)
+    return p
+
+
+def blues_piano(chart, song, seed=63):
+    """Blues piano that stays out of the guitar's way: chords off the beat in the shuffles, soft triplet chords in the slow blues,
+    and a small fill in the gap at the end of each four-bar line (a roll down the chord from its top note)."""
+    p = Part(seed)
+    fam = song.fam
+    prev = None
+    for b, row in enumerate(chart):
+        t, k = b * 4.0, b % 4
+        for half in (0, 1):
+            r, q, _ = row[min(half, len(row) - 1)]
+            v = voicing(song.pc(r), q, prev, low=57, high=76)
+            prev = v
+            base = t + half * 2.0
+            if fam == 2:
+                for beat in range(2):
+                    for part in range(3):
+                        if k == 3 and half == 1 and beat == 1:
+                            continue
+                        for nn in v:
+                            p.add(base + third_of(beat, part), 0.28, nn, 62 if part == 0 else 50, loose=0.008, feel=5)
+            elif fam == 4:
+                for beat, vel in ((0.0, 72), (0.75, 60), (1.5, 68)):
+                    for nn in v:
+                        p.add(base + beat, 0.3, nn, vel, loose=0.006, feel=5)
+            else:
+                for beat, length, vel in ((0.5, 0.3, 66), (1.5, 0.3, 70)):      # the "ands": the piano answers the beat
+                    if k == 3 and half == 1 and beat == 1.5:
+                        continue
+                    for nn in v:
+                        p.add(base + beat, length, nn, vel, loose=0.006, feel=5)
+        if k == 3:                                                    # the fill in the gap
+            r, q, _ = row[-1]
+            v = voicing(song.pc(r), q, prev, low=64, high=84)
+            steps = [v[-1], song.below(v[-1]), v[1] if len(v) > 2 else v[0]]
+            for j, nn in enumerate(steps):
+                p.add(t + (third_of(3, j) if fam in (0, 1, 2, 5) else 3.0 + j * 0.25), 0.3, nn, 78 - j * 6, loose=0.008, feel=5)
+    return p
+
+
+def blues_organ(chart, song, seed=64):
+    p = Part(seed)
+    pad(p, chart, song, 60, 77, 58, bars=(2, 3) if len(chart) <= 4 else None, lift=3.4)
+    return p
+
+
 def swing(notes, amount, unit):
     """Push the off-beat late. unit 0.5 swings sixteenths (funk), unit 1.0 swings eighths (jazz).
     0.5 = straight, 0.54 = loose, 0.66 = triplets."""
@@ -781,41 +969,64 @@ def swing(notes, amount, unit):
     out = []
     for s, l, n, v in notes:
         frac = s % unit
-        out.append((s + late if abs(frac - unit / 2) < unit * 0.14 else s, l, n, v))
+        out.append((s + late if abs(frac - unit / 2) < unit * 0.1 else s, l, n, v))
     return out
 
+
+STRAIGHT = (0.5, 0.5)
+SHUFFLE = (2 / 3, 1.0)                                               # eighths swung all the way to triplets
 
 FEELS = {
     'funk': {'tempo': 100, 'swing': (0.54, 0.5),                      # early funk measures 0.52 to 0.57 on sixteenths
              'parts': {'drums': funk_drums, 'bass': funk_bass, 'clav': funk_clav, 'horns': funk_horns, 'rhodes': funk_rhodes, 'organ': funk_organ}},
     'jazz': {'tempo': 132, 'swing': (0.64, 1.0),                      # a medium swing, a little short of full triplets
              'parts': {'drums': jazz_drums, 'bass': jazz_bass, 'piano': jazz_piano}},
-    'rock': {'tempo': 116, 'swing': (0.5, 0.5),
+    'rock': {'tempo': 116, 'swing': STRAIGHT,
+             'families': [{'name': 'straight eight', 'tempo': 116}, {'name': 'laid back', 'tempo': 104}, {'name': 'kick heavy', 'tempo': 112},
+                          {'name': 'tom groove', 'tempo': 120}, {'name': 'half-time shuffle', 'tempo': 92, 'swing': SHUFFLE}, {'name': 'driving', 'tempo': 126}],
              'parts': {'drums': rock_drums, 'bass': rock_bass, 'organ': rock_organ, 'piano': rock_piano}},
-    'metal': {'tempo': 150, 'swing': (0.5, 0.5),
+    'metal': {'tempo': 150, 'swing': STRAIGHT,
+              'families': [{'name': 'gallop', 'tempo': 152}, {'name': 'thrash', 'tempo': 176}, {'name': 'half-time stomp', 'tempo': 116},
+                           {'name': 'double kick', 'tempo': 160}, {'name': 'heavy drive', 'tempo': 132}],
               'parts': {'drums': metal_drums, 'bass': metal_bass}},
     'soul': {'tempo': 88, 'swing': (0.55, 0.5),
+             'families': [{'name': 'Motown'}, {'name': 'Stax'}, {'name': 'Hi'}],
              'parts': {'drums': soul_drums, 'bass': soul_bass, 'wurli': soul_wurli, 'organ': soul_organ, 'strings': soul_strings, 'horns': soul_horns}},
     'jamband': {'tempo': 100, 'swing': (0.56, 0.5),                   # "very lightly swung sixteenths", as measured on a Grateful Dead passage
+                'families': [{'name': 'rolling'}, {'name': 'lope'}, {'name': 'half-time'}],
                 'parts': {'drums': jam_drums, 'bass': jam_bass, 'organ': jam_organ, 'piano': jam_piano}},
+    'blues': {'tempo': 116, 'swing': SHUFFLE,
+              'families': [{'name': 'Chicago shuffle', 'tempo': 116}, {'name': 'Texas shuffle', 'tempo': 128}, {'name': 'slow blues', 'tempo': 60, 'swing': STRAIGHT},
+                           {'name': 'boogie', 'tempo': 124, 'swing': STRAIGHT}, {'name': 'rhumba', 'tempo': 108, 'swing': STRAIGHT}, {'name': 'half-time shuffle', 'tempo': 88}],
+              'parts': {'drums': blues_drums, 'bass': blues_bass, 'piano': blues_piano, 'organ': blues_organ}},
 }
+
+
+def family(feel, variant):
+    """Which of a feel's families a chart gets (from its own number), with that family's tempo and swing."""
+    f = FEELS[feel]
+    fams = f.get('families') or [{}]
+    i = variant % len(fams)
+    return {'index': i, 'name': fams[i].get('name', ''), 'tempo': fams[i].get('tempo', f['tempo']), 'swing': fams[i].get('swing', f['swing'])}
 
 
 def build(feel, bars, key_pc, passes=2, mode_semis=None, variant=0):
     """The parts for a chart played `passes` times in a row. Returns (tempo, beats_per_pass, {name: [(beat, length, note, vel)]})."""
     f = FEELS[feel]
+    fam = family(feel, variant)
     chart = parse(bars)
     song = Song(key_pc, mode_semis or DORIAN, variant)
+    song.fam = fam['index']
     beats = len(chart) * 4.0
     parts = {}
     for name, fn in f['parts'].items():
-        once = swing(fn(chart, song).notes, *f['swing'])
+        once = swing(fn(chart, song).notes, *fam['swing'])
         once = [(s if s < beats else s - beats, l, n, v) for (s, l, n, v) in once]   # a note pushed past the last bar line belongs to the top of the chart
         notes = []
         for k in range(passes):
             notes += [(s + k * beats, l, n, v) for (s, l, n, v) in once]             # every pass is the same performance, so the bounce loops cleanly
         parts[name] = sorted(notes)
-    return f['tempo'], beats, parts
+    return fam['tempo'], beats, parts
 
 
 def to_events(notes, tempo):
@@ -868,7 +1079,7 @@ if __name__ == '__main__':
     import sys
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'midi')
     os.makedirs(out, exist_ok=True)
-    for feel, bars, name in (('funk', '1:m7 | 4:9 | 1:m7 | 4:9', 'funk_A-dorian_two-chord'), ('jazz', '1:m9 | 1:m9 | 4:13 | 4:13', 'jazz_A-dorian_vamp')):
+    for feel, bars, name in (('funk', '1:m7 | 4:9 | 1:m7 | 4:9', 'funk_A-dorian_two-chord'), ('jazz', '1:m9 | 1:m9 | 4:13 | 4:13', 'jazz_A-dorian_vamp'), ('blues', '1:m7 | 4:9 | 1:m7 | 4:9', 'blues_A-dorian_vamp')):
         tempo, beats, parts = build(feel, bars, 9, passes=1)
         write_mid(os.path.join(out, name + '.mid'), parts, tempo)
         print(name, tempo, 'bpm', {k: len(v) for k, v in parts.items()})

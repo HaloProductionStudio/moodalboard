@@ -19,8 +19,8 @@ for feel in band.FEELS:
     data = json.load(open(path, encoding='utf-8'))
     for mode in data['modes']:
         for chart in mode['charts']:
-            for key in range(12):
-                tempo, beats, parts = band.build(feel, chart['bars'], key, passes=1, mode_semis=mode['semis'], variant=zlib.crc32(chart['name'].encode()))
+            for key, variant in [(k, v) for k in range(12) for v in range(len(band.FEELS[feel].get('families') or [0]))]:   # every family, every key
+                tempo, beats, parts = band.build(feel, chart['bars'], key, passes=1, mode_semis=mode['semis'], variant=variant)
                 allowed = {(key + s) % 12 for s in mode['semis']}
                 for row in band.parse(chart['bars']):                 # a chord the chart itself takes outside the mode brings its own notes
                     for r, q, pedal in row:

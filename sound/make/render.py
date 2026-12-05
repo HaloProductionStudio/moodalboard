@@ -23,6 +23,7 @@ import time
 import zlib
 
 import numpy as np
+from scipy import signal
 
 import band
 import kload
@@ -39,16 +40,74 @@ BANDS = {
     'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.55, -0.30),
              'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
     'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
-    'rock': {'drums': ('rock_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.85, 0.0), 'organ': ('rock_organ', 0.34, 0.30), 'piano': ('rock_piano', 0.46, -0.28)},
-    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.95, 0.0)},
+    'rock': {'drums': ('rock_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.62, 0.0), 'organ': ('rock_organ', 0.45, 0.30), 'piano': ('rock_piano', 0.55, -0.28)},
+    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.80, 0.0)},
     'soul': {'drums': ('soul_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.90, 0.0), 'wurli': ('soul_wurli', 0.55, -0.25), 'organ': ('soul_organ', 0.26, 0.35),
              'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
     'jamband': {'drums': ('jam_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'organ': ('jam_organ', 0.36, 0.30), 'piano': ('jam_piano', 0.48, -0.28)},
+    'blues': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('rock_piano', 0.62, -0.25), 'organ': ('soul_organ', 0.28, 0.30)},
 }
 # Some instruments are played from written pitch, not sounding pitch. The Scarbee bass sounds an octave below the key pressed
 # (as bass guitar music is written) and is silent below its low C: found 2026-12-04 when every low A came out as nothing.
 SHIFT = {'funk_bass': 12, 'jazz_bass': 12, 'rock_bass': 12}     # the factory Jazz Upright is written an octave up as well (measured: key 45 sounds 55 Hz)
+# Tone for each instrument of each feel, applied before the balance. The moves and their numbers come from published mixing
+# practice (sources in ../RESEARCH-mixing.md): high-pass everything that is not kick or bass at 80 Hz; high-pass the kit at
+# 30-45 Hz for rock and 60-80 Hz for metal; cut a kick's boxiness somewhere in 200-450 Hz and lift its click at 3-4 kHz
+# (and 7-8 kHz under fast double kick); let kick and bass own different parts of the bottom; give a bass a band-limited
+# layer of grit (300 Hz - 3 kHz) so it can be heard on small speakers. Sampled kits come with a kick built to impress on
+# its own, which is why the kit's bottom is trimmed ('lows': how much of everything under 150 Hz is kept).
+# Feels with no entry (funk, jazz, soul) were balanced before this existed and are left as they were.
+TONE = {
+    ('rock', 'drums'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8)],
+    ('rock', 'bass'): [('hp', 35), ('lows', 0.7), ('peak', 250, 2, 0.8), ('grit', 0.25)],
+    ('rock', 'organ'): [('hp', 80)],
+    ('rock', 'piano'): [('hp', 80)],
+    ('metal', 'drums'): [('hp', 65), ('lows', 0.4), ('peak', 340, -5, 1.0), ('peak', 3600, 4, 0.8), ('peak', 7200, 3, 0.8)],
+    ('metal', 'bass'): [('hp', 60), ('lp', 7500), ('peak', 300, -3, 1.0), ('peak', 2500, 3, 0.8), ('grit', 0.45)],
+    ('blues', 'drums'): [('hp', 40), ('lows', 0.7), ('peak', 3500, 2, 0.8)],
+    ('blues', 'bass'): [('hp', 40)],
+    ('blues', 'piano'): [('hp', 80)],
+    ('blues', 'organ'): [('hp', 80)],
+    ('jamband', 'drums'): [('hp', 40), ('lows', 0.6), ('peak', 3500, 2, 0.8)],
+    ('jamband', 'organ'): [('hp', 80)],
+    ('jamband', 'piano'): [('hp', 80)],
+}
+MASTER_HP = {'metal': 39, 'rock': 30, 'blues': 30, 'jamband': 30}     # the whole mix is filtered under this (Hz)
+# Feels whose families are dealt out in turn down each mood's list of charts (so every mood gets the full variety), rather than
+# picked from the chart's name. Feels bounced before this existed keep the old way so their files still match.
+SPREAD = {'rock', 'metal', 'blues'}
 LOUD = 0.16                                    # average level of the finished mix (about -16 dB), before the peaks are rounded off
+
+
+LOW_BAND = signal.butter(2, 150, btype='low', fs=SR, output='sos')
+
+
+def peaking(freq, gain_db, q):
+    """A bell-shaped boost or cut (the standard "cookbook" filter)."""
+    a_ = 10 ** (gain_db / 40.0)
+    w = 2 * np.pi * freq / SR
+    alpha = np.sin(w) / (2 * q)
+    b = np.array([1 + alpha * a_, -2 * np.cos(w), 1 - alpha * a_])
+    a = np.array([1 + alpha / a_, -2 * np.cos(w), 1 - alpha / a_])
+    return np.concatenate([b / a[0], a / a[0]])[None, :]
+
+
+def tone(a, chain):
+    for step in chain:
+        kind = step[0]
+        if kind == 'hp':
+            a = signal.sosfilt(signal.butter(2, step[1], btype='high', fs=SR, output='sos'), a, axis=1)
+        elif kind == 'lp':
+            a = signal.sosfilt(signal.butter(2, step[1], btype='low', fs=SR, output='sos'), a, axis=1)
+        elif kind == 'lows':
+            a = a + (step[1] - 1.0) * signal.sosfilt(LOW_BAND, a, axis=1)
+        elif kind == 'peak':
+            a = signal.sosfilt(peaking(step[1], step[2], step[3]), a, axis=1)
+        elif kind == 'grit':                                   # a driven copy of the middle of the bass, laid under the clean one
+            mid = signal.sosfilt(signal.butter(2, [300, 3000], btype='band', fs=SR, output='sos'), a, axis=1)
+            top = float(np.abs(mid).max()) or 1.0
+            a = a + step[1] * np.tanh(mid / top * 6.0) * top
+    return a
 
 
 def rms(a):
@@ -65,15 +124,18 @@ def playing_level(a):
 
 def mixdown(stems, feel):
     """stems = {part: (2, n) array}. Balance by level, sum, bring up to a sensible loudness and round the peaks off."""
-    ref = playing_level(stems['drums'])
     n = max(a.shape[1] for a in stems.values())
     mix = np.zeros((2, n))
+    stems = {name: tone(a, TONE[(feel, name)]) if (feel, name) in TONE else a for name, a in stems.items()}
+    ref = playing_level(stems['drums'])
     for name, a in stems.items():
-        _, level, pan = BANDS[feel][name]
+        patch, level, pan = BANDS[feel][name]
         g = level * ref / max(playing_level(a), 1e-9)
         left, right = min(1.0, 1.0 - pan), min(1.0, 1.0 + pan)
         mix[0, :a.shape[1]] += a[0] * g * left
         mix[1, :a.shape[1]] += a[1] * g * right
+    if feel in MASTER_HP:
+        mix = signal.sosfilt(signal.butter(2, MASTER_HP[feel], btype='high', fs=SR, output='sos'), mix, axis=1)
     mix *= LOUD / max(rms(mix), 1e-9)
     mix = np.tanh(mix * 1.4) / np.tanh(1.4)    # a soft ceiling: the loudest hits are rounded, not chopped
     return mix * min(1.0, 0.89 / float(np.abs(mix).max()))
@@ -138,12 +200,14 @@ def slug(name):
 def jobs_for(feel, modes=None, keys=None):
     data = json.load(open(os.path.join(CHARTS, feel + '.json'), encoding='utf-8'))
     out = []
-    for mode in data['modes']:
+    spread = feel in SPREAD
+    for mi, mode in enumerate(data['modes']):
         if modes and mode['id'] not in modes:
             continue
-        for chart in mode['charts']:
+        for ci, chart in enumerate(mode['charts']):
             for pc in (keys if keys is not None else range(12)):
                 out.append({'feel': feel, 'mode': mode['id'], 'semis': mode['semis'], 'pc': pc, 'key': mode['keys'][pc], 'prog': chart['name'], 'bars': chart['bars'],
+                            'variant': (ci + mi) if spread else zlib.crc32(chart['name'].encode()),
                             'file': '%s/%s_%02d_%s.ogg' % (feel, mode['id'], pc, slug(chart['name']))})
     return out
 
@@ -157,8 +221,8 @@ def write_index():
         feel = f[:-5]
         if feel not in band.FEELS:
             continue
-        tempo = band.FEELS[feel]['tempo']
         for j in jobs_for(feel):
+            tempo = band.family(feel, j['variant'])['tempo']
             if os.path.isfile(os.path.join(OUT, j['file'])):
                 nbars = len(j['bars'].split('|'))
                 entries.append({'feel': feel, 'mode': j['mode'], 'key': j['key'], 'prog': j['prog'], 'file': j['file'], 'bpm': tempo, 'bars': nbars})
@@ -180,7 +244,7 @@ def batch(feel, modes=None, keys=None, redo=False):
     t0 = time.time()
     warned = 0
     for i, j in enumerate(todo):
-        loop, tempo, problems = play_chart(players, feel, j['bars'], j['pc'], j['semis'], zlib.crc32(j['prog'].encode()))   # the chart's name picks its beat family
+        loop, tempo, problems = play_chart(players, feel, j['bars'], j['pc'], j['semis'], j['variant'])
         if any('silent' in p for p in problems):
             print('STOPPED at %s: %s' % (j['file'], '; '.join(problems)), flush=True)
             break
