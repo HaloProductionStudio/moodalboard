@@ -35,6 +35,8 @@ Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's fi
 | P | stop / start the loop |
 | E | Snap: swap how the loop ends |
 | B | play / stop the band, when the chart on screen has one |
+| F | keep the chart on screen in favourites, or take it out (the star beside the chart's name) |
+| S | save the loop as a WAV file in Downloads |
 | [ and ] | move a band-locked loop 5 ms earlier / later against the band (remembered on this computer) |
 
 ## Ryan's morning test
@@ -62,6 +64,17 @@ Several hours solo, plus a lesson with a new bass student. Not every feel or moo
 ative instrument libraries`), Studio One 7 and Kontakt 8 to render from. Licence read 2026-12-04, see below. | Ryan's call on the licence route, then a go |
 
 Not yet heard from him on: CAGED areas, the pink chord dots, logo C.
+
+### Favourites and saving a loop (built 2026-12-05 on Ryan's go: "Yes, build both")
+
+Both were asks from his first test. Not yet used by him.
+
+- **Favourites.** A star beside the chart's name in all three views (key F) keeps the chart on screen exactly as dealt: mood, key, feel, progression, chord colours, the licks showing and the CAGED area. A fourth display pane, **Favs** (Rig view), lists them newest first; press one to bring it back, × to remove it, and the "Removed ... put it back" row to undo the last removal. They live in this browser only (`localStorage`, key `mb.favs`, 200 at most): not on other browsers, not backed up, and a site at moodalboard.com will have its own separate list. Export and import are not built.
+- **Save (looper, key S).** Writes the loop as a 16-bit WAV to Downloads, named after the chart the take was recorded over plus the time. It is his take as the looper cut it; the band is not in it. Recordings are not kept inside the app.
+- Rules the code keeps (found by an independent review, seven defects fixed before commit): an entry this build cannot use (a feel or chord it does not know) is carried along and written back, never dropped; an unreadable list is copied to `mb.favs.bad` before anything is written; a press on a hollow star never deletes (another tab may have kept the chart already); the list keeps its scroll position through a redraw and a second delete within 400 ms is ignored, so the wrong row is not removed; a chart is refused at keep time if it would not come back on the next load.
+- The nine keys under the display only just fit: key spacing, the looper's gaps and the level meter were narrowed to make room. Adding a tenth key will not fit without a redesign of that row.
+- **Open for Ryan:** the display's top line is crowded. With the star and the Band key naming its feel, the left side is cut after the key and mode, losing the mood name and the feel.
+- `save-loop-snippet.txt` in the project folder is a one-off console line that saves a take from a tab still running the build before the Save key existed. Delete it once he no longer needs it.
 
 ### Native Instruments licence, as read 2026-12-04 (a reading, not legal advice)
 
