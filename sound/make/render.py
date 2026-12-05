@@ -177,7 +177,13 @@ def play_chart(players, feel, bars, key_pc, mode_semis, variant=0):
         stems[name] = a
     kload.pump(0.3)
     mix = mixdown(stems, feel)
-    loop = mix[:, one:2 * one]                                 # the second time through
+    loop = mix[:, one:2 * one].copy()                          # the second time through
+    # The two passes are the same performance, but a sampler never plays a note quite the same way twice, so a long bass
+    # note can arrive at the bar line in a different part of its wave. The last few milliseconds are therefore blended
+    # into what actually led into the loop's first sample (the end of the first pass): the join is then exact.
+    n_x = int(0.012 * SR)
+    ramp = np.linspace(0.0, 1.0, n_x)
+    loop[:, -n_x:] = loop[:, -n_x:] * (1.0 - ramp) + mix[:, one - n_x:one] * ramp
     seam = float(np.abs(loop[:, 0] - loop[:, -1]).max())
     typical = float(np.percentile(np.abs(np.diff(loop, axis=1)), 99.9))
     if seam > typical * 1.5:
