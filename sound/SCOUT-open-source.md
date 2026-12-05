@@ -34,9 +34,37 @@ For endings, every project that handles them uses a dedicated last slot (a long 
 
 Repos: github.com/infojunkie/mma · github.com/jjazzboss/JJazzLab · github.com/Impro-Visor/Impro-Visor · github.com/canbmaj7/openstand · github.com/Philip-Bos/jamtrack-fm1 · github.com/wdog/backingtrack · github.com/tonaljs/tonal
 
-## Part B: open sample libraries and loops
+## Part B: open sample libraries and loops (done; licences read, nothing downloaded or listened to)
 
-(pending)
+**Verdict: drums, bass, piano, electric piano and solo horns all exist under licences that let us ship them. Convincing overdriven rhythm guitar does not, and neither do a clavinet, a sampled Hammond, a Precision bass or a soul horn section.**
+
+"Ship" below means: may we put the samples themselves inside a public, partly paid app. CC0 = no conditions. CC BY = yes, with a credit line.
+
+| Role | Best open picks | Licence | Notes |
+|---|---|---|---|
+| Rock / metal drums | DrumGizmo **MuldjordKit** ("a metal or rock kit"), **DRSKit** (vintage, "jazz to rock"), **CrocellKit** | CC BY 4.0 (credit: "Drum samples provided by DrumGizmo.org") | Multi-microphone, hundreds of MB before trimming |
+| Drums, no credit needed | Karoryfer **Big Rusty Drums** (big 1980s kit, rough), **Virtuosity Drums** (jazz kit plus congas, cowbell, tambourine), **Swirly Drums** (brushes) | CC0 | Best fit for blues, soul and jazz |
+| Electric bass | Karoryfer **Growlybass** (Jazz Bass, direct, 4 dynamic layers x 4 alternates), **Black And Blue Basses** (fingered and picked) | CC0 | No open Precision bass found |
+| Upright bass | Karoryfer **Meatbass**, D. Smolken double bass | CC0 | |
+| Piano | **Salamander Grand** (16 dynamic layers), VCSL uprights and grands | CC BY 3.0 / CC0 | |
+| Rhodes, Wurlitzer | **jRhodes3d** (1977 Mark I), Greg Sullivan E-Pianos | CC BY (jRhodes changed from non-commercial to CC BY on 22 Nov 2026) | |
+| Solo horns, strings | VSCO 2 Community Edition (trumpet, trombone, string sections), Karoryfer Weresax and Bear Sax | CC0 | A soul section would have to be layered from solos; no falls or shakes |
+| **Clean electric guitar, to be amped** | **Geoff's Guitar DI** (humbucker, direct, has palm mutes; brand new, unproven), Karoryfer Emilyguitar (CC0, no palm mutes), FreePats Fender DI (CC0, sustain only) | CC BY 4.0 / CC0 | The weak spot |
+| Raw guitar recordings to cut up | **Guitar-TECHS** dataset: three professional players, direct plus amp microphone, single notes, chords, palm mutes | CC BY 4.0 | 4 GB; would need to be turned into an instrument |
+| General MIDI fallback | FluidR3 / MuseScore General sound banks | MIT | Their distorted guitars are the weakest part |
+
+**Loops:** very little is usable.
+- The **Groove MIDI Dataset** (CC BY 4.0) is the prize: 341 rock, 160 funk, 101 jazz, 63 soul, 58 punk, 20 reggae and 4 blues drum performances by real drummers, as MIDI. Its audio is an electronic kit, so the value is the performances, played through a better kit.
+- Freesound has a few dozen CC0 acoustic drum loops and three CC0 distorted-guitar riff loops in total.
+- No full-band multitrack set may be shipped: every one is research or education only.
+
+**Licence traps met along the way:**
+- "Free" is not "redistributable": MusicRadar's SampleRadar, Looperman, 99Sounds, Pianobook, Spitfire LABS and the Philharmonia samples all allow use in music and forbid passing the samples on.
+- Share-alike kits (AVL Drumkits, Salamander Drumkit) would force anything we edit to be shared the same way.
+- Some "CC BY" datasets were themselves rendered from commercial libraries (StemGMD, Slakh): not safe.
+- Second-hand "public domain" labels with no licence file (SM Drums, Splendid Grand).
+
+Hubs worth knowing: github.com/sfzinstruments (73 instrument repos, mostly CC0 or CC BY), github.com/freepats (nearly all CC0), drumgizmo.org.
 
 ## Part C: guitar tone, and playing a band live in the browser (done; source read, nothing run or listened to)
 
@@ -76,3 +104,13 @@ Today's library is about 85 MB per feel because every chart and key is its own r
 - Neural Amp Modeler has a command-line renderer (model + WAV in, WAV out).
 
 Repos: github.com/sdatkinson/neural-amp-modeler · github.com/sdatkinson/NeuralAmpModelerCore · github.com/tone-3000/neural-amp-modeler-wasm · github.com/danigb/smplr · github.com/spessasus/SpessaSynth · github.com/Signalsmith-Audio/signalsmith-stretch · github.com/freepats/electric-guitar-FSBS-direct · github.com/sfzinstruments
+
+## What this adds up to: the choices for Ryan
+
+1. **Guitar for Rock and Metal.** The honest answer from every direction is the same: legit rhythm guitar comes from real recorded playing. Three routes, best first:
+   - **Record it.** About an hour of his own clean chugs, held power chords and stabs on each root, re-amped through a capture of a real amp. We own every sample, it can ship inside the app, and it is the only route that reaches the sound he described.
+   - **A commercial virtual guitarist we already own** (the Session Guitarist electric libraries, with Guitar Rig): being tested now from what is on this PC. Shippable only as part of a full mix.
+   - **Open clean-guitar samples through an amp model:** possible, but no open set has convincing palm mutes yet.
+2. **Loops or a live band.** The NI library gives the best sound but can only ever ship as finished mixes: about 85 MB per feel, one recording per chart and key. Open samples sound plainer but can ship as samples, so the app could play the band itself: about 5 to 6 MB once, any chart, key and tempo, and the looper, tempo control and "mute the bass" all become possible. The two can coexist.
+3. **The part writers.** Keep ours, restructure each feel as data, and port fills, pushes, endings and the rhythm-guitar vocabulary from the two MIT projects.
+4. **Real drummers' timing.** The Groove MIDI Dataset (free with credit) could replace hand-written drum grids with real performances for rock, funk, soul and jazz. It is a 3 MB download that needs his OK.
