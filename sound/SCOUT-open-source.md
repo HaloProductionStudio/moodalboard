@@ -38,6 +38,41 @@ Repos: github.com/infojunkie/mma · github.com/jjazzboss/JJazzLab · github.com/
 
 (pending)
 
-## Part C: guitar tone, and playing a band live in the browser
+## Part C: guitar tone, and playing a band live in the browser (done; source read, nothing run or listened to)
 
-(pending)
+### Legit overdriven guitar
+
+**The finding that matters: the ceiling is set by the raw guitar recording, not by the amp.** Commercial rhythm-guitar libraries are made by recording real palm mutes and chords on every fret and then amping them. No open guitar sample set has palm mutes, and no open project does "MIDI rhythm guitar to amp" end to end.
+
+| Route | What it is | Licence position | How it would sound (judgement, untested) |
+|---|---|---|---|
+| **Ryan's own DI + Neural Amp Modeler, rendered offline** | About an hour recording clean palm-muted chugs, sustained power chords and stabs on each root, a few takes each; run them through a capture of a real amp; the app plays the amped chord samples | Fully ours if the amp capture is his own (the trainer is MIT) | The best available per megabyte: chugged eighths and held power chords should pass under a live player. Slides, bends and single-note riffs will not convince. |
+| Open DI samples (FreePats Fender set, CC0) + amp model | Same pipeline, someone else's clean notes, mutes faked with a short envelope | Clean | Weaker: no real palm mutes |
+| A classic waveshaper-EQ-cabinet chain | Old-style amp simulation in a few audio nodes | Clean | Fizzier, less like an amp |
+| Amp model running live in the browser (NAM compiled to WebAssembly, MIT, 415 KB) | Any voicing, switchable tones, in the app itself | Engine is MIT; the tone files are the problem | Works today; needs a tone we are allowed to ship |
+
+- **Tone files (amp captures) from TONE3000 may not be bundled or redistributed** without written permission from both the uploader and the site. Capturing his own amp, or using a capture only offline and shipping the rendered audio, are the clean routes.
+- No guitar cabinet impulse response with a verified open licence was found. A full-rig capture (amp and cabinet together) needs none.
+- Models run at 48 kHz; a DC blocker after the amp, a short warm-up so playback does not start with a thump, and loudness normalisation to about -18 dB are the details the projects all handle.
+
+### Playing the band live in the browser instead of shipping loops
+
+Today's library is about 85 MB per feel because every chart and key is its own recording. The alternative is a small sampler in the app that plays drum, bass and guitar samples from note data: **about 5 to 6 MB once, for every chart, key and tempo.**
+
+| Approach | Download | Any chart, key, tempo | Effort (rough) |
+|---|---|---|---|
+| Today: full-mix loops from the NI library | 85 MB per feel | No: each is pre-rendered | done |
+| **Own small sampler + open samples** (design ported from `smplr`, MIT) | about 5 to 6 MB once | Yes | 2 to 3 weeks |
+| A General MIDI sound bank in SpessaSynth (Apache-2.0) | about 9 MB | Yes | less code, but General MIDI sound quality |
+| Loops as stems, pitch-shifted in the browser (Signalsmith Stretch, MIT) | about a quarter of today | Keys only | about a week; drums must stay unshifted |
+
+- This only works with samples we may ship, so it means open or self-recorded sounds, not the NI library. The NI-rendered loops and a live open-sample band can coexist: premium loops for some feels, a live band everywhere.
+- Open sounds that look right for it: Karoryfer's CC0 drum kits and Growlybass (CC0, a Jazz Bass with four dynamic layers and four alternates), FreePats MuldjordKit (CC BY 4.0, described as a metal or rock kit; needs a credit line).
+- The real limit on phones is memory once the samples are decoded, not download size.
+
+### Offline tools
+
+- `pysfizz` (BSD, a 1.5 MB Python package) can render MIDI through open SFZ instruments with no window, the same way we now render through Kontakt.
+- Neural Amp Modeler has a command-line renderer (model + WAV in, WAV out).
+
+Repos: github.com/sdatkinson/neural-amp-modeler · github.com/sdatkinson/NeuralAmpModelerCore · github.com/tone-3000/neural-amp-modeler-wasm · github.com/danigb/smplr · github.com/spessasus/SpessaSynth · github.com/Signalsmith-Audio/signalsmith-stretch · github.com/freepats/electric-guitar-FSBS-direct · github.com/sfzinstruments
