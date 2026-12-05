@@ -41,7 +41,7 @@ BANDS = {
              'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
     'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
     'rock': {'drums': ('rock_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.62, 0.0), 'organ': ('rock_organ', 0.45, 0.30), 'piano': ('rock_piano', 0.55, -0.28)},
-    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.80, 0.0)},
+    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.70, 0.0)},
     'soul': {'drums': ('soul_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.90, 0.0), 'wurli': ('soul_wurli', 0.55, -0.25), 'organ': ('soul_organ', 0.26, 0.35),
              'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
     'jamband': {'drums': ('jam_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'organ': ('jam_organ', 0.36, 0.30), 'piano': ('jam_piano', 0.48, -0.28)},
@@ -62,8 +62,8 @@ TONE = {
     ('rock', 'bass'): [('hp', 35), ('lows', 0.7), ('peak', 250, 2, 0.8), ('grit', 0.25)],
     ('rock', 'organ'): [('hp', 80)],
     ('rock', 'piano'): [('hp', 80)],
-    ('metal', 'drums'): [('hp', 65), ('lows', 0.4), ('peak', 340, -5, 1.0), ('peak', 3600, 4, 0.8), ('peak', 7200, 3, 0.8)],
-    ('metal', 'bass'): [('hp', 60), ('lp', 7500), ('peak', 300, -3, 1.0), ('peak', 2500, 3, 0.8), ('grit', 0.45)],
+    ('metal', 'drums'): [('hp', 75), ('lows', 0.28), ('peak', 340, -5, 1.0), ('peak', 3600, 4, 0.8), ('peak', 7200, 3, 0.8)],
+    ('metal', 'bass'): [('hp', 60), ('lows', 0.7), ('lp', 7500), ('peak', 300, -3, 1.0), ('peak', 2500, 3, 0.8), ('grit', 0.45)],
     ('blues', 'drums'): [('hp', 40), ('lows', 0.7), ('peak', 3500, 2, 0.8)],
     ('blues', 'bass'): [('hp', 40)],
     ('blues', 'piano'): [('hp', 80)],
@@ -72,7 +72,7 @@ TONE = {
     ('jamband', 'organ'): [('hp', 80)],
     ('jamband', 'piano'): [('hp', 80)],
 }
-MASTER_HP = {'metal': 39, 'rock': 30, 'blues': 30, 'jamband': 30}     # the whole mix is filtered under this (Hz)
+MASTER_HP = {'metal': 45, 'rock': 30, 'blues': 30, 'jamband': 30}     # the whole mix is filtered under this (Hz)
 # Feels whose families are dealt out in turn down each mood's list of charts (so every mood gets the full variety), rather than
 # picked from the chart's name. Feels bounced before this existed keep the old way so their files still match.
 SPREAD = {'rock', 'metal', 'blues'}

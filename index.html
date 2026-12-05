@@ -604,6 +604,12 @@ dl.part dd{margin:0; max-width:60ch}
 /* new paints, in the same hand as the original eight */
 .feel-blues{--enc-ink:var(--color-bl-ink); --name-font:"MB Sunday Blues","MB Rockstage","Bernard MT Condensed","Rockwell Condensed",Georgia,serif; --name-scale:1.45; --name-track:.02em; --name-case:none;
   background:linear-gradient(180deg, var(--color-bl-top) 0%, var(--color-bl-1) 30%, var(--color-bl-2) 66%, var(--color-bl-bottom) 100%)}   /* straight top to bottom, no diagonal (Ryan) */
+/* Ryan 12/4 night: he saw this pedal in its dimmed "not written yet" state and liked that better: "i actually like this as a new base".
+   So the faded look is now the paint itself: the same gradient and lettering at about a quarter of the colour and four fifths of
+   the lightness (what the dimming did), with the footswitch, lamp and jacks left at full strength now that the pedal works. */
+.feel-blues{--enc-ink:oklch(from var(--color-bl-ink) calc(l * 0.79) calc(c * 0.26) h);
+  background:linear-gradient(180deg, oklch(from var(--color-bl-top) calc(l * 0.79) calc(c * 0.26) h) 0%, oklch(from var(--color-bl-1) calc(l * 0.79) calc(c * 0.26) h) 30%,
+    oklch(from var(--color-bl-2) calc(l * 0.79) calc(c * 0.26) h) 66%, oklch(from var(--color-bl-bottom) calc(l * 0.79) calc(c * 0.26) h) 100%)}
 .feel-blues .art{display:none}
 /* Ryan 12/4: Blues name lower and more centred on the pedal, with a very thin, very dark blue outline */
 .slot .feel-blues .stomp-name{margin-top:18px; paint-order:stroke fill; -webkit-text-stroke:1.7px oklch(19% 0.1 268)}
