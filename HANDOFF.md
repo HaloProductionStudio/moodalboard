@@ -8,6 +8,7 @@ Written 2026-12-04 in the early hours; updated the same afternoon with Ryan's fi
 - Everything is saved in this folder's own local git history. Nothing is pushed and nothing is public.
 - `node test/selftest.js` passes (music data, CAGED areas, chord grips, lick moves).
 - The domains moodalboard.com and modalboard.com are bought (GoDaddy) and point nowhere yet.
+- **Sound, as of 2026-12-04 night:** all nine channel-A pedals (Blues, Rock, Country, Metal, Jazz, Funk, Soul, Jam Band, Reggae) have a band: 4,344 loops, 840 MB, on this PC only (`sound/tracks/`, not in git). Every chart in every mood and key finds its loop (checked in the app). Almost none of it has been heard by Ryan: see "The channel-A run" below. **Start the next session by asking what he heard.**
 
 ## What is in the app
 
@@ -121,15 +122,17 @@ Every pedal on channel A now has a band. **None of what is listed here as new ha
 
 | Pedal | Feels the charts are dealt (the Band key names the one playing) | Who is in the band | State |
 |---|---|---|---|
-| Funk | James Brown (every second chart, the band he approved), Meters, Tower of Power, Headhunters | drums, bass, clavinet, horns, Rhodes, organ, congas: each house its own line-up | @FUNK@ |
-| Jazz | medium swing, two-feel, modal, bossa, ballad, jazz-funk, up | drums, upright or electric bass, piano or Rhodes | @JAZZ@ |
-| Blues | Chicago shuffle, Texas shuffle, slow blues, boogie, rhumba, half-time shuffle, flat tire | drums, upright bass, piano, organ, and now horns in four of the feels; a room for each | @BLUES@ |
-| Soul | Motown, Stax, Muscle Shoals, Hi, Philadelphia, 12/8 ballad | by house: tambourine, congas, vibes, clean guitar, piano, Wurlitzer, Rhodes, organ, strings, horns come and go | @SOUL@ |
+| Funk | James Brown (every second chart, the band he approved), Meters, Tower of Power, Headhunters | drums, bass, clavinet, horns, Rhodes, organ, congas: each house its own line-up | 444 loops (bounced again; the loops he heard are in `tracks_old/funk-v1`) |
+| Jazz | medium swing, two-feel, modal, bossa, ballad, jazz-funk, up | drums, upright or electric bass, piano or Rhodes | 432 loops, new |
+| Blues | Chicago shuffle, Texas shuffle, slow blues, boogie, rhumba, half-time shuffle, flat tire | drums, upright bass, piano, organ, and now horns in four of the feels; a room for each | 468 loops, bounced again |
+| Soul | Motown, Stax, Muscle Shoals, Hi, Philadelphia, 12/8 ballad | by house: tambourine, congas, vibes, clean guitar, piano, Wurlitzer, Rhodes, organ, strings, horns come and go | 480 loops, new (the first Soul he liked is in `tracks_old/soul-v1`) |
 | Jam Band | rolling, lope, half-time | drums, bass, organ, piano | 540 loops (unchanged this run) |
-| Country (new pedal) | train beat, two-beat, country shuffle, Bakersfield, outlaw, 12/8 ballad, country rock | drums, upright or electric bass, acoustic guitar, piano (slip-note fills), strings standing in for fiddle and steel, organ | @COUNTRY@ |
-| Reggae (new pedal) | one drop, rockers, steppers, rocksteady, ska | drums, bass (upright for ska), organ bubble, piano bang, horns. The guitar chop is left to the player on purpose | @JAMAICA@ |
-| Rock (redone) | muscle rock, boogie shuffle, slow burn (70s kit, one rhythm guitar on the left, the right side left open for the player); arena, four on the floor, driving eighths (80s kit with a plate on it, the guitar doubled left and right) | drums, bass, overdriven rhythm guitar. No keyboards | @ROCK@ |
-| Metal (redone) | gallop, thrash, half-time stomp, double kick, heavy drive | drums, bass, two rhythm guitars (two separate performances, left and right) | @METAL@ |
+| Country (new pedal) | train beat, two-beat, country shuffle, Bakersfield, outlaw, 12/8 ballad, country rock | drums, upright or electric bass, acoustic guitar, piano (slip-note fills), strings standing in for fiddle and steel, organ | 468 loops, new |
+| Reggae (new pedal) | one drop, rockers, steppers, rocksteady, ska | drums, bass (upright for ska), organ bubble, piano bang, horns. The guitar chop is left to the player on purpose | 420 loops, new |
+| Rock (redone) | muscle rock, boogie shuffle, slow burn (70s kit, one rhythm guitar on the left, the right side left open for the player); arena, four on the floor, driving eighths (80s kit with a plate on it, the guitar doubled left and right) | drums, bass, overdriven rhythm guitar. No keyboards | 504 loops, new |
+| Metal (redone) | gallop, thrash, half-time stomp, double kick, heavy drive | drums, bass, two rhythm guitars (two separate performances, left and right) | 588 loops, new |
+
+Result of the final bounce: 4,344 loops across nine feels, about 45 minutes with eight feels bouncing side by side, no silent notes and no rough joins reported; 483 loops sampled, every one the exact length its tempo and bar count give; the app finds a loop for every chart of every channel-A pedal in every mood and key (4,344 of 4,344); the Band key was pressed in a test browser on Country, Reggae, Rock and Soul and each played.
 
 What changed underneath:
 
