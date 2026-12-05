@@ -72,3 +72,43 @@ Steps 1 to 16 are 1 e & a 2 e & a 3 e & a 4 e & a. Step 5 is beat 2, step 13 is 
 | Lesson pages (School of Funk, Drumeo, Roland, Ethan Hein, Modern Drummer) | Learn the method only; they are transcriptions of named songs. |
 
 Full source lists with links are in the session transcript of 2026-12-04; the best free written lessons on James Brown's drummers are Jim Payne's School of Funk pages (funkydrummer.com/school-of-funk).
+
+---
+
+# Second pass: funk and jam-band houses (2026-12-04, deep research)
+
+Sourcing note: gear and recording facts are documented; step-grid rules are our own derivations from them; every tempo is an estimate to be checked against records.
+
+## Funk houses
+
+| House | Line-up | What marks it | Mix |
+|---|---|---|---|
+| **James Brown bands** | 2 guitars, bass, drums (often two drummers trading), organ, 3 to 7 horns | built bass and drums first, then guitar, then horns; one backbeat in a two-bar cell pushed an eighth late; no fills; guitar 1 scratches sixteenths and sounds the chord on only 2 to 4 steps, guitar 2 plays a single-note line that answers it; horns punch in the gaps. A keyboard takes ONE of the guitar jobs, never a third layer. Measured: almost straight (1.07 to 1) | near mono, short room, no long reverb |
+| **The Meters** | organ, guitar, bass, drums, nothing else | "there should never be a bass note on the backbeat"; drums linear (one sound per step, the sixteenths shared round the kit); organ as percussion, not pad. Measured swing 1.3 to 1 (about 57 percent) | sparse and dry |
+| **Sly and the Family Stone** | drums, bass, guitar, organ, trumpet and tenor | slap bass as kick (thumb) and snare (pluck), so the drummer simplifies; drums at the front of the mix; two horns in unison. Later: a preset drum machine started off the bar, murky and saturated | bright and drum-forward, or dull and saturated |
+| **Parliament-Funkadelic** | synth bass (Minimoog in octaves) or envelope-filter bass, clavinet with wah, string machine, four horns | lands on the One and holds; a second "cartoony" synth line only in the bass's rests; one long string note per 2 to 4 bars; claps on the backbeats; long horn falls | wide, layered, wetter, phasers |
+| **Stevie Wonder 1972-76** | drums, synth bass (three detuned oscillators), two or three clavinets, Rhodes, trumpet and tenor | clavinets hard left and right: a low riff with ghosted notes, upper off-beat chops, a third doubling with small differences; legato sliding synth bass; no bass guitar | "close and dry"; tape delay on one clavinet |
+| **Tower of Power** | 5 horns (2 trumpets, 2 tenors, baritone), bass, drums, guitar, organ, congas | bass 12 to 16 one-step notes a bar, a third to a half of them dead notes, one pitch for long stretches; drums drop the plain 2 and 4 for displaced accents; horns built on the drum beat, tight unison; the last note of a phrase pushed a sixteenth early | the driest of all: almost no reverb |
+| **Earth, Wind & Fire** | bass doubled by synth, two guitars, Rhodes, two drummer-percussionists, four horns | "it's more important to know what not to write"; straight kick and snare under busy parts; horns in harmony with swells into the chorus; verses sparse, choruses full and wetter | polished, wide |
+| **Zapp / Ohio** | synth bass, claps, clean scratch guitar, talk-box lead | a looped two-bar groove, machine tight | not sourced |
+| **Minneapolis (Prince)** | drum machine (Linn LM-1), synth-brass stabs, dry direct guitar, synth or no bass | faster and less syncopated than older funk; a fixed fill at the end of every 2 or 4 bars; stabs one step long in the gaps; reverb on one element only | hats and guitar left, very dry |
+| **Headhunters** | Rhodes, clavinet, synths, one reed, bass, drums, lots of percussion; no guitar | two-bar synth-bass ostinato, clavinet as the rhythm guitar, a continuous percussion bed, density built into the form | not sourced |
+| **Average White Band** | two guitars hard left and right, bass, drums, two saxes | one guitar "chang-a-lang", the other a single-line hook; sax unison theme; bass nearly as loud as a vocal | clean, hat-forward, little processing |
+
+## Jam-band houses
+
+| House | Line-up | What marks it |
+|---|---|---|
+| **Grateful Dead 1969** | two guitars, bass, two drummers, organ, congas | fast and raw |
+| **Dead 1972-74** | piano (Keith Godchaux), ONE drummer, bass, guitars | piano fills "in the spaces between our parts", never pads; jazzy ride; roaming bass that avoids the root on the downbeat and rarely repeats a line; rhythm guitar in spiky high inversions |
+| **Dead 1977** | two drummers in tight unison, electric grand | slower; envelope-filter colour |
+| **Dead 1979-90** | Hammond with Leslie plus synths (Brent Mydland) | sustained organ pad, Leslie fast at the peaks; bigger and wetter |
+| **Allman Brothers** | two guitars, Hammond, bass, two drummers (one plain "freight train", one jazz layer), congas | everyone forms patterns behind the soloist "rather than just comping"; each player's downbeat lands in a different place; bass in counter-melody |
+| **Phish** | one keyboardist changing instrument by section (piano, clavinet, Hammond, Rhodes), picked bass with filter, busy high toms | "more about groove than funk": everyone plays less |
+
+## Under a long solo (what to imitate under the player)
+
+- Start low and build; drop to almost nothing once, then rebuild; two peaks per solo, the second higher.
+- Chords high and short; fills in the gaps; the organ only washes occasionally.
+- Give each chorus a density level and move it; thin the band rather than thicken it; horns only as a planned swell into a peak.
+- Comping instruments never hold notes in the guitar's main register.
