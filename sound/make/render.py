@@ -40,18 +40,20 @@ CHARTS = os.path.join(HERE, '..', 'charts')
 # and where it sits left to right (-1 to 1)
 BANDS = {
     'funk': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'clav': ('funk_clav', 0.55, -0.30),
-             'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38)},
-    'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('jazz_piano', 0.80, -0.12)},
+             'horns': ('funk_horns', 0.60, 0.12), 'rhodes': ('funk_rhodes', 0.32, 0.18), 'organ': ('funk_organ', 0.26, 0.38), 'congas': ('congas', 0.36, -0.40)},
+    'jazz': {'drums': ('jazz_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'ebass': ('funk_bass', 0.80, 0.0), 'piano': ('jazz_piano', 0.80, -0.12),
+             'rhodes': ('funk_rhodes', 0.55, -0.12)},
     'rock': {'drums': ('rock_drums', 1.00, 0.0), 'drums80': ('rock80_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.72, 0.0),
              'gtr': ('g_rhythmrock', 0.70, -0.60), 'gtr2': ('g_rock', 0.62, 0.60)},
-    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.70, 0.0), 'gtr': ('g_rhythmrock', 0.62, -0.70), 'gtr2': ('g_rock', 0.62, 0.70)},
+    'metal': {'drums': ('metal_drums', 1.00, 0.0), 'bass': ('rock_bass', 0.70, 0.0), 'gtr': ('g_rhythmrock', 0.72, -0.70), 'gtr2': ('g_rock', 0.72, 0.70)},
     'soul': {'drums': ('soul_drums', 1.00, 0.0), 'tamb': ('tamb', 0.34, 0.20), 'congas': ('congas', 0.40, -0.35), 'bass': ('funk_bass', 0.90, 0.0),
              'piano': ('rock_piano', 0.46, -0.20), 'wurli': ('soul_wurli', 0.55, -0.25), 'rhodes': ('funk_rhodes', 0.30, 0.25), 'organ': ('soul_organ', 0.28, 0.35),
              'vibes': ('vibes', 0.30, 0.30), 'guitar': ('g_funk', 0.36, 0.40), 'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
     'jamband': {'drums': ('jam_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'organ': ('jam_organ', 0.36, 0.30), 'piano': ('jam_piano', 0.48, -0.28)},
-    'blues': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.55, 0.0), 'piano': ('rock_piano', 0.62, -0.25), 'organ': ('soul_organ', 0.28, 0.30)},
-    'jamaica': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.95, 0.0), 'ubass': ('jazz_bass', 0.60, 0.0), 'organ': ('jam_organ', 0.30, 0.30),
-                'piano': ('rock_piano', 0.45, -0.25), 'horns': ('funk_horns', 0.42, 0.10)},
+    'blues': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.55, 0.0), 'piano': ('rock_piano', 0.62, -0.25), 'organ': ('soul_organ', 0.28, 0.30),
+              'horns': ('funk_horns', 0.34, 0.12)},
+    'jamaica': {'drums': ('funk_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.80, 0.0), 'ubass': ('jazz_bass', 0.36, 0.0), 'organ': ('jam_organ', 0.44, 0.30),
+                'piano': ('rock_piano', 0.72, -0.25), 'horns': ('funk_horns', 0.42, 0.10)},
     'country': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.46, 0.0), 'ebass': ('rock_bass', 0.52, 0.0), 'guitar': ('ct_guitar', 0.62, -0.30),
                 'piano': ('rock_piano', 0.52, 0.28), 'pad': ('soul_strings', 0.20, 0.15), 'organ': ('soul_organ', 0.24, 0.30)},
 }
@@ -66,8 +68,8 @@ SHIFT = {'funk_bass': 12, 'jazz_bass': 12, 'rock_bass': 12}     # the factory Ja
 # its own, which is why the kit's bottom is trimmed ('lows': how much of everything under 150 Hz is kept).
 # Feels with no entry (funk, jazz, soul) were balanced before this existed and are left as they were.
 TONE = {
-    ('rock', 'drums'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8)],
-    ('rock', 'drums80'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8)],
+    ('rock', 'drums'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8), ('peak', 8000, 2.5, 0.7)],
+    ('rock', 'drums80'): [('hp', 40), ('lows', 0.45), ('peak', 220, -3, 1.2), ('peak', 3500, 3, 0.8), ('peak', 8000, 2.5, 0.7)],
     ('rock', 'bass'): [('hp', 35), ('lows', 0.8), ('peak', 120, 2, 0.8), ('lp', 4000)],      # warm: round bottom, no clank
     ('rock', 'gtr'): [('hp', 85), ('lp', 8000)],
     ('rock', 'gtr2'): [('hp', 85), ('lp', 8000)],
@@ -87,12 +89,12 @@ TONE = {
     ('soul', 'tamb'): [('hp', 400)],
     ('soul', 'congas'): [('hp', 100)],
     ('soul', 'piano'): [('hp', 100)],
-    ('jamaica', 'drums'): [('hp', 40), ('lows', 0.8), ('peak', 3500, 2, 0.8)],
+    ('jamaica', 'drums'): [('hp', 40), ('lows', 0.8), ('peak', 3500, 2, 0.8), ('peak', 8000, 4, 0.7)],
     ('jamaica', 'bass'): [('hp', 35), ('lp', 700)],                    # thick, the highs rolled right off
     ('jamaica', 'ubass'): [('hp', 40)],
     ('jamaica', 'organ'): [('hp', 100)],
     ('jamaica', 'piano'): [('hp', 150)],
-    ('country', 'drums'): [('hp', 40), ('lows', 0.7), ('peak', 3500, 2, 0.8)],
+    ('country', 'drums'): [('hp', 40), ('lows', 0.6), ('peak', 3500, 2, 0.8), ('peak', 8000, 3, 0.7)],
     ('country', 'bass'): [('hp', 40)],
     ('country', 'ebass'): [('hp', 40), ('lows', 0.8)],
     ('country', 'guitar'): [('hp', 90), ('peak', 6000, 3, 0.7)],
@@ -103,7 +105,7 @@ TONE = {
 MASTER_HP = {'metal': 45, 'rock': 30, 'blues': 30, 'jamband': 30, 'country': 30, 'jamaica': 30, 'soul': 30}     # the whole mix is filtered under this (Hz)
 # Feels whose families are dealt out in turn down each mood's list of charts (so every mood gets the full variety), rather than
 # picked from the chart's name. Feels bounced before this existed keep the old way so their files still match.
-SPREAD = {'rock', 'metal', 'blues', 'country', 'jamaica'}
+SPREAD = {'rock', 'metal', 'blues', 'country', 'jamaica', 'jazz', 'soul', 'funk'}
 # The room each family is mixed in, where the research names one (../RESEARCH-soul.md, -country-roots.md, -rock-metal.md).
 #   verb: (size of the space 0-1, how much of it is heard); dry: the parts kept out of it (a bass is never sent to an echo chamber);
 #   presence: a lift at 5 kHz in dB (Motown mixed bright for radio); lp: roll the top off above this (Stax and Hi are dark);
@@ -115,6 +117,21 @@ FAMILY_MIX = {
     ('soul', 3): {'verb': (0.15, 0.07), 'dry': ('bass',), 'lp': 8000, 'width': 0.5, 'gain': {'drums': 1.0}},
     ('soul', 4): {'verb': (0.55, 0.24), 'dry': ('bass',)},
     ('soul', 5): {'verb': (0.50, 0.24), 'dry': ('bass', 'drums')},
+    ('funk', 1): {'gain': {'organ': 1.5}},                                     # The Meters: sparse and dry, the organ a lead voice
+    ('funk', 3): {'gain': {'horns': 1.1}},                                     # Tower of Power: the driest of all, horns forward
+    ('blues', 0): {'verb': (0.30, 0.12), 'dry': ('bass',), 'width': 0.6},      # Chess: one hard room, near mono
+    ('blues', 1): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('blues', 2): {'verb': (0.45, 0.18), 'dry': ('bass',)},                    # slow blues: a short plate on most things
+    ('blues', 3): {'verb': (0.30, 0.10), 'dry': ('bass',)},
+    ('blues', 4): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('blues', 5): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('blues', 6): {'verb': (0.35, 0.12), 'dry': ('bass',)},
+    ('jazz', 0): {'verb': (0.30, 0.10), 'dry': ('bass',)},
+    ('jazz', 1): {'verb': (0.30, 0.10), 'dry': ('bass',)},
+    ('jazz', 2): {'verb': (0.30, 0.10), 'dry': ('bass',)},
+    ('jazz', 3): {'verb': (0.30, 0.10), 'dry': ('bass',)},
+    ('jazz', 4): {'verb': (0.45, 0.16), 'dry': ('bass',)},
+    ('jazz', 6): {'verb': (0.30, 0.10), 'dry': ('bass',)},
     ('rock', 0): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},
     ('rock', 1): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},
     ('rock', 4): {'verb': (0.25, 0.08), 'dry': ('bass', 'gtr', 'gtr2')},
@@ -127,10 +144,10 @@ FAMILY_MIX = {
     ('jamaica', 3): {'verb': (0.40, 0.14), 'dry': ('bass',), 'width': 0.7},
     ('jamaica', 4): {'verb': (0.40, 0.18), 'dry': ('ubass',), 'width': 0.5},
     ('country', 0): {'verb': (0.45, 0.20), 'dry': ('bass', 'ebass')},
-    ('country', 1): {'verb': (0.45, 0.22), 'dry': ('bass', 'ebass'), 'width': 0.7},
-    ('country', 2): {'verb': (0.45, 0.22), 'dry': ('bass', 'ebass'), 'width': 0.7},
-    ('country', 3): {'verb': (0.20, 0.08), 'dry': ('bass', 'ebass')},
-    ('country', 4): {'verb': (0.40, 0.14), 'dry': ('bass', 'ebass', 'drums')},
+    ('country', 1): {'verb': (0.45, 0.22), 'dry': ('bass', 'ebass'), 'width': 0.7, 'gain': {'bass': 0.8}},
+    ('country', 2): {'verb': (0.45, 0.22), 'dry': ('bass', 'ebass'), 'width': 0.7, 'gain': {'bass': 0.8}},
+    ('country', 3): {'verb': (0.20, 0.08), 'dry': ('bass', 'ebass'), 'gain': {'ebass': 0.85}},
+    ('country', 4): {'verb': (0.40, 0.14), 'dry': ('bass', 'ebass', 'drums'), 'gain': {'ebass': 0.7}},
     ('country', 5): {'verb': (0.55, 0.26), 'dry': ('bass', 'ebass')},
     ('country', 6): {'verb': (0.35, 0.14), 'dry': ('bass', 'ebass')},
 }
@@ -306,10 +323,11 @@ def write_index():
         if feel not in band.FEELS:
             continue
         for j in jobs_for(feel):
-            tempo = band.family(feel, j['variant'])['tempo']
+            fam = band.family(feel, j['variant'])
+            tempo = fam['tempo']
             if os.path.isfile(os.path.join(OUT, j['file'])):
                 nbars = len(j['bars'].split('|'))
-                entries.append({'feel': feel, 'mode': j['mode'], 'key': j['key'], 'prog': j['prog'], 'file': j['file'], 'bpm': tempo, 'bars': nbars})
+                entries.append({'feel': feel, 'mode': j['mode'], 'key': j['key'], 'prog': j['prog'], 'file': j['file'], 'bpm': tempo, 'bars': nbars, 'fam': fam['name']})
     os.makedirs(OUT, exist_ok=True)
     tmp = os.path.join(OUT, 'index.json.%d.part' % os.getpid())      # one per process: several feels can bounce at once
     with open(tmp, 'w', encoding='utf-8') as fh:

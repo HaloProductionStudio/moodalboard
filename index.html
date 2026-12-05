@@ -2542,7 +2542,7 @@ function loopClear(){
 const band = {list:[], bufs:{}, order:[], asked:0, src:null, file:null, t0:0, gain:null, loading:null};
 function bandTrack(){ return state.prog ? band.list.find(t=>t.feel===state.feel && t.mode===state.mode.id && t.key===state.key && t.prog===state.prog.name) || null : null; }
 function bandKeyHTML(){ const t=bandTrack(); if(!t) return ''; const on=!!band.src&&band.file===t.file;
-  return `<button class="band-key${band.loading===t.file?' wait':''}" data-band="1" data-fk="band" aria-pressed="${on}" title="${on?'Stop the band (B)':'Play the band on this chart at '+t.bpm+' bpm (B). Record a loop while it plays and the loop is locked to its bars.'}">${on?'■':'▶'} Band</button>`; }
+  return `<button class="band-key${band.loading===t.file?' wait':''}" data-band="1" data-fk="band" aria-pressed="${on}" title="${on?'Stop the band (B)':'Play the band on this chart'+(t.fam?': '+t.fam+',':' at')+' '+t.bpm+' bpm (B). Record a loop while it plays and the loop is locked to its bars.'}">${on?'■':'▶'} Band${t.fam?' · '+t.fam:''}</button>`; }
 function bandStop(){ if(band.src){ try{ band.src.stop(); }catch(e){} try{ band.src.disconnect(); }catch(e){} } band.src=null; band.file=null; }
 /* Bring the Band key(s) on screen up to date without redrawing the board: this runs when a file has finished loading,
    which can be while another key is being pressed, and a redraw at that moment would lose the press. */

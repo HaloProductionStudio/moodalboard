@@ -139,7 +139,7 @@ FUNK_GHOST = [[9, 15], [2, 9, 12], [9, 15], [2, 9, 15]]
 FUNK_BARK = [None, 7, None, 13]                                       # an open hi-hat one sixteenth long, shut by the next stroke
 
 
-def funk_drums(chart, song, seed=1):
+def jb_drums(chart, song, seed=1):
     p = Part(seed)
     hat_vel = [98, 58, 80, 62]                                        # sixteenths under the beat, the eighths leaned on
     for b in range(len(chart)):
@@ -160,7 +160,7 @@ def funk_drums(chart, song, seed=1):
     return p
 
 
-def funk_bass(chart, song, seed=2):
+def jb_bass(chart, song, seed=2):
     """A long note on the One with the kick, short notes where the kick pushes, the octave on the "and" of three,
     and a step of the mode up into the next chord. Root, octave and seventh are the frame. A slash chord (a pedal bass)
     keeps the bass on the pedal note."""
@@ -211,7 +211,7 @@ def funk_bass(chart, song, seed=2):
     return p
 
 
-def funk_clav(chart, song, seed=3):
+def jb_clav(chart, song, seed=3):
     """Clavinet played like a pair of bongos: a low root from the left hand, a clipped three-note shape from the right,
     never both at once. Kept sparse on purpose: the guitar player on top of this is the star."""
     p = Part(seed)
@@ -238,7 +238,7 @@ HORN_STACCATO = 18         # F#-1 on Session Horns Pro (Keyswitch patch): the ke
 HORN_SUSTAIN = 12          # C-1: held notes without vibrato
 
 
-def funk_horns(chart, song, seed=4):
+def jb_horns(chart, song, seed=4):
     """A horn section the James Brown way: silent most of the time, then tight short hits off the beat.
     Four-bar sentence: nothing, a two-note answer, nothing, a three-hit figure that ends on the "and" of four.
     Unison in octaves for the answer, a three-note chord for the hits."""
@@ -264,7 +264,7 @@ def funk_horns(chart, song, seed=4):
     return p
 
 
-def funk_rhodes(chart, song, seed=5):
+def jb_rhodes(chart, song, seed=5):
     """Electric piano as the cushion under everything: one soft chord per bar (or per chord), held, moving as little as possible."""
     p = Part(seed)
     prev = None
@@ -279,7 +279,7 @@ def funk_rhodes(chart, song, seed=5):
     return p
 
 
-def funk_organ(chart, song, seed=6):
+def jb_organ(chart, song, seed=6):
     """Organ as the glue in the second half of the sentence: out for two bars, then a held chord up high through bars 3 and 4,
     lifted off just before the horns' last hit so that hit lands in clear air."""
     p = Part(seed)
@@ -304,30 +304,115 @@ def funk_organ(chart, song, seed=6):
 # A trio that leaves the middle of the room to the guitar: ride cymbal time, a walking bass, a piano that comps and gets out of the way.
 # Written in straight eighths; the swing is put on afterwards (see FEELS), so "1.5" here is the swung "and" of two.
 
+SWING, TWO_FEEL, MODAL, BOSSA, JBALLAD, JAZZ_FUNK, UP = range(7)     # the jazz families, from ../RESEARCH-jazz-gypsy-latin.md
+BOSSA_CLAVE = ((0, 6, 12), (4, 10))                                   # the rim figure over two bars: son clave with its last stroke an eighth late
+
+
 def jazz_drums(chart, song, seed=11):
+    """Swing time on the ride with the hi-hat shut on two and four and the bass drum feathered; the modal feel pushes the
+    ride forward; the two-feel and the ballad play it softer; the bossa is a rim figure over two bars with a soft
+    steady hat; the jazz-funk feel is a backbeat in sixteenths with ghost notes."""
     p = Part(seed)
+    fam = song.fam
     for b in range(len(chart)):
-        t = b * 4.0
+        t, k = b * 4.0, b % 4
+        if fam == BOSSA:
+            for e in range(8):
+                p.add(t + e * 0.5, 0.1, HAT, 50 if e % 2 == 0 else 38, loose=0.005, feel=5)
+            for st in BOSSA_CLAVE[b % 2]:
+                p.add(t + st * 0.25, 0.15, STICK, 84, loose=0.004, feel=4)
+            for beat, vel in ((0.0, 72), (1.5, 52), (2.0, 68), (3.5, 52)):
+                p.add(t + beat, 0.2, KICK, vel, loose=0.004, feel=4)
+            continue
+        if fam == JAZZ_FUNK:
+            kit(p, t, kick=[0, 6, 10] if k % 2 == 0 else [0, 3, 10], snare=[4, 12], ghost=[7, 9, 15], hat=16, bark=[14] if k == 3 else [], kv=98, sv=104, hv=(84, 60))
+            continue
+        soft = 0.72 if fam in (TWO_FEEL, JBALLAD) else 1.0
+        push = 8 if fam == MODAL else 0
         for beat, vel in ((0, 90), (1, 108), (2, 88), (3, 108)):      # the ride: all four, two and four leaned on
-            p.add(t + beat, 0.3, RIDE, vel, loose=0.006, feel=6)
+            p.add(t + beat, 0.3, RIDE, int((vel + push) * soft), loose=0.006, feel=6)
         for beat in (1.5, 3.5):                                       # the skip notes that make it "ding, ding-a-ding"
-            p.add(t + beat, 0.2, RIDE, 76, loose=0.008, feel=6)
+            p.add(t + beat, 0.2, RIDE, int((76 + push) * soft), loose=0.008, feel=6)
         for beat in (1, 3):                                           # hi-hat shut with the foot on two and four
-            p.add(t + beat, 0.1, HAT_FOOT, 92, loose=0.004, feel=4)
+            p.add(t + beat, 0.1, HAT_FOOT, int(92 * soft), loose=0.004, feel=4)
         for beat in range(4):                                         # the bass drum "feathered": felt, not heard
             p.add(t + beat, 0.1, KICK, 24, loose=0.006, feel=4)
-        k = b % 4                                                     # a little left-hand conversation on the snare
-        if k == 1:
+        if fam in (TWO_FEEL, JBALLAD):
+            continue
+        if k == 1:                                                    # a little left-hand conversation on the snare
             p.add(t + 2.5, 0.1, SNARE, 40, loose=0.01, feel=6)
         elif k == 3:
             p.add(t + 1.5, 0.1, SNARE, 36, loose=0.01, feel=6)
             p.add(t + 3.5, 0.1, SNARE, 62, loose=0.008, feel=5)
+            if fam == MODAL:
+                p.add(t + 3.0, 0.2, KICK, 84, loose=0.006, feel=4)    # a "bomb" under the turn
+    return p
+
+
+def _jazz_lines(chart, song, seed, electric):
+    """The bass for the feels that do not walk. Two-feel and ballad: half notes, root then fifth. Modal: a one-bar figure
+    repeated (root, fifth, octave), leaning into a new chord. Bossa: root and fifth, each arriving an eighth early.
+    Jazz-funk (electric): a sixteenth-note figure with the seventh in it."""
+    p = Part(seed)
+    fam = song.fam
+    sl = slots(chart)
+    for i, (b, half, r, q, pedal) in enumerate(sl):
+        whole = len(chart[b]) == 1
+        if whole and half == 1:
+            continue
+        t = b * 4.0 + half * 2.0
+        root, third, fifth, seventh, under, _ = bass_frame(song, sl, i)
+        nb = sl[(i + (2 if whole else 1)) % len(sl)]
+        nxt = bass_note(song.pc(nb[2] if nb[4] is None else nb[4]))
+        change = nxt != root
+        step = walk_into(song, nxt, 1)[0]
+        fif, sev = root + fifth, root + (seventh if seventh != fifth else 12)
+        if not whole:
+            line = [(0.0, 0.9, root, 96), (1.0, 0.9, step if change else fif, 84)]
+        elif fam in (TWO_FEEL, JBALLAD):
+            line = [(0.0, 1.9, root, 96), (2.0, 1.4 if change else 1.9, fif, 86)] + ([(3.5, 0.45, step, 76)] if change and fam == TWO_FEEL else [])
+        elif fam == MODAL:
+            line = [(0.0, 1.4, root, 98), (1.5, 0.45, fif, 82), (2.0, 0.9, root + 12 if root + 12 <= 50 else sev - 12 if sev - 12 >= 28 else fif, 90), (3.0, 0.9, step if change else fif, 84)]
+        elif fam == BOSSA:
+            line = [(0.0, 1.4, root, 96), (1.5, 0.45, fif, 80), (2.0, 1.4, fif, 90), (3.5, 0.45, nxt if change else root, 80)]
+        else:
+            line = [(0.0, 0.7, root, 102), (0.75, 0.2, root, 78), (1.5, 0.4, sev, 84), (2.0, 0.45, root, 96), (2.5, 0.4, fif, 84), (3.5, 0.4, step if change else fif, 80)]
+        for beat, length, nn, vel in line:
+            p.add(t + beat, length, nn if nn <= 55 else nn - 12, vel, loose=0.006, feel=5)
+    return p
+
+
+def jazz_ebass(chart, song, seed=14):
+    return _jazz_lines(chart, song, seed, True) if song.fam == JAZZ_FUNK else Part(seed)
+
+
+def quartal(song, root_pc, low=55):
+    """Three notes of the mode stacked in fourths from the chord's root (the modal piano sound)."""
+    a_ = low + (root_pc - low) % 12
+    out = [a_]
+    for _ in range(2):
+        x = out[-1]
+        for _ in range(3):
+            x = song.above(x)
+        out.append(x)
+    return out
+
+
+def jazz_rhodes(chart, song, seed=15):
+    """Jazz-funk: the electric piano lays the chord down on one and answers twice, short."""
+    p = Part(seed)
+    if song.fam == JAZZ_FUNK:
+        _touches(p, chart, song, ((0.0, 1.2, 70), (1.75, 0.2, 62), (3.5, 0.2, 64)), 55, 72)
     return p
 
 
 def jazz_bass(chart, song, seed=12):
     """Walking bass: a note on every beat. Beat one is the root; the middle of the bar climbs or falls through the chord;
     the last beat is the note of the mode next door to the root that is coming, so the line leans into every change."""
+    if song.fam == JAZZ_FUNK:
+        return Part(seed)                                             # the electric bass has this one
+    if song.fam in (TWO_FEEL, MODAL, BOSSA, JBALLAD):
+        return _jazz_lines(chart, song, seed, False)
     p = Part(seed)
     sl = slots(chart)
     n_sl = len(sl)
@@ -374,7 +459,27 @@ def jazz_bass(chart, song, seed=12):
 def jazz_piano(chart, song, seed=13):
     """Comping: short rootless chords around the beat, never on every beat, and the next chord often arrives an eighth early.
     Four-bar conversation: one and the "and" of two; the "and" of two and an early arrival; one and three; one, the "and" of three and an early arrival."""
+    fam = song.fam
     p = Part(seed)
+    if fam == JAZZ_FUNK:
+        return p
+    if fam == TWO_FEEL:                                               # the Charleston: one, and the "and" of two
+        _touches(p, chart, song, ((0.0, 0.5, 70), (1.5, 0.4, 64)), 55, 72)
+        return p
+    if fam == JBALLAD:                                                # long chords, a soft second touch
+        _touches(p, chart, song, ((0.0, 2.3, 60), (2.5, 1.3, 50)), 55, 72)
+        return p
+    if fam == BOSSA:                                                  # the guitar's pattern on the piano: a two-bar syncopation
+        _touches(p, chart, song, ((0.0, 0.4, 66), (1.0, 0.4, 60), (2.5, 0.4, 62)), 55, 72, only=(0, 2))
+        _touches(p, chart, song, ((0.5, 0.4, 62), (1.5, 0.4, 60), (3.0, 0.4, 64)), 55, 72, only=(1, 3))
+        return p
+    if fam == MODAL:                                                  # fourths stacked from the mode, placed around the beat, a different place each bar
+        for b, row in enumerate(chart):
+            for beat, length, vel in (((0.0, 0.5, 72), (1.5, 0.4, 66)), ((1.0, 0.4, 64), (2.5, 0.5, 68)), ((0.0, 0.5, 70), (2.5, 0.4, 64)), ((1.5, 0.4, 66), (3.0, 0.6, 70)))[b % 4]:
+                r, q, _ = row[0] if beat < 2 or len(row) == 1 else row[1]
+                for nn in quartal(song, song.pc(r)):
+                    p.add(b * 4.0 + beat, length, nn, vel, loose=0.008, feel=6)
+        return p
     state = {'prev': None}
     bars = len(chart)
     early = set()                                                     # bars whose first chord was already played ahead of the bar line
@@ -1347,6 +1452,42 @@ def blues_piano(chart, song, seed=63):
     return p
 
 
+def blues_horns(chart, song, seed=65):
+    """Horns the way a blues band uses them (../RESEARCH-blues.md, second pass): a short riff repeated unchanged, two notes
+    only (the third and the seventh of the chord, or their stand-ins), landing off the beat; nothing at all in the first
+    line of a twelve-bar chorus. In the slow blues they hold those two notes softly under the last line instead.
+    Texas shuffle, boogie and flat tire get the riff; the Chicago band, the rhumba and the half-time shuffle have no horns."""
+    p = Part(seed)
+    fam = song.fam
+    n = len(chart)
+    if fam not in (1, 2, 3, 6):
+        return p
+    prev = None
+    for b, row in enumerate(chart):
+        t = b * 4.0
+        if n >= 12 and b < 4:
+            continue
+        if fam == 2:
+            if b < n - (4 if n >= 12 else 2):
+                continue
+            p.notes.append((max(0.0, t - 0.1), 0.06, HORN_SUSTAIN, 100))
+            span = 4.0 / len(row)
+            for i, (r, q, _) in enumerate(row):
+                v = voicing(song.pc(r), q, prev, low=58, high=75)
+                prev = v
+                for nn in v[-2:]:
+                    p.add(t + i * span + 0.02, span - 0.3, nn, 66, loose=0.006, feel=4)
+            continue
+        p.notes.append((max(0.0, t - 0.1), 0.06, HORN_STACCATO, 100))
+        for beat in ((1.5, 2.5) if b % 2 == 0 else (0.0, 1.5)):
+            r, q, _ = row[0] if beat < 2 or len(row) == 1 else row[1]
+            v = voicing(song.pc(r), q, prev, low=58, high=75)
+            prev = v
+            for nn in v[-2:]:
+                p.add(t + beat, 0.16, nn, 92, loose=0.004, feel=4)
+    return p
+
+
 def blues_organ(chart, song, seed=64):
     p = Part(seed)
     pad(p, chart, song, 60, 77, 58, bars=(2, 3) if len(chart) <= 4 else None, lift=3.4)
@@ -1702,6 +1843,115 @@ def jamaica_horns(chart, song, seed=85):
     return p
 
 
+# ---------------------------------------------------------------- funk houses
+# The band above is the James Brown model, the one Ryan approved by ear; it keeps every second chart. The others, from the
+# second pass in ../RESEARCH-funk.md: The Meters (organ, bass and drums only: linear drums, an organ played like a
+# drum, a bass that is never on the backbeat), Tower of Power (a bass of running sixteenths, half of them dead notes;
+# displaced snare accents; the horns), and the Headhunters (electric piano and clavinet, a two-bar bass figure, congas).
+FUNK_JB, FUNK_METERS, FUNK_TOWER, FUNK_HEAD = 0, 1, 2, 3
+
+
+def funk_house(song):
+    return (FUNK_JB, FUNK_METERS, FUNK_JB, FUNK_TOWER, FUNK_JB, FUNK_HEAD)[song.fam]
+
+
+def funk_drums(chart, song, seed=1):
+    h = funk_house(song)
+    if h == FUNK_JB:
+        return jb_drums(chart, song, seed)
+    p = Part(seed)
+    for b in range(len(chart)):
+        t, k = b * 4.0, b % 4
+        if h == FUNK_METERS:                                          # linear: one sound to a step, the sixteenths shared round the kit
+            kick = (0, 6, 10) if b % 2 == 0 else (0, 7, 10)
+            snare = (4, 12) if b % 2 == 0 else (4, 14)
+            ghost = (3, 9, 15) if b % 2 == 0 else (3, 9)
+            for st in range(16):
+                if st in kick:
+                    p.add(t + st * 0.25, 0.2, KICK, 106 if st == 0 else 98, loose=0.004, feel=4)
+                elif st in snare:
+                    p.add(t + st * 0.25, 0.2, SNARE, 110, loose=0.004, feel=3)
+                elif st in ghost:
+                    p.add(t + st * 0.25, 0.1, SNARE, 28, loose=0.008, feel=5)
+                else:
+                    p.add(t + st * 0.25, 0.1, HAT, 84 if st % 4 == 2 else 62, loose=0.005, feel=7)
+        elif h == FUNK_TOWER:                                         # the plain two and four given up for displaced accents
+            kit(p, t, kick=[0, 3, 6, 10], snare=[4, 11] if b % 2 == 0 else [4, 12, 15], ghost=[7, 9, 13], hat=16, kv=100, sv=110, hv=(84, 60))
+        else:
+            kit(p, t, kick=[0, 7, 10], snare=[4, 12], ghost=[9, 15], hat=16, bark=[6] if k == 1 else [], kv=100, sv=106, hv=(84, 60))
+    return p
+
+
+def funk_bass(chart, song, seed=2):
+    h = funk_house(song)
+    if h == FUNK_JB:
+        return jb_bass(chart, song, seed)
+    p = Part(seed)
+    sl = slots(chart)
+    for i, (b, half, r, q, pedal) in enumerate(sl):
+        whole = len(chart[b]) == 1
+        if whole and half == 1:
+            continue
+        t = b * 4.0 + half * 2.0
+        root, third, fifth, seventh, under, _ = bass_frame(song, sl, i)
+        nb = sl[(i + (2 if whole else 1)) % len(sl)]
+        nxt = bass_note(song.pc(nb[2] if nb[4] is None else nb[4]))
+        change = nxt != root
+        step = walk_into(song, nxt, 1)[0]
+        fif, sev = root + fifth, root + (seventh if seventh != fifth else 12)
+        if not whole:
+            line = [(0.0, 0.5, root, 104), (0.75, 0.2, root, 80), (1.5, 0.4, step if change else fif, 86)]
+        elif h == FUNK_METERS:                                        # never a note on the backbeat
+            line = [(0.0, 0.5, root, 104), (0.75, 0.2, root, 80), (1.5, 0.4, fif, 88), (2.5, 0.4, sev, 86), (3.5, 0.4, step if change else root, 84)]
+        elif h == FUNK_TOWER:                                         # running sixteenths on one pitch, every other one a dead note
+            line = []
+            for st in range(16):
+                if st % 2:
+                    line.append((st * 0.25, 0.07, root, 42))
+                else:
+                    line.append((st * 0.25, 0.2, root + 12 if st in (6, 14) and root + 12 <= 52 else step if st == 14 and change else root, 102 if st == 0 else 90))
+        else:                                                         # a two-bar figure
+            line = [(0.0, 0.7, root, 104), (1.5, 0.2, root + 12 if root + 12 <= 52 else fif, 82), (1.75, 0.2, sev, 80), (2.5, 0.4, root, 90), (3.0, 0.4, fif, 86), (3.5, 0.4, sev, 84)] if b % 2 == 0 else \
+                   [(0.0, 0.7, root, 104), (2.0, 0.4, fif, 88), (2.5, 0.2, sev, 82), (2.75, 0.2, root + 12 if root + 12 <= 52 else fif, 80), (3.5, 0.4, step if change else root, 84)]
+        for beat, length, nn, vel in line:
+            p.add(t + beat, length, nn if nn <= 55 else nn - 12, vel, loose=0.004, feel=5)
+    return p
+
+
+def funk_clav(chart, song, seed=3):
+    return jb_clav(chart, song, seed) if funk_house(song) in (FUNK_JB, FUNK_HEAD) else Part(seed)
+
+
+def funk_horns(chart, song, seed=4):
+    return jb_horns(chart, song, seed) if funk_house(song) in (FUNK_JB, FUNK_TOWER) else Part(seed)
+
+
+def funk_rhodes(chart, song, seed=5):
+    return jb_rhodes(chart, song, seed) if funk_house(song) in (FUNK_JB, FUNK_HEAD) else Part(seed)
+
+
+def funk_organ(chart, song, seed=6):
+    h = funk_house(song)
+    if h in (FUNK_JB, FUNK_TOWER):
+        return jb_organ(chart, song, seed)
+    p = Part(seed)
+    if h == FUNK_METERS:                                              # the organ as a drum: three short jabs a bar, none of them on a beat
+        _touches(p, chart, song, ((0.5, 0.14, 72), (1.75, 0.14, 66), (2.75, 0.14, 68)), 57, 74)
+    return p
+
+
+def funk_congas(chart, song, seed=7):
+    """The Headhunters' percussion bed: congas running sixteenths under everything."""
+    p = Part(seed)
+    if funk_house(song) != FUNK_HEAD:
+        return p
+    for b in range(len(chart)):
+        for st in range(16):
+            key, vel = (CONGA_SLAP, 76) if st == 4 else (CONGA_OPEN if st == 12 else CONGA_LOW, 78 if st == 12 else 70) if st in (12, 14) else (CONGA_MUTE, 54 if st % 4 == 0 else 40)
+            p.add(b * 4.0 + st * 0.25, 0.15, key, vel, loose=0.006, feel=6)
+    return p
+
+
 def swing(notes, amount, unit):
     """Push the off-beat late. unit 0.5 swings sixteenths (funk), unit 1.0 swings eighths (jazz).
     0.5 = straight, 0.54 = loose, 0.66 = triplets."""
@@ -1718,9 +1968,19 @@ SHUFFLE = (2 / 3, 1.0)                                               # eighths s
 
 FEELS = {
     'funk': {'tempo': 100, 'swing': (0.54, 0.5),                      # early funk measures 0.52 to 0.57 on sixteenths
-             'parts': {'drums': funk_drums, 'bass': funk_bass, 'clav': funk_clav, 'horns': funk_horns, 'rhodes': funk_rhodes, 'organ': funk_organ}},
-    'jazz': {'tempo': 132, 'swing': (0.64, 1.0),                      # a medium swing, a little short of full triplets
-             'parts': {'drums': jazz_drums, 'bass': jazz_bass, 'piano': jazz_piano}},
+             'families': [{'name': 'James Brown'}, {'name': 'Meters', 'tempo': 92, 'swing': (0.57, 0.5)}, {'name': 'James Brown'},
+                          {'name': 'Tower of Power', 'tempo': 104, 'swing': (0.52, 0.5)}, {'name': 'James Brown'}, {'name': 'Headhunters', 'tempo': 96}],
+             'sits_out': ('clav', 'horns', 'rhodes', 'organ', 'congas'),
+             'parts': {'drums': funk_drums, 'bass': funk_bass, 'clav': funk_clav, 'horns': funk_horns, 'rhodes': funk_rhodes, 'organ': funk_organ,
+                       'congas': funk_congas}},
+    # Swing is wider at slower tempos and straighter at faster ones (measured on ride cymbals: about 2.6 to 1 at 132, near
+    # 3 to 1 on a ballad, under 2 to 1 by 200), and the comping instruments play straighter than the ride ('straighter').
+    'jazz': {'tempo': 132, 'swing': (0.70, 1.0),
+             'families': [{'name': 'medium swing', 'tempo': 132}, {'name': 'two-feel', 'tempo': 120, 'swing': (0.71, 1.0)}, {'name': 'modal', 'tempo': 144, 'swing': (0.69, 1.0)},
+                          {'name': 'bossa', 'tempo': 132, 'swing': STRAIGHT}, {'name': 'ballad', 'tempo': 66, 'swing': (0.74, 1.0)},
+                          {'name': 'jazz-funk', 'tempo': 100, 'swing': (0.53, 0.5)}, {'name': 'up', 'tempo': 200, 'swing': (0.63, 1.0)}],
+             'straighter': ('piano',), 'sits_out': ('bass', 'ebass', 'piano', 'rhodes'),
+             'parts': {'drums': jazz_drums, 'bass': jazz_bass, 'ebass': jazz_ebass, 'piano': jazz_piano, 'rhodes': jazz_rhodes}},
     'rock': {'tempo': 116, 'swing': STRAIGHT,
              'families': [{'name': 'muscle rock', 'tempo': 116}, {'name': 'boogie shuffle', 'tempo': 132, 'swing': SHUFFLE}, {'name': 'arena', 'tempo': 120},
                           {'name': 'four on the floor', 'tempo': 126}, {'name': 'slow burn', 'tempo': 96}, {'name': 'driving eighths', 'tempo': 138}],
@@ -1743,7 +2003,8 @@ FEELS = {
               'families': [{'name': 'Chicago shuffle', 'tempo': 108}, {'name': 'Texas shuffle', 'tempo': 126}, {'name': 'slow blues', 'tempo': 60, 'swing': STRAIGHT},
                            {'name': 'boogie', 'tempo': 124, 'swing': STRAIGHT}, {'name': 'rhumba', 'tempo': 110, 'swing': STRAIGHT}, {'name': 'half-time shuffle', 'tempo': 86},
                            {'name': 'flat tire', 'tempo': 132}],
-              'parts': {'drums': blues_drums, 'bass': blues_bass, 'piano': blues_piano, 'organ': blues_organ}},
+              'sits_out': ('horns',),
+              'parts': {'drums': blues_drums, 'bass': blues_bass, 'piano': blues_piano, 'organ': blues_organ, 'horns': blues_horns}},
     'jamaica': {'tempo': 76, 'swing': (0.58, 0.5),                    # no measurement exists; one programmer's figure is 62 percent on the sixteenths
                 'families': [{'name': 'one drop', 'tempo': 74}, {'name': 'rockers', 'tempo': 78}, {'name': 'steppers', 'tempo': 80, 'swing': STRAIGHT},
                              {'name': 'rocksteady', 'tempo': 86}, {'name': 'ska', 'tempo': 124, 'swing': (0.62, 1.0)}],
@@ -1777,7 +2038,10 @@ def build(feel, bars, key_pc, passes=2, mode_semis=None, variant=0):
     beats = len(chart) * 4.0
     parts = {}
     for name, fn in f['parts'].items():
-        once = swing(fn(chart, song).notes, *fam['swing'])
+        amount, unit = fam['swing']
+        if name in f.get('straighter', ()) and unit == 1.0:
+            amount = max(0.5, amount - 0.05)                           # soloists and compers swing less than the ride cymbal
+        once = swing(fn(chart, song).notes, amount, unit)
         once = [(s if s < beats else s - beats, l, n, v) for (s, l, n, v) in once]   # a note pushed past the last bar line belongs to the top of the chart
         notes = []
         for k in range(passes):
