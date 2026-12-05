@@ -817,46 +817,71 @@ def third_of(beat, partial):
     return beat + partial / 3.0
 
 
+def blues_form(b, n):
+    """How a blues chorus is shaped, for bar b of an n-bar chart: (cue, ride, fill).
+    cue = a light crash on one (the arrival of the IV in bar 5, of the V in bar 9); ride = the cymbal hand moves to the ride
+    (the last third of the form); fill = a short fill on the last beat (the bar before each new line, and the turnaround)."""
+    if n >= 12:
+        return b in (4, 8), b >= 8, b in (7, 11)
+    if n == 8:
+        return b == 4, b >= 4, b in (3, 7)
+    return False, b % 4 >= 2, b % 4 == 3
+
+
 def blues_drums(chart, song, seed=61):
+    """Seven blues feels. The grids for the shuffle, the slow blues and the half-time shuffle follow published ones
+    (cymbal on the first and last of each triplet; snare on two and four; kick on one and three). The backbeat sits a few
+    milliseconds late. Fills are one beat long and end clean, so the chart comes round to a plain "one"."""
     p = Part(seed)
     fam = song.fam
     n = len(chart)
     for b in range(n):
-        t, k = b * 4.0, b % 4
-        last = b == n - 1                                             # the turnaround bar of the form
-        if fam == 0:                                                  # Chicago shuffle: the cymbal shuffles, the snare shuffles softly under its own backbeat
-            kit(p, t, kick=[0, 8], snare=[4, 12], hat=8, ride=k >= 2, kv=96, sv=108, hv=(92, 74))
-            for e in (1, 3, 5, 7):
-                p.add(t + e * 0.5, 0.1, SNARE, 30, loose=0.006, feel=5)
-            if last:
-                p.add(t + 3.5, 0.15, SNARE, 84)
-        elif fam == 1:                                                # Texas shuffle: the bass drum on all four, the backbeat hit hard
-            kit(p, t, kick=[0, 4, 8, 12], snare=[4, 12], hat=8, kv=100, sv=116, hv=(96, 78))
-            if last:
-                for e in (5, 6, 7):
-                    p.add(t + e * 0.5, 0.15, SNARE, 80 + e * 4)
+        t = b * 4.0
+        cue, ride, fill = blues_form(b, n)
+        if fam in (0, 1, 6):
+            # Chicago double shuffle (0): both hands shuffle, the snare hand whispering under its own backbeat.
+            # Texas shuffle (1): the bass drum on all four, rimshot backbeats, the snare ghosting the last of each triplet.
+            # Flat tire (6): the snare on the last of every triplet, the kick on the beats: a shuffle turned inside out.
+            kit(p, t, kick=[0, 4, 8, 12] if fam == 1 else [0, 4, 8, 12] if fam == 6 else [0, 8], snare=[] if fam == 6 else [4, 12], hat=8, ride=ride, crash=cue,
+                kv=92 if fam == 6 else 100 if fam == 1 else 96, sv=118 if fam == 1 else 108, late=0.016, hv=(94, 70))
+            for beat in range(4):
+                last_beat = fill and beat == 3
+                if fam == 6:
+                    p.add(t + beat + 0.5, 0.15, SNARE, 104 if beat in (1, 3) else 92, loose=0.004, feel=4)
+                elif not last_beat:
+                    p.add(t + beat + 0.5, 0.1, SNARE, 30, loose=0.006, feel=5)
+                    if fam == 0 and beat in (0, 2):
+                        p.add(t + beat, 0.1, SNARE, 28, loose=0.006, feel=5)
+            if fill and fam != 6:
+                for part, vel in ((0, 96), (1, 84), (2, 104)):
+                    p.add(t + third_of(3, part), 0.15, SNARE, vel, loose=0.004, feel=4)
         elif fam == 2:                                                # slow blues in 12/8: the cymbal plays every triplet
             for beat in range(4):
                 for part in range(3):
-                    p.add(t + third_of(beat, part), 0.2, RIDE if k >= 2 else HAT, 84 if part == 0 else 58, loose=0.006, feel=6)
-            p.add(t + 0.0, 0.3, KICK, 98, loose=0.003)
-            p.add(t + third_of(1, 2), 0.2, KICK, 76)                  # the pickup into three
-            p.add(t + 2.0, 0.3, KICK, 94)
+                    if cue and beat == 0 and part == 0:
+                        p.add(t, 0.5, CRASH, 88, loose=0.003, feel=4)
+                        continue
+                    p.add(t + third_of(beat, part), 0.2, RIDE if ride else HAT, (92 if beat % 2 == 0 else 84) if part == 0 else 56, loose=0.006, feel=6)
+            p.add(t + 0.0, 0.3, KICK, 100, loose=0.003)
+            p.add(t + 2.0, 0.3, KICK, 90)
+            p.add(t + third_of(2, 2), 0.2, KICK, 64)                  # the soft one on the last triplet of three
             for beat in (1, 3):
+                if fill and beat == 3:
+                    continue
                 p.add(t + beat + 0.012, 0.3, SNARE, 108, loose=0.004, feel=4)
-            if last:
-                for part in range(3):
-                    p.add(t + third_of(3, part), 0.15, SNARE, 70 + part * 12)
+            if fill:
+                for part, vel in ((0, 100), (1, 78), (2, 96)):
+                    p.add(t + third_of(3, part), 0.15, SNARE, vel, loose=0.004, feel=4)
         elif fam == 3:                                                # straight-eighth boogie
-            kit(p, t, kick=[0, 6, 8] + ([14] if last else []), snare=[4, 12], hat=8, bark=[14] if k == 3 else [], kv=104, sv=112, late=0.008, hv=(94, 72))
-        elif fam == 4:                                                # rhumba blues: the kick plays the three-side, the snare answers with a rim
-            kit(p, t, kick=[0, 6, 12], stick=[4, 10], hat=8, ride=True, kv=98, hv=(84, 64))
-            p.add(t + 3.5, 0.2, FLOOR_TOM, 84)
-        else:                                                         # half-time shuffle: ghost notes inside the triplet, backbeat on three
-            kit(p, t, kick=[0, 10] + ([14] if last else []), snare=[8], hat=8, kv=100, sv=112, hv=(90, 70))
-            for beat in range(4):
-                if beat != 2:
-                    p.add(t + beat + 1 / 3, 0.1, SNARE, 26, loose=0.006, feel=5)
+            kit(p, t, kick=[0, 8, 10] + ([15] if fill else []), snare=[4, 12, 14] if fill else [4, 12], hat=8, ride=ride, crash=cue, bark=[14] if not fill and b % 4 == 1 else [], kv=104, sv=112, late=0.01, hv=(94, 72))
+        elif fam == 4:                                                # rhumba blues: kick on the three-side with the bass, a rim click, toms answering like congas
+            kit(p, t, kick=[0, 6, 12], stick=[4], hat=8, ride=True, crash=cue, kv=98, hv=(84, 64))
+            p.add(t + 3.0, 0.3, FLOOR_TOM, 88, loose=0.004, feel=4)
+            p.add(t + 3.5, 0.3, FLOOR_TOM - 2 if fill else FLOOR_TOM, 80, loose=0.004, feel=4)
+        else:                                                         # half-time shuffle: backbeat on three, ghosts in the middle of the triplets, kick on one and the very end
+            kit(p, t, kick=[0, 14], snare=[8], hat=8, ride=ride, crash=cue, kv=102, sv=114, late=0.012, hv=(92, 68))
+            for beat in (0, 1, 3):
+                p.add(t + beat + 1 / 3, 0.1, SNARE, 26, loose=0.006, feel=5)
     return p
 
 
@@ -903,7 +928,7 @@ def blues_bass(chart, song, seed=62):
         for kbeat, nn in enumerate(walk):
             while nn > 55:
                 nn -= 12
-            if fam in (0, 1, 5):                                      # shuffles: each note twice, long-short
+            if fam in (0, 1, 5, 6):                                   # shuffles: each note twice, long-short
                 p.add(t + kbeat, 0.5, nn, 100 if kbeat == 0 else 90, loose=0.006, feel=5)
                 p.add(t + kbeat + 0.5, 0.3, nn, 72, loose=0.008, feel=5)
             elif fam == 4:                                            # rhumba: root, fifth, octave with the kick
@@ -952,7 +977,7 @@ def blues_piano(chart, song, seed=63):
             v = voicing(song.pc(r), q, prev, low=64, high=84)
             steps = [v[-1], song.below(v[-1]), v[1] if len(v) > 2 else v[0]]
             for j, nn in enumerate(steps):
-                p.add(t + (third_of(3, j) if fam in (0, 1, 2, 5) else 3.0 + j * 0.25), 0.3, nn, 78 - j * 6, loose=0.008, feel=5)
+                p.add(t + (third_of(3, j) if fam in (0, 1, 2, 5, 6) else 3.0 + j * 0.25), 0.3, nn, 78 - j * 6, loose=0.008, feel=5)
     return p
 
 
@@ -996,8 +1021,9 @@ FEELS = {
                 'families': [{'name': 'rolling'}, {'name': 'lope'}, {'name': 'half-time'}],
                 'parts': {'drums': jam_drums, 'bass': jam_bass, 'organ': jam_organ, 'piano': jam_piano}},
     'blues': {'tempo': 116, 'swing': SHUFFLE,
-              'families': [{'name': 'Chicago shuffle', 'tempo': 116}, {'name': 'Texas shuffle', 'tempo': 128}, {'name': 'slow blues', 'tempo': 60, 'swing': STRAIGHT},
-                           {'name': 'boogie', 'tempo': 124, 'swing': STRAIGHT}, {'name': 'rhumba', 'tempo': 108, 'swing': STRAIGHT}, {'name': 'half-time shuffle', 'tempo': 88}],
+              'families': [{'name': 'Chicago shuffle', 'tempo': 108}, {'name': 'Texas shuffle', 'tempo': 126}, {'name': 'slow blues', 'tempo': 60, 'swing': STRAIGHT},
+                           {'name': 'boogie', 'tempo': 124, 'swing': STRAIGHT}, {'name': 'rhumba', 'tempo': 110, 'swing': STRAIGHT}, {'name': 'half-time shuffle', 'tempo': 86},
+                           {'name': 'flat tire', 'tempo': 132}],
               'parts': {'drums': blues_drums, 'bass': blues_bass, 'piano': blues_piano, 'organ': blues_organ}},
 }
 

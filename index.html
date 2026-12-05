@@ -821,6 +821,10 @@ svg.cables{position:absolute; left:0; top:0; overflow:visible; pointer-events:no
 .scr-bars.many{flex:none; grid-auto-rows:min-content; row-gap:5px}
 .scr-bars.many .scr-chord{padding:3px 0 2px}
 .scr-bars.many .scr-chord b{font-size:20px}
+.scr-bars.long{grid-template-columns:repeat(6,minmax(0,1fr))}   /* a twelve-bar chart: six bars to a line, so the display stays two lines tall */
+.scr-bars.long .scr-chord b{font-size:17px}
+.scr-bars.long .scr-chord small i{display:none}
+.scr-bars.long .scr-bar{padding:0 3px}
 .scr-shapes{display:flex; gap:12px; margin-top:auto; align-items:flex-end}
 .scr-shapes figure{margin:0; display:grid; justify-items:center}
 .scr-shapes figcaption{font:600 12px var(--font-display); font-stretch:85%}
@@ -2054,7 +2058,7 @@ const chipsHTML = (set, keys, cls) => `<div class="chips${cls||''}">${keys.map(k
 function displayHTML(){
   const {m,s,keyP}=C, many=state.bars.length>4||state.bars.some(b=>b.length>1);
   const chords=`<div class="scr-head"><span><b>${keyP} ${m.name}</b> · ${m.mood} · ${feel().name}</span><span>${state.prog.name} · ${state.bars.length} bars${C.capo?' · capo '+C.capo:''}${C.area?' · '+C.area.form+' area':''}${bandKeyHTML()}</span></div>
-    <div class="scr-bars${many?' many':''}">${barsHTML('scr-bar','scr-chord',!many)}</div>${many?`<div class="scr-shapes">${shapesHTML()}</div>`:''}`;
+    <div class="scr-bars${many?' many':''}${state.bars.length>8?' long':''}">${barsHTML('scr-bar','scr-chord',!many)}</div>${many?`<div class="scr-shapes">${shapesHTML()}</div>`:''}`;
   let side='';
   if(state.pane==='licks'){
     const i=state.lick==null?0:state.lick, l=state.licks[i];

@@ -45,7 +45,7 @@ BANDS = {
     'soul': {'drums': ('soul_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.90, 0.0), 'wurli': ('soul_wurli', 0.55, -0.25), 'organ': ('soul_organ', 0.26, 0.35),
              'strings': ('soul_strings', 0.34, 0.15), 'horns': ('funk_horns', 0.50, -0.10)},
     'jamband': {'drums': ('jam_drums', 1.00, 0.0), 'bass': ('funk_bass', 0.85, 0.0), 'organ': ('jam_organ', 0.36, 0.30), 'piano': ('jam_piano', 0.48, -0.28)},
-    'blues': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.62, 0.0), 'piano': ('rock_piano', 0.62, -0.25), 'organ': ('soul_organ', 0.28, 0.30)},
+    'blues': {'drums': ('blues_drums', 1.00, 0.0), 'bass': ('jazz_bass', 0.55, 0.0), 'piano': ('rock_piano', 0.62, -0.25), 'organ': ('soul_organ', 0.28, 0.30)},
 }
 # Some instruments are played from written pitch, not sounding pitch. The Scarbee bass sounds an octave below the key pressed
 # (as bass guitar music is written) and is silent below its low C: found 2026-12-04 when every low A came out as nothing.
