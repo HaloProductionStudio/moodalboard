@@ -1,6 +1,5 @@
-# personal-use font files are not redistributable: keep them local
-lab/fonts/*/
+# Ryan 2026-12-07: "i want everything we did in it". The repository is PRIVATE and also holds the band loops and the
+# personal-use trial fonts. It must never be made public as it is: the fonts are not ours to share, and the loops are
+# NI bounces. Only scratch stays out: sound/.work (2.6 GB of single-instrument stems for tuning, rebuilt by tune.py).
 sound/.work/
-sound/tracks/
 sound/make/__pycache__/
-sound/tracks_old/
